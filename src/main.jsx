@@ -35,12 +35,12 @@ function buildTheme(mode) {
     palette: { mode, ...pal },
     typography: {
       fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-      h1: { fontWeight: 800, letterSpacing: '-0.02em' },
-      h2: { fontWeight: 800, letterSpacing: '-0.01em' },
-      h4: { fontWeight: 800, letterSpacing: '-0.01em' },
-      h5: { fontWeight: 700 },
-      h6: { fontWeight: 700 },
-      button: { textTransform: 'none', fontWeight: 700 },
+      h1: { fontWeight: 500, letterSpacing: '-0.01em' },
+      h2: { fontWeight: 500 },
+      h4: { fontWeight: 500 },
+      h5: { fontWeight: 500 },
+      h6: { fontWeight: 500 },
+      button: { textTransform: 'none', fontWeight: 500 },
     },
     shape: { borderRadius: 12 },
     components: {
@@ -57,7 +57,7 @@ function buildTheme(mode) {
           }),
         },
       },
-      MuiToggleButton: { styleOverrides: { root: { borderRadius: 10, textTransform: 'none', fontWeight: 700 } } },
+      MuiToggleButton: { styleOverrides: { root: { borderRadius: 10, textTransform: 'none', fontWeight: 500 } } },
       MuiAccordion: {
         styleOverrides: {
           root: ({ theme }) => ({

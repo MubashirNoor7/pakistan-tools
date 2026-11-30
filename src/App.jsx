@@ -358,7 +358,7 @@ function FeedbackForm() {
     <Typography variant="body2" color="text.secondary" paragraph>If it did not open, copy the message below and send it to {FEEDBACK_EMAIL} yourself.</Typography>
     <Box sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 2, mb: 2, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}><Typography variant="body2">{sent.text}</Typography></Box>
     <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-      <Button variant="outlined" onClick={async () => { if (await copyText(sent.text)) { setCopied(true); setTimeout(() => setCopied(false), 2000); } }}>{copied ? 'Copied ✓' : 'Copy message'}</Button>
+      <Button variant="outlined" onClick={async () => { if (await copyText(sent.text)) { setCopied(true); setTimeout(() => setCopied(false), 2000); } }}>{copied ? 'Copied' : 'Copy message'}</Button>
       <Button variant="outlined" component="a" href={sent.mailto}>Open your email app</Button>
       <Button variant="text" onClick={() => { setSent(null); setMessage(''); setNumbers(''); }}>Send another message</Button>
     </Box>
@@ -390,9 +390,9 @@ function FeedbackForm() {
 // Cards are text-only - the photo lives on the Most Popular cards, the
 // category banner and the tool-page banner instead.
 function ToolCard({ t, go, hideCat }) {
-  return (<Card elevation={0} sx={{ height: '100%', transition: 'box-shadow 0.15s ease, transform 0.15s ease', '&:hover': { boxShadow: (theme) => (theme.palette.mode === 'dark' ? '0 6px 24px rgba(0,0,0,0.55)' : '0 6px 24px rgba(0,0,0,0.10)'), transform: 'translateY(-2px)' } }}>
+  return (<Card elevation={0} sx={{ height: '100%', transition: 'background-color 0.15s ease', '&:hover': { backgroundColor: (theme) => theme.palette.action.hover } }}>
     <CardContent component="a" href={`/tools/${t.slug}/`} onClick={(e) => go(e, `/tools/${t.slug}/`)} onMouseEnter={() => preloadTool(t.id)} onFocus={() => preloadTool(t.id)} sx={{ display: 'block', textDecoration: 'none', color: 'inherit', height: '100%' }}>
-      <Typography fontWeight={700} sx={{ lineHeight: 1.35, minHeight: '2.7em', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{showTitle(t)}</Typography>
+      <Typography fontWeight={500} sx={{ lineHeight: 1.35, minHeight: '2.7em', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{showTitle(t)}</Typography>
       {!hideCat && (<Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{ID_TO_CAT[t.id] || t.cat}</Typography>)}
     </CardContent>
   </Card>);
@@ -406,11 +406,11 @@ function ToolGrid({ tools, go, mdCols = 3, hideCat }) {
 // (Omni / Investopedia editorial-card pattern).
 function PopularCard({ t, go }) {
   const img = POPULAR_IMAGE[t.id];
-  return (<Card elevation={0} sx={{ height: '100%', overflow: 'hidden', transition: 'box-shadow 0.15s ease, transform 0.15s ease', '&:hover': { boxShadow: (theme) => (theme.palette.mode === 'dark' ? '0 6px 24px rgba(0,0,0,0.55)' : '0 6px 24px rgba(0,0,0,0.10)'), transform: 'translateY(-2px)' } }}>
+  return (<Card elevation={0} sx={{ height: '100%', overflow: 'hidden', transition: 'background-color 0.15s ease', '&:hover': { backgroundColor: (theme) => theme.palette.action.hover } }}>
     <CardContent component="a" href={`/tools/${t.slug}/`} onClick={(e) => go(e, `/tools/${t.slug}/`)} onMouseEnter={() => preloadTool(t.id)} onFocus={() => preloadTool(t.id)} sx={{ display: 'block', textDecoration: 'none', color: 'inherit', height: '100%', p: 0, '&:last-child': { pb: 0 } }}>
       {img && (<Box component="img" src={img.src} alt={img.alt} loading="lazy" sx={{ width: '100%', aspectRatio: '3 / 2', objectFit: 'cover', display: 'block', filter: dimDark }} />)}
       <Box sx={{ p: 2 }}>
-        <Typography fontWeight={700} sx={{ lineHeight: 1.35, minHeight: '2.7em', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{showTitle(t)}</Typography>
+        <Typography fontWeight={500} sx={{ lineHeight: 1.35, minHeight: '2.7em', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{showTitle(t)}</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{ID_TO_CAT[t.id] || t.cat}</Typography>
       </Box>
     </CardContent>
@@ -519,11 +519,11 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
         <Typography variant="body2" color="text.secondary">Free calculators and converters. No sign-up.</Typography>
       </Box>
       <Box>
-        <Typography variant="subtitle2" fontWeight={700} gutterBottom>Categories</Typography>
+        <Typography variant="subtitle2" fontWeight={500} gutterBottom>Categories</Typography>
         {CATEGORIES.map((c) => (<Typography key={c.name} variant="body2" sx={{ mb: 0.5 }}><Link href="/" onClick={(e) => goCategory(e, c.name)} underline="hover" color="text.secondary">{c.name}</Link></Typography>))}
       </Box>
       <Box>
-        <Typography variant="subtitle2" fontWeight={700} gutterBottom>Kalkio</Typography>
+        <Typography variant="subtitle2" fontWeight={500} gutterBottom>Kalkio</Typography>
         <Typography variant="body2" sx={{ mb: 0.5 }}><Link href="/about/" onClick={(e) => go(e, '/about/')} underline="hover" color="text.secondary">About</Link></Typography>
         <Typography variant="body2" sx={{ mb: 0.5 }}><Link href="/contact/" onClick={(e) => go(e, '/contact/')} underline="hover" color="text.secondary">Contact</Link></Typography>
         <Typography variant="body2" sx={{ mb: 0.5 }}><Link href="/feedback/" onClick={(e) => go(e, '/feedback/')} underline="hover" color="text.secondary">Give feedback</Link></Typography>
@@ -531,27 +531,27 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
         <Typography variant="body2" sx={{ mb: 0.5 }}><Link href="/about/#photo-credits" underline="hover" color="text.secondary">Photo credits</Link></Typography>
       </Box>
       <Box>
-        <Typography variant="subtitle2" fontWeight={700} gutterBottom>Our other sites</Typography>
+        <Typography variant="subtitle2" fontWeight={500} gutterBottom>Our other sites</Typography>
         <Typography variant="body2" sx={{ mb: 0.5 }}><Link href="https://techdealsgo.com/" target="_blank" rel="noopener noreferrer" underline="hover" color="text.secondary">TechDealsGo</Link> - Amazon deals and discounts</Typography>
         <Typography variant="body2" sx={{ mb: 0.5 }}><Link href="https://freeforall-offers.vercel.app/" target="_blank" rel="noopener noreferrer" underline="hover" color="text.secondary">FreeForAll</Link> - Free trials and offers</Typography>
       </Box>
       <Box>
-        <Typography variant="subtitle2" fontWeight={700} gutterBottom>Contact</Typography>
+        <Typography variant="subtitle2" fontWeight={500} gutterBottom>Contact</Typography>
         <Typography variant="body2"><Link href="mailto:sammykhanmalng@gmail.com" underline="hover" color="text.secondary">sammykhanmalng@gmail.com</Link></Typography>
       </Box>
     </Box>
-    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 3, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>© 2026 Kalkio · Last updated 14 Nov 2026. · Tax, bill and fuel results are estimates.</Typography>
+    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 3, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>© 2026 Kalkio · Last updated 30 Nov 2026. · Tax, bill and fuel results are estimates.</Typography>
   </Box>);
 
   const notFound = (<Box sx={{ maxWidth: 720, mx: 'auto', py: 6 }}>
-    <Typography variant="h4" component="h1" fontWeight={800} gutterBottom>Tool not found</Typography>
+    <Typography variant="h4" component="h1" fontWeight={500} gutterBottom>Tool not found</Typography>
     <Typography variant="body1" color="text.secondary" gutterBottom>That tool does not exist on Kalkio.</Typography>
     <Button variant="contained" component="a" href="/" onClick={(e) => go(e, '/')} sx={{ mt: 2 }}>Browse all tools</Button>
   </Box>);
 
   const staticPage = (title, children) => (<Box sx={{ maxWidth: 720, mx: 'auto', py: 4 }}>
     <Button startIcon={<ArrowBackIcon />} component="a" href="/" onClick={(e) => go(e, '/')} sx={{ mb: 2 }}>All tools</Button>
-    <Typography variant="h4" component="h1" fontWeight={800} gutterBottom>{title}</Typography>
+    <Typography variant="h4" component="h1" fontWeight={500} gutterBottom>{title}</Typography>
     {children}
   </Box>);
 
@@ -566,9 +566,9 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
         <TextField size="small" fullWidth sx={{ maxWidth: 520 }} placeholder="Search a tool... e.g. JPG to PDF" value={q} onChange={(e) => setQ(e.target.value)} InputProps={{ startAdornment: (<InputAdornment position="start"><SearchIcon color="action" /></InputAdornment>), endAdornment: q ? (<InputAdornment position="end"><IconButton size="small" onClick={() => setQ('')} aria-label="Clear search"><CloseIcon fontSize="small" /></IconButton></InputAdornment>) : null }} />
       </Box>
       <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 2.5, alignItems: 'center', order: 3 }}>
-        <Link href="/" onClick={(e) => go(e, '/')} underline="hover" color="text.primary" fontWeight={700}>All tools</Link>
-        <Link href="/about/" onClick={(e) => go(e, '/about/')} underline="hover" color="text.primary" fontWeight={700}>About</Link>
-        <Link href="/contact/" onClick={(e) => go(e, '/contact/')} underline="hover" color="text.primary" fontWeight={700}>Contact</Link>
+        <Link href="/" onClick={(e) => go(e, '/')} underline="hover" color="text.primary" fontWeight={500}>All tools</Link>
+        <Link href="/about/" onClick={(e) => go(e, '/about/')} underline="hover" color="text.primary" fontWeight={500}>About</Link>
+        <Link href="/contact/" onClick={(e) => go(e, '/contact/')} underline="hover" color="text.primary" fontWeight={500}>Contact</Link>
       </Box>
       <IconButton onClick={onToggleMode} aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={mode === 'dark' ? 'Light mode' : 'Dark mode'} sx={{ order: { xs: 2, md: 4 }, ml: { xs: 'auto', md: 0 } }}>
         {mode === 'dark' ? <Brightness7Icon /> : <Brightness4Icon />}
@@ -577,10 +577,10 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
   </AppBar>);
 
   const searchView = (<Box sx={{ py: 4 }}>
-    <Typography variant="h4" component="h1" fontWeight={800} gutterBottom>Results for "{q.trim()}"</Typography>
+    <Typography variant="h4" component="h1" fontWeight={500} gutterBottom>Results for "{q.trim()}"</Typography>
     {searchResults.length === 0 ? (<>
       <Typography variant="body1" color="text.secondary" gutterBottom>No tool found - try another word, e.g. PDF, loan or Marla.</Typography>
-      <Typography variant="h6" component="h2" fontWeight={700} sx={{ mt: 3, mb: 2 }}>Try these popular tools</Typography>
+      <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 2 }}>Try these popular tools</Typography>
       <PopularGrid tools={POPULAR} go={go} />
     </>) : (<ToolGrid tools={searchResults} go={go} />)}
   </Box>);
@@ -593,21 +593,21 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
       <Box sx={{ position: 'absolute', inset: 0, background: { xs: 'linear-gradient(180deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.42) 50%, rgba(0,0,0,0.72) 100%)', md: 'linear-gradient(90deg, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.38) 55%, rgba(0,0,0,0.08) 100%), linear-gradient(0deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 50%)' } }} />
       <Box sx={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center' }}>
         <Box sx={{ width: '100%', maxWidth: 1200, mx: 'auto', px: 3 }}>
-          <Typography variant="h3" component="h1" fontWeight={800} sx={{ color: '#fff', fontSize: { xs: '1.75rem', md: '2.25rem' }, lineHeight: 1.2, maxWidth: 640 }}>64 free calculators and converters.</Typography>
+          <Typography variant="h3" component="h1" fontWeight={500} sx={{ color: '#fff', fontSize: { xs: '1.75rem', md: '2.25rem' }, lineHeight: 1.2, maxWidth: 640 }}>64 free calculators and converters</Typography>
           <Typography variant="h6" sx={{ color: 'rgba(255,255,255,0.93)', fontWeight: 400, mt: 1, maxWidth: 640 }}>From loan EMI and age to JPG to PDF and GTA 6 prices. Everything runs in your browser. No sign-up.</Typography>
         </Box>
       </Box>
     </Box>
-    <Typography variant="body2" color="text.secondary" fontWeight={700} sx={{ mb: 1, textAlign: 'center' }}>Categories</Typography>
+    <Typography variant="body2" color="text.secondary" fontWeight={500} sx={{ mb: 1, textAlign: 'center' }}>Categories</Typography>
     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, pb: 1, mb: 1, justifyContent: 'center' }}>
-      {CATEGORIES.map((c) => (<Button key={c.name} variant={openCat === c.name ? 'contained' : 'outlined'} sx={{ borderRadius: 10, whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 700 }} onClick={() => { setOpenCat(openCat === c.name ? null : c.name); document.getElementById('categories')?.scrollIntoView({ behavior: 'smooth' }); }}>{c.name}</Button>))}
+      {CATEGORIES.map((c) => (<Button key={c.name} variant={openCat === c.name ? 'contained' : 'outlined'} sx={{ borderRadius: 10, whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 500 }} onClick={() => { setOpenCat(openCat === c.name ? null : c.name); document.getElementById('categories')?.scrollIntoView({ behavior: 'smooth' }); }}>{c.name}</Button>))}
     </Box>
-    <Typography variant="h5" component="h2" fontWeight={800} gutterBottom>Most popular</Typography>
+    <Typography variant="h5" component="h2" fontWeight={500} gutterBottom>Most popular</Typography>
     <PopularGrid tools={POPULAR} go={go} />
     <Box id="categories" sx={{ mt: 5, scrollMarginTop: '80px' }}>
-      <Typography variant="h5" component="h2" fontWeight={800} gutterBottom>Browse all tools</Typography>
+      <Typography variant="h5" component="h2" fontWeight={500} gutterBottom>Browse all tools</Typography>
       {CATEGORIES.map((c) => (<Accordion key={c.name} ref={(el) => { if (el) { accordionRefs.current[c.name] = el; } }} expanded={openCat === c.name} onChange={() => { const next = openCat === c.name ? null : c.name; setOpenCat(next); if (next) setTimeout(() => accordionRefs.current[next]?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350); }} sx={{ mb: 1, scrollMarginTop: '80px' }}>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={700}>{c.name} <Typography component="span" variant="body2" color="text.secondary" fontWeight={400}>({c.tools.length} tool{c.tools.length === 1 ? '' : 's'})</Typography></Typography></AccordionSummary>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>{c.name} <Typography component="span" variant="body2" color="text.secondary" fontWeight={400}>({c.tools.length} tool{c.tools.length === 1 ? '' : 's'})</Typography></Typography></AccordionSummary>
         <AccordionDetails>
           {openCat === c.name && (<>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{CAT_DESC[c.name]}</Typography>
@@ -617,8 +617,8 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
         </AccordionDetails>
       </Accordion>))}
     </Box>
-    <Typography variant="h5" component="h2" fontWeight={800} sx={{ mt: 5 }} gutterBottom>Common questions</Typography>
-    {HOME_FAQS.map(([q, a]) => (<Accordion key={q} sx={{ mb: 1 }}><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={700}>{q}</Typography></AccordionSummary><AccordionDetails><Typography variant="body2" color="text.secondary">{a}</Typography></AccordionDetails></Accordion>))}
+    <Typography variant="h5" component="h2" fontWeight={500} sx={{ mt: 5 }} gutterBottom>Common questions</Typography>
+    {HOME_FAQS.map(([q, a]) => (<Accordion key={q} sx={{ mb: 1 }}><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>{q}</Typography></AccordionSummary><AccordionDetails><Typography variant="body2" color="text.secondary">{a}</Typography></AccordionDetails></Accordion>))}
   </>);
 
   const toolView = cur && (<Box sx={{ maxWidth: 720, mx: 'auto', py: 4 }}>
@@ -626,27 +626,27 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
       <Link href="/" onClick={(e) => go(e, '/')} underline="hover" color="inherit">Home</Link>{' / '}{ID_TO_CAT[cur.id] || cur.cat}
     </Typography>
     {CAT_IMAGE[ID_TO_CAT[cur.id]] && (<Box component="img" src={CAT_IMAGE[ID_TO_CAT[cur.id]]} alt={CAT_ALT[ID_TO_CAT[cur.id]]} loading="lazy" sx={{ width: '100%', height: { xs: 110, md: 140 }, objectFit: 'cover', borderRadius: 2, display: 'block', mb: 2, filter: dimDark }} />)}
-    <Typography variant="h4" component="h1" fontWeight={800} gutterBottom>{showTitle(cur)}</Typography>
+    <Typography variant="h4" component="h1" fontWeight={500} gutterBottom>{showTitle(cur)}</Typography>
     <Typography variant="body1" color="text.secondary" gutterBottom>{ID_TO_CAT[cur.id] || cur.cat}{' · No sign-up.'}</Typography>
     <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>Guide last updated{' '}{CONTENT_UPDATED}.</Typography>
-    {cur.id === 'salarytax' && (<Typography variant="body1" sx={{ mb: 2, fontWeight: 700 }}>Quick answer: Up to Rs 600,000 a year is tax-free; Rs 100,000 a month pays Rs 500 a month in tax.</Typography>)}
+    {cur.id === 'salarytax' && (<Typography variant="body1" sx={{ mb: 2, fontWeight: 500 }}>Quick answer: Up to Rs 600,000 a year is tax-free; Rs 100,000 a month pays Rs 500 a month in tax.</Typography>)}
     <Suspense fallback={<Card elevation={2} sx={{ borderRadius: 3 }}><CardContent sx={{ py: 5, textAlign: 'center' }}><CircularProgress /><Typography color="text.secondary" sx={{ mt: 1 }}>Loading calculator...</Typography></CardContent></Card>}><cur.Component key={cur.id} /></Suspense>
     {cur.id === 'marla' && (<>
       <Box sx={{ bgcolor: (theme) => alpha(theme.palette.secondary.main, 0.12), borderRadius: 2, p: 2, mt: 2 }}><Typography variant="body2">225 sq ft is common in housing societies like DHA and Bahria Town. 250 sq ft is the CDA Islamabad standard. 272.25 sq ft is the revenue-record Marla. Confirm from your plot documents which one applies to you.</Typography></Box>
-      <Accordion sx={{ mt: 2 }}><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={700}>How it works</Typography></AccordionSummary><AccordionDetails><Typography variant="body2" color="text.secondary">Square feet = Marla × sq ft per Marla. Square yards = square feet ÷ 9. Square metres = square feet ÷ 10.7639. Kanal = Marla ÷ 20. Acre = Marla ÷ 160.</Typography></AccordionDetails></Accordion>
-      <Accordion><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={700}>225 vs 250 vs 272.25 - quick table</Typography></AccordionSummary><AccordionDetails><Box sx={{ overflowX: 'auto' }}><Table size="small" sx={{ minWidth: 480 }}><TableBody>{[[1, 225, 250, 272.25], [5, 1125, 1250, 1361.25], [10, 2250, 2500, 2722.5], [20, 4500, 5000, 5445]].map(([m, a, b, c]) => (<TableRow key={m}><TableCell>{m === 20 ? '20 = 1 Kanal' : `${m} Marla`}</TableCell><TableCell>{fmt(a)}</TableCell><TableCell>{fmt(b)}</TableCell><TableCell>{fmt(c)}</TableCell></TableRow>))}</TableBody></Table></Box></AccordionDetails></Accordion>
-      <Accordion><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={700}>Common questions</Typography></AccordionSummary><AccordionDetails><Typography variant="body2" color="text.secondary" paragraph><b>How many Marla in 1 Kanal?</b> 20 Marla, under both standards.</Typography><Typography variant="body2" color="text.secondary"><b>Which standard should I use?</b> The one written in your plot documents.</Typography></AccordionDetails></Accordion>
+      <Accordion sx={{ mt: 2 }}><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>How it works</Typography></AccordionSummary><AccordionDetails><Typography variant="body2" color="text.secondary">Square feet = Marla × sq ft per Marla. Square yards = square feet ÷ 9. Square metres = square feet ÷ 10.7639. Kanal = Marla ÷ 20. Acre = Marla ÷ 160.</Typography></AccordionDetails></Accordion>
+      <Accordion><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>225 vs 250 vs 272.25 - quick table</Typography></AccordionSummary><AccordionDetails><Box sx={{ overflowX: 'auto' }}><Table size="small" sx={{ minWidth: 480 }}><TableBody>{[[1, 225, 250, 272.25], [5, 1125, 1250, 1361.25], [10, 2250, 2500, 2722.5], [20, 4500, 5000, 5445]].map(([m, a, b, c]) => (<TableRow key={m}><TableCell>{m === 20 ? '20 = 1 Kanal' : `${m} Marla`}</TableCell><TableCell>{fmt(a)}</TableCell><TableCell>{fmt(b)}</TableCell><TableCell>{fmt(c)}</TableCell></TableRow>))}</TableBody></Table></Box></AccordionDetails></Accordion>
+      <Accordion><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>Common questions</Typography></AccordionSummary><AccordionDetails><Typography variant="body2" color="text.secondary" paragraph><b>How many Marla in 1 Kanal?</b> 20 Marla, under both standards.</Typography><Typography variant="body2" color="text.secondary"><b>Which standard should I use?</b> The one written in your plot documents.</Typography></AccordionDetails></Accordion>
     </>)}
     <Box sx={{ mt: 2 }}><Button variant="outlined" color="success" startIcon={<WhatsAppIcon />} component="a" href={`https://wa.me/?text=${encodeURIComponent(showTitle(cur) + ' - ' + toolUrl(cur.slug))}`} target="_blank" rel="noopener noreferrer">Share on WhatsApp</Button></Box>
     <Typography variant="body2" sx={{ mt: 2 }}>Something wrong, or an idea for a new tool? <Link href={`/feedback/?tool=${cur.id}`} onClick={(e) => go(e, `/feedback/?tool=${cur.id}`)} underline="hover">Tell us</Link> - every message goes to the Kalkio team by email.</Typography>
     <HelpfulVote key={cur.id} toolId={cur.id} go={go} />
     {guide && (<Box component="section" sx={{ mt: 4 }}>{guide.map((s) => (<Box key={s.h} sx={{ mb: 3 }}>
-      <Typography variant="h5" component="h2" fontWeight={700} gutterBottom>{s.h}</Typography>
+      <Typography variant="h5" component="h2" fontWeight={500} gutterBottom>{s.h}</Typography>
       {s.p.map((para, i) => (<Typography key={i} variant="body1" color="text.secondary" paragraph>{renderGuideText(para)}</Typography>))}
       {s.table && (<Box sx={{ overflowX: 'auto' }}><Table size="small" sx={{ minWidth: Math.max(320, s.table.head.length * 130) }}><TableBody><TableRow>{s.table.head.map((c) => (<TableCell key={c} sx={{ fontWeight: 700 }}>{c}</TableCell>))}</TableRow>{s.table.rows.map((r, ri) => (<TableRow key={ri}>{r.map((c, ci) => (<TableCell key={ci}>{c}</TableCell>))}</TableRow>))}</TableBody></Table></Box>)}
     </Box>))}</Box>)}
-    {cur.id !== 'marla' && cur.faqs && cur.faqs.length > 0 && (<Accordion sx={{ mt: 2 }}><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={700}>Common questions</Typography></AccordionSummary><AccordionDetails>{cur.faqs.map(([fq, fa]) => (<Typography key={fq} variant="body2" color="text.secondary" paragraph><b>{fq}</b> {fa}</Typography>))}</AccordionDetails></Accordion>)}
-    {(() => { const topical = TOPICAL_RELATED[cur.id]; const sib = topical ? topical.map((id) => BY_ID[id]).filter(Boolean) : (CATEGORIES.find((c) => c.name === ID_TO_CAT[cur.id]) || { tools: [] }).tools.filter((t) => t.id !== cur.id).slice(0, 4); return sib.length > 0 ? (<Box sx={{ mt: 5 }}><Typography variant="h6" component="h2" fontWeight={700} gutterBottom>More free tools</Typography><ToolGrid tools={sib} go={go} mdCols={2} /></Box>) : null; })()}
+    {cur.id !== 'marla' && cur.faqs && cur.faqs.length > 0 && (<Accordion sx={{ mt: 2 }}><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>Common questions</Typography></AccordionSummary><AccordionDetails>{cur.faqs.map(([fq, fa]) => (<Typography key={fq} variant="body2" color="text.secondary" paragraph><b>{fq}</b> {fa}</Typography>))}</AccordionDetails></Accordion>)}
+    {(() => { const topical = TOPICAL_RELATED[cur.id]; const sib = topical ? topical.map((id) => BY_ID[id]).filter(Boolean) : (CATEGORIES.find((c) => c.name === ID_TO_CAT[cur.id]) || { tools: [] }).tools.filter((t) => t.id !== cur.id).slice(0, 4); return sib.length > 0 ? (<Box sx={{ mt: 5 }}><Typography variant="h6" component="h2" fontWeight={500} gutterBottom>More free tools</Typography><ToolGrid tools={sib} go={go} mdCols={2} /></Box>) : null; })()}
   </Box>);
 
   const aboutView = staticPage('About Kalkio', (<>
@@ -655,7 +655,7 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
     <Typography variant="body1" paragraph>How to use it: search for a tool or browse a category, enter your numbers, and the result appears straight away. There is nothing to install and no account to create.</Typography>
     <Typography variant="body1" paragraph>Every tool runs in the visitor’s browser - there is no backend, no database, no login and no sign-up. File converters also run fully in the browser, so your files never leave your device.</Typography>
     <Typography variant="body1" paragraph>The tools cover everyday needs for anyone, anywhere: loan EMI, retirement and savings, age and BMI, typing speed, fractions and factors, file converters, QR codes, and GTA 6 prices and release dates - plus Pakistan-specific tools such as Marla and Kanal, salary tax, Zakat, PTA tax, and petrol and gold prices.</Typography>
-    <Typography variant="h5" component="h2" fontWeight={700} gutterBottom sx={{ mt: 4 }}>Why Kalkio</Typography>
+    <Typography variant="h5" component="h2" fontWeight={500} gutterBottom sx={{ mt: 4 }}>Why Kalkio</Typography>
     <Typography variant="body1" paragraph><b>Free, forever.</b> All 64 tools are free - no trial, no paywall, no hidden charge.</Typography>
     <Typography variant="body1" paragraph><b>No sign-up.</b> No account, no email, nothing to remember - open a tool and use it.</Typography>
     <Typography variant="body1" paragraph><b>Private by design.</b> Every tool runs in your browser. Your numbers and your files never leave your device.</Typography>
@@ -664,7 +664,7 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
     <Typography variant="body1" paragraph>Tax, bill and fuel results are estimates - confirm official rates before a financial decision.</Typography>
     <Typography variant="body1" paragraph>Kalkio is made by the same team behind <Link href="https://techdealsgo.com/" target="_blank" rel="noopener noreferrer">TechDealsGo</Link>, a site for Amazon deals and discounts, and <Link href="https://freeforall-offers.vercel.app/" target="_blank" rel="noopener noreferrer">FreeForAll</Link>, a site for free trials and offers.</Typography>
     <Typography variant="body1" paragraph>Questions or a tool to suggest? <Link href="/feedback/" onClick={(e) => go(e, '/feedback/')}>Tell us on the feedback page</Link> or email <Link href="mailto:sammykhanmalng@gmail.com">sammykhanmalng@gmail.com</Link>.</Typography>
-    <Typography id="photo-credits" variant="h5" component="h2" fontWeight={700} gutterBottom sx={{ mt: 4 }}>Photo credits</Typography>
+    <Typography id="photo-credits" variant="h5" component="h2" fontWeight={500} gutterBottom sx={{ mt: 4 }}>Photo credits</Typography>
     <Typography variant="body2" color="text.secondary" paragraph>Photos on this site are real photographs. The fun and gaming photos, the gaming-controllers photo and the calculator-and-receipts photo are public domain. The photos below are shared under Creative Commons licences, credited here as the licences require:</Typography>
     <Typography variant="body2" color="text.secondary" paragraph>Calculator (home page) — Hayden Schiff, <Link href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</Link>. Contract and pen — Blogtrepreneur, <Link href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</Link>. First-birthday cake — JIP, <Link href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</Link>. Bathroom scale — Frank C. Müller, <Link href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</Link>. House keys — Shixart1985, <Link href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</Link>. Empty plot of land — Kambai Akau, <Link href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</Link>. Hand holding a phone — Santeri Viinamäki, <Link href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</Link>. Banknotes and coins — Santeri Viinamäki, <Link href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</Link>. Video editing — Faculty of Dramatic Arts in Belgrade, <Link href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</Link>. Home office (this page) — Shixart1985, <Link href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</Link>. Modern house exterior — Shixart1985, <Link href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</Link>. Calculator with coins — Images of Money, <Link href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</Link>. Petrol station at night — Harrison Keely, <Link href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</Link>. Scanning documents — NAVFAC, <Link href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</Link>. Writing in a notebook — Shixart1985, <Link href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</Link>.</Typography>
   </>));

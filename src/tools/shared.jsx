@@ -32,15 +32,15 @@ export function CopyResultButton({ text }) {
       timer.current = setTimeout(() => setCopied(false), 2000);
     }
   };
-  return (<Button size="small" variant="outlined" onClick={onCopy} sx={{ mt: 1.5 }}>{copied ? 'Copied ✓' : 'Copy result'}</Button>);
+  return (<Button size="small" variant="outlined" onClick={onCopy} sx={{ mt: 1.5 }}>{copied ? 'Copied' : 'Copy result'}</Button>);
 }
 
 export function Hero({ value, unit, eq }) {
   const text = value + (unit ? ' ' + unit : '') + (eq ? ' (' + eq + ')' : '');
-  return (<Box textAlign="center" sx={{ py: 3, px: 2, mb: 2, borderRadius: 3, bgcolor: (theme) => alpha(theme.palette.primary.main, 0.10) }}><Typography variant="h3" fontWeight={800} color="primary.main">{value}</Typography><Typography color="text.secondary">{unit}</Typography>{eq && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{eq}</Typography>}<CopyResultButton text={text} /></Box>);
+  return (<Box textAlign="center" sx={{ py: 3, px: 2, mb: 2, borderRadius: 3, bgcolor: (theme) => alpha(theme.palette.primary.main, 0.10) }}><Typography variant="h3" fontWeight={500} color="primary.main" sx={{ fontVariantNumeric: 'tabular-nums' }}>{value}</Typography><Typography color="text.secondary">{unit}</Typography>{eq && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{eq}</Typography>}<CopyResultButton text={text} /></Box>);
 }
 export function Rows({ rows }) {
-  return (<List disablePadding>{rows.map(([k, v], i) => (<ListItem key={k} disableGutters divider={i < rows.length - 1}><ListItemText primary={k} primaryTypographyProps={{ color: 'text.secondary' }} /><Typography fontWeight={700}>{v}</Typography></ListItem>))}</List>);
+  return (<List disablePadding>{rows.map(([k, v], i) => (<ListItem key={k} disableGutters divider={i < rows.length - 1}><ListItemText primary={k} primaryTypographyProps={{ color: 'text.secondary' }} /><Typography fontWeight={500} sx={{ fontVariantNumeric: 'tabular-nums' }}>{v}</Typography></ListItem>))}</List>);
 }
 
 // A number input that shows thousand separators as you type (1,000,000)

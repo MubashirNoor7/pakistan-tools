@@ -116,7 +116,7 @@ export function WhatsMyIpTool() {
     {!loading && !error && ip && (<>
       <Box textAlign="center" sx={{ py: 2 }}>
         <Typography variant="body2" color="text.secondary">Your public IP address</Typography>
-        <Typography variant="h3" fontWeight={800} sx={{ wordBreak: 'break-all' }}>{ip}</Typography>
+        <Typography variant="h3" fontWeight={500} sx={{ wordBreak: 'break-all', fontVariantNumeric: 'tabular-nums' }}>{ip}</Typography>
         {version && <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{version}</Typography>}
         {city && <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>{city}{country ? `, ${country}` : ''}</Typography>}
       </Box>

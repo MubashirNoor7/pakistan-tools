@@ -705,7 +705,7 @@ export function HtmlToVideoTool() {
     <Box sx={{ display: 'flex', gap: 1, mb: 1, flexWrap: 'wrap' }}>
       {['Paste your code or pick a template', 'Preview it live', 'Record and download'].map((s, i) => (
         <Box key={s} sx={{ flex: '1 1 140px', display: 'flex', alignItems: 'center', gap: 1, bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08), borderRadius: 2, px: 1.5, py: 1 }}>
-          <Typography fontWeight={800} color="primary.main">{i + 1}</Typography>
+          <Typography fontWeight={500} color="primary.main">{i + 1}</Typography>
           <Typography variant="body2" fontWeight={600}>{s}</Typography>
         </Box>
       ))}
@@ -718,11 +718,11 @@ export function HtmlToVideoTool() {
           <Box sx={{ height: 120, overflow: 'hidden' }}>
             <iframe title={t.name + ' preview'} sandbox="allow-scripts" srcDoc={t.code} style={{ width: 400, height: 240, border: 0, display: 'block', background: 'white', transform: 'scale(0.5)', transformOrigin: '0 0', pointerEvents: 'none' }} />
           </Box>
-          <Typography variant="body2" fontWeight={700} sx={{ p: 1.5 }}>{t.name}</Typography>
+          <Typography variant="body2" fontWeight={500} sx={{ p: 1.5 }}>{t.name}</Typography>
         </Card>
       ))}
     </Box>
-    <Typography variant="subtitle1" fontWeight={700} gutterBottom>Live preview</Typography>
+    <Typography variant="subtitle1" fontWeight={500} gutterBottom>Live preview</Typography>
     <Box sx={{ mb: 1, border: '1px solid', borderColor: 'divider', borderRadius: 2, overflow: 'hidden' }}>
       <iframe ref={iframeRef} title="HTML preview" sandbox="allow-scripts allow-same-origin" srcDoc={previewCode} onLoad={onPreviewLoad} style={{ width: previewSize ? previewSize.w : '100%', height: previewSize ? previewSize.h : 400, border: 0, display: 'block', background: 'white', margin: previewSize ? '0 auto' : undefined }} />
     </Box>
@@ -739,11 +739,11 @@ export function HtmlToVideoTool() {
     {summary && <Typography variant="body1" sx={{ mb: 2 }}>{summary}</Typography>}
     {error && <Alert severity="warning" sx={{ mb: 2 }}>{error}</Alert>}
     <Accordion defaultExpanded sx={{ mb: 2 }}>
-      <AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={700}>Your code - paste or edit</Typography></AccordionSummary>
+      <AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>Your code - paste or edit</Typography></AccordionSummary>
       <AccordionDetails><TextField fullWidth multiline rows={6} label="Your HTML code (inline CSS allowed)" value={code} onChange={(e) => setCode(e.target.value)} sx={{ '& textarea': { fontFamily: 'monospace', fontSize: 13 } }} /></AccordionDetails>
     </Accordion>
     <Accordion sx={{ mb: 2 }}>
-      <AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={700}>Settings - smoothness, length, quality</Typography></AccordionSummary>
+      <AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>Settings - smoothness, length, quality</Typography></AccordionSummary>
       <AccordionDetails>
         <Typography variant="body2" color="text.secondary" gutterBottom>Video smoothness (frames per second)</Typography>
         <ToggleButtonGroup value={fps} exclusive fullWidth onChange={(_, nv) => nv && setFps(nv)} sx={{ mb: 2 }}>
@@ -776,7 +776,7 @@ export function HtmlToVideoTool() {
     </Accordion>
     <canvas ref={canvasRef} style={{ display: 'none' }} />
     {videoUrl && (<>
-      <Typography variant="subtitle1" fontWeight={700} gutterBottom>Your video</Typography>
+      <Typography variant="subtitle1" fontWeight={500} gutterBottom>Your video</Typography>
       <Box sx={{ mb: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2, overflow: 'hidden' }}>
         <video src={videoUrl} controls style={{ width: '100%', display: 'block', background: 'black' }} />
       </Box>

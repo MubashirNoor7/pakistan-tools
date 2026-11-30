@@ -87,9 +87,9 @@ export function TaxSlabTool() {
   return (<Wrap note="Salaried income only, Finance Act 2026 (2026-27). Surcharge abolished for salaried income. This is the slab table people search as 'tax slab 2026-27 pakistan' - enter your annual salary to find your slab and tax.">
     <TextField fullWidth label="Annual salary (Rs)" type="number" value={annual} onChange={(e) => setAnnual(e.target.value)} sx={{ mb: 2 }} />
     {a > 0 && (<><Hero value={slab[1]} unit={'Your slab: ' + slab[0]} eq={'Annual tax Rs ' + fmt(tax) + ' · Monthly Rs ' + fmt(tax / 12)} /><Rows rows={SLABS.map(([label, rate]) => [label, rate])} /></>)}
-    <Typography variant="h6" component="h2" fontWeight={700} sx={{ mt: 3, mb: 1 }}>2025-26 vs 2026-27 - same salary, how much less tax?</Typography>
+    <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>2025-26 vs 2026-27 - same salary, how much less tax?</Typography>
     <Rows rows={COMPARE_MO.map((mo) => { const an = mo * 12; const oldT = tax2526(an); const newT = salaryTax(an); return ['Rs ' + fmt(mo) + ' / month (Rs ' + fmt(an) + ' / year)', '2025-26: Rs ' + fmt(oldT) + '/yr (Rs ' + fmt(oldT / 12) + '/mo) → 2026-27: Rs ' + fmt(newT) + '/yr (Rs ' + fmt(newT / 12) + '/mo) · Save Rs ' + fmt(oldT - newT) + '/yr']; })} />
-    <Typography variant="h6" component="h2" fontWeight={700} sx={{ mt: 3, mb: 1 }}>2025-26 slabs (last year)</Typography>
+    <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>2025-26 slabs (last year)</Typography>
     <Rows rows={SLABS_2526.map(([label, rate]) => [label, rate])} />
     <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>2025-26 had a 9% surcharge on tax for annual income above Rs 10,000,000 - included in the comparison above. In 2026-27 the surcharge is abolished for salaried income, and the 23% / 30% / 35% rates fell to 20% / 25% / 29% / 32%.</Typography>
   </Wrap>);
@@ -109,7 +109,7 @@ export function GoldTool() {
     <ToggleButtonGroup value={unit} exclusive fullWidth onChange={(_, nv) => nv && setUnit(nv)} sx={{ mb: 2 }}><ToggleButton value="tola">Tola</ToggleButton><ToggleButton value="gram">Gram</ToggleButton><ToggleButton value="10g">10 gram</ToggleButton></ToggleButtonGroup>
     <TextField fullWidth label={'Quantity (' + unit + ')'} type="number" value={qty} onChange={(e) => setQty(e.target.value)} />
     {q > 0 && (<><Hero value={'Rs ' + fmt(value)} unit={'Value of ' + fmt(q) + ' ' + unit + ' (' + purity + 'K)'} /><Rows rows={[['Per tola (24K)', 'Rs ' + fmt(rate)], ['Per tola (' + purity + 'K)', 'Rs ' + fmt(rate * purityF)], ['Per gram (' + purity + 'K)', 'Rs ' + fmt(rate * purityF / 11.664)], ['Per 10 gram (' + purity + 'K)', 'Rs ' + fmt(rate * purityF * 10 / 11.664)]]} /></>)}
-    <Typography variant="h6" component="h2" fontWeight={700} sx={{ mt: 3, mb: 1 }}>Karat rates (rate as of 10 Nov 2026, Sarafa Association)</Typography>
+    <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>Karat rates (rate as of 10 Nov 2026, Sarafa Association)</Typography>
     <Rows rows={[24, 22, 21, 18].flatMap((k) => { const f = k / 24; return [['' + k + 'K - per tola', 'Rs ' + fmt(rate * f)], ['' + k + 'K - per gram', 'Rs ' + fmt(rate * f / 11.664)], ['' + k + 'K - per 10 gram', 'Rs ' + fmt(rate * f * 10 / 11.664)]]; })} />
     <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Karat rates are the 24K rate above × the standard purity factor (22K = 22/24, 21K = 21/24, 18K = 18/24). 1 tola = 11.664 grams.</Typography>
   </Wrap>);
@@ -175,7 +175,7 @@ export function JpgToPdfTool() {
   return (<Wrap note="Private by design - your photos never leave your device. Conversion runs in your browser only, nothing is uploaded to a server.">
     <Button variant="contained" component="label" fullWidth sx={{ mb: 2 }}>Add JPG / PNG images<input type="file" hidden multiple accept="image/*" onChange={(e) => addFiles(e.target.files)} /></Button>
     <ToggleButtonGroup value={size} exclusive fullWidth onChange={(_, nv) => nv && setSize(nv)} sx={{ mb: 2 }}><ToggleButton value="A4">A4</ToggleButton><ToggleButton value="Letter">Letter</ToggleButton><ToggleButton value="Original">Original size</ToggleButton></ToggleButtonGroup>
-    {imgs.length > 0 && (<Box sx={{ mb: 2 }}>{imgs.map((im, i) => (<Box key={im.name + i} display="flex" alignItems="center" gap={1} sx={{ mb: 1 }}><Typography variant="body2" sx={{ flexGrow: 1 }}>{i + 1}. {im.name}</Typography><Button size="small" variant="outlined" disabled={i === 0} onClick={() => move(i, -1)}>↑</Button><Button size="small" variant="outlined" disabled={i === imgs.length - 1} onClick={() => move(i, 1)}>↓</Button><Button size="small" variant="outlined" color="error" onClick={() => remove(i)}>✕</Button></Box>))}</Box>)}
+    {imgs.length > 0 && (<Box sx={{ mb: 2 }}>{imgs.map((im, i) => (<Box key={im.name + i} display="flex" alignItems="center" gap={1} sx={{ mb: 1 }}><Typography variant="body2" sx={{ flexGrow: 1 }}>{i + 1}. {im.name}</Typography><Button size="small" variant="outlined" disabled={i === 0} onClick={() => move(i, -1)}>↑</Button><Button size="small" variant="outlined" disabled={i === imgs.length - 1} onClick={() => move(i, 1)}>↓</Button><Button size="small" variant="outlined" color="error" onClick={() => remove(i)}>Remove</Button></Box>))}</Box>)}
     {err && <Alert severity="warning" sx={{ mb: 2 }}>{err}</Alert>}
     {imgs.length > 0 && (<Button variant="contained" color="success" fullWidth onClick={build} disabled={busy} sx={{ mb: 2 }}>{busy ? 'Making PDF…' : 'Make PDF (' + imgs.length + ' page' + (imgs.length > 1 ? 's' : '') + ')'}</Button>)}
     {url && (<Box textAlign="center"><Typography variant="body1" sx={{ mb: 1 }}>Ready: {name}</Typography><Button variant="outlined" href={url} download={name}>Download PDF</Button></Box>)}
@@ -200,7 +200,7 @@ export function FuelAverageTool() {
     <TextField fullWidth label="Fuel price (Rs per litre)" type="number" value={price} onChange={(e) => setPrice(e.target.value)} sx={{ mb: 2 }} />
     <TextField fullWidth label="Daily driving (km per day) - for the monthly budget" type="number" value={dailyKm} onChange={(e) => setDailyKm(e.target.value)} />
     {d > 0 && fu > 0 && (<><Hero value={fmt(kmpl) + ' km/L'} unit="Your fuel average" /><Rows rows={[['Litres per 100 km', fmt(l100) + ' L'], ['Cost per km', 'Rs ' + fmt(costKm)], ['Total fuel cost for this trip', 'Rs ' + fmt(fu * pr)], ['Monthly distance (30 days)', fmt(monthKm) + ' km'], ['Monthly fuel needed', fmt(monthFuel) + ' litres'], ['Monthly fuel budget', 'Rs ' + fmt(monthCost)]]} /></>)}
-    <Typography variant="h6" component="h2" fontWeight={700} sx={{ mt: 3, mb: 1 }}>Typical fuel average by vehicle (Pakistan)</Typography>
+    <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>Typical fuel average by vehicle (Pakistan)</Typography>
     <Rows rows={FUEL_BENCH} />
     <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Typical ranges published by PlanDrivo. Compare your result above - if yours is far below the range, check tyre pressure, air filter and driving style.</Typography>
   </Wrap>);
@@ -223,7 +223,7 @@ export function CurrencyTool() {
     {!rates && <TextField fullWidth label="Manual USD to PKR rate" type="number" value={manual} onChange={(e) => setManual(e.target.value)} sx={{ mb: 2 }} />}
     {out !== null && (<><Hero value={fmt(out) + ' ' + to} unit={fmt(a) + ' ' + from + ' = '} /></>)}
     {unitRate !== null && (<Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>1 {from} = {fmt(unitRate)} {to} · {rates ? 'live rate, updated ' + updated : 'manual rate (live rate not available)'}</Typography>)}
-    {from === 'USD' && to === 'PKR' && unitRate !== null && (<><Typography variant="h6" component="h2" fontWeight={700} sx={{ mt: 3, mb: 1 }}>Common amounts (USD → PKR)</Typography><Rows rows={[1, 5, 10, 50, 100, 1000].map((v) => ['$' + fmt(v), 'Rs ' + fmt(v * unitRate)])} /></>)}
+    {from === 'USD' && to === 'PKR' && unitRate !== null && (<><Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>Common amounts (USD → PKR)</Typography><Rows rows={[1, 5, 10, 50, 100, 1000].map((v) => ['$' + fmt(v), 'Rs ' + fmt(v * unitRate)])} /></>)}
     {out === null && <Typography variant="body2" color="warning.main" sx={{ mt: 2 }}>This pair needs live rates - check your internet connection and try again.</Typography>}
   </Wrap>);
 }

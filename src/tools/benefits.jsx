@@ -129,7 +129,7 @@ export function RetirementTool() {
     <TextField fullWidth label="Expected annual return (%)" type="number" value={ret} onChange={(e) => setRet(e.target.value)} />
     {!ok && <Typography variant="body1" sx={{ mt: 2 }}>Retirement age must be higher than your current age, and no more than 60 years away.</Typography>}
     {ok && (<><Hero value={'Rs ' + fmt(fv)} unit={'Projected savings at age ' + fmt(ra)} eq={'In ' + fmt(years) + ' years, at ' + fmt(rt) + '% a year'} /><Rows rows={[['Savings you already have', 'Rs ' + fmt(p)], ['Monthly contribution', 'Rs ' + fmt(c)], ['Total paid in by retirement', 'Rs ' + fmt(totalContrib)], ['Growth from returns', 'Rs ' + fmt(growth)], ['Projected savings at retirement', 'Rs ' + fmt(fv)]]} />
-      <Typography variant="subtitle1" fontWeight={700} sx={{ mt: 3, mb: 1 }}>Year by year</Typography>
+      <Typography variant="subtitle1" fontWeight={500} sx={{ mt: 3, mb: 1 }}>Year by year</Typography>
       <TableContainer sx={{ maxHeight: 320, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
         <Table size="small" stickyHeader>
           <TableHead><TableRow><TableCell>Year</TableCell><TableCell align="right">Paid in</TableCell><TableCell align="right">Growth</TableCell><TableCell align="right">Balance</TableCell></TableRow></TableHead>

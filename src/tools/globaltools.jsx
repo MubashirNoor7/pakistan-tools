@@ -64,10 +64,10 @@ export function LoanEmiTool() {
     <TextField fullWidth label="Interest rate (% per year)" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />
     <TextField fullWidth label="Loan duration (years)" type="number" value={years} onChange={(e) => setYears(e.target.value)} />
     {p > 0 && n > 0 && (<><Hero value={fmt(m) + ' / month'} unit="Monthly EMI" /><Rows rows={[['Total paid', fmt(total)], ['Total interest', fmt(total - p)], ['Principal', fmt(p)]]} />
-      <Typography variant="subtitle1" fontWeight={700} sx={{ mt: 3, mb: 1 }}>EMI ready reckoner — same rate and duration</Typography>
+      <Typography variant="subtitle1" fontWeight={500} sx={{ mt: 3, mb: 1 }}>EMI ready reckoner — same rate and duration</Typography>
       <TableContainer sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, mb: 2 }}><Table size="small"><TableHead><TableRow><TableCell>Loan amount</TableCell><TableCell align="right">EMI / month</TableCell></TableRow></TableHead>
         <TableBody>{reckoner.map((a) => (<TableRow key={a}><TableCell>{fmt(a)}</TableCell><TableCell align="right">{fmt(emi(a, r, n))}</TableCell></TableRow>))}</TableBody></Table></TableContainer>
-      <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>Amortisation schedule</Typography>
+      <Typography variant="subtitle1" fontWeight={500} sx={{ mb: 1 }}>Amortisation schedule</Typography>
       <AmortTable principal={p} rate={r} months={n} /></>)}
   </Wrap>);
 }
@@ -95,7 +95,7 @@ export function MortgageTool() {
       <TextField fullWidth label="Home insurance (per year)" type="number" value={ins} onChange={(e) => setIns(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="PMI (per month, 0 if none)" type="number" value={pmi} onChange={(e) => setPmi(e.target.value)} />
       {hp > 0 && n > 0 && (<><Hero value={fmt(totalM) + ' / month'} unit="Total monthly payment" /><Rows rows={[['Loan amount', fmt(loan)], ['Principal + interest', fmt(pi)], ['Property tax / month', fmt(taxM)], ['Insurance / month', fmt(insM)], ['PMI / month', fmt(pmiM)]]} />
-        <Typography variant="subtitle1" fontWeight={700} sx={{ mt: 3, mb: 1 }}>Amortisation schedule (principal + interest only)</Typography>
+        <Typography variant="subtitle1" fontWeight={500} sx={{ mt: 3, mb: 1 }}>Amortisation schedule (principal + interest only)</Typography>
         <AmortTable principal={loan} rate={parseFloat(rate) || 0} months={n} /></>)}
     </>) : (<>
       <TextField fullWidth label="Monthly income" type="number" value={income} onChange={(e) => setIncome(e.target.value)} sx={{ mb: 2 }} />
@@ -244,11 +244,11 @@ export function WordCounterTool() {
   return (<Wrap note="Your text is counted in your browser only - nothing is uploaded or stored. Reading time assumes about 200 words per minute. Platform limits are checked against characters (with spaces).">
     <TextField fullWidth multiline rows={6} label="Paste or type your text" value={text} onChange={(e) => setText(e.target.value)} />
     <Rows rows={[['Words', fmt(words)], ['Characters (with spaces)', fmt(chars)], ['Characters (no spaces)', fmt(charsNoSpace)], ['Sentences', fmt(sentences)], ['Paragraphs', fmt(paras)], ['Reading time', words === 0 ? '0 min' : (words / 200 < 1 ? 'Under 1 min' : fmt(words / 200) + ' min')]]} />
-    <Typography variant="subtitle1" fontWeight={700} sx={{ mt: 3, mb: 1 }}>Platform limits</Typography>
+    <Typography variant="subtitle1" fontWeight={500} sx={{ mt: 3, mb: 1 }}>Platform limits</Typography>
     {PLATFORM_LIMITS.map(([name, limit]) => {
       const left = limit - chars; const over = left < 0;
       return (<Box key={name} sx={{ mb: 1.5 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}><Typography variant="body2">{name} — {fmt(limit)} characters</Typography><Typography variant="body2" fontWeight={700} color={over ? 'error.main' : 'text.primary'}>{over ? fmt(-left) + ' over' : fmt(left) + ' left'}</Typography></Box>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}><Typography variant="body2">{name} — {fmt(limit)} characters</Typography><Typography variant="body2" fontWeight={500} color={over ? 'error.main' : 'text.primary'}>{over ? fmt(-left) + ' over' : fmt(left) + ' left'}</Typography></Box>
         <LinearProgress variant="determinate" value={Math.min(100, (chars / limit) * 100)} color={over ? 'error' : 'primary'} sx={{ height: 8, borderRadius: 4 }} />
       </Box>);
     })}

@@ -76,7 +76,7 @@ export function FactorTool() {
     <TextField fullWidth label="Whole number (1 to 1,000,000,000)" type="number" value={raw} onChange={(e) => setRaw(e.target.value)} sx={{ mb: 2 }} />
     {!ok && <Typography variant="body1" sx={{ mt: 2 }}>Enter a whole number from 1 to 1,000,000,000. Decimals, 0 and negative numbers have no factor list.</Typography>}
     {ok && (<><Hero value={primeStr} unit={n === 1 ? 'Prime factorization of 1' : 'Prime factorization of ' + fmt(n)} /><Rows rows={[['Number of factors', fmt(factors.length)], ['Smallest factor', '1'], ['Largest factor', fmt(n)], ['Is it prime?', primes.length === 1 && primes[0][1] === 1 && n > 1 ? 'Yes - only 1 and itself divide it' : 'No']]} />
-      <Typography variant="subtitle1" fontWeight={700} sx={{ mt: 3, mb: 1 }}>All factors of {fmt(n)}</Typography>
+      <Typography variant="subtitle1" fontWeight={500} sx={{ mt: 3, mb: 1 }}>All factors of {fmt(n)}</Typography>
       <Typography variant="body1">{factors.map((f) => fmt(f)).join(', ')}</Typography></>)}
     <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Check: 60 = 2² × 3 × 5, with 12 factors: 1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60.</Typography>
   </Wrap>);

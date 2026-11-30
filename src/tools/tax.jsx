@@ -42,7 +42,7 @@ export function SalaryTaxTool() {
   const switchMode = (nv) => { if (!nv || nv === mode) return; setInput(String(Math.round(nv === 'annual' ? monthly * 12 : monthly))); setMode(nv); };
   return (<Wrap note="Estimate only - FBR salaried slabs 2026-27 (Finance Act 2026). Allowances, deductions and payslip figures can change the final amount. Confirm from FBR / your payslip before filing.">
     <ToggleButtonGroup value={mode} exclusive fullWidth onChange={(_, nv) => switchMode(nv)} sx={{ mb: 2 }}><ToggleButton value="monthly">Monthly salary</ToggleButton><ToggleButton value="annual">Annual salary</ToggleButton></ToggleButtonGroup>
-    <TextField fullWidth label={mode === 'monthly' ? 'Monthly salary (Rs)' : 'Annual salary (Rs)'} type="number" value={input} onChange={(e) => setInput(e.target.value)} sx={{ '& input': { fontSize: 24, fontWeight: 700 } }} />
+    <TextField fullWidth label={mode === 'monthly' ? 'Monthly salary (Rs)' : 'Annual salary (Rs)'} type="number" value={input} onChange={(e) => setInput(e.target.value)} sx={{ '& input': { fontSize: 24, fontWeight: 500, fontVariantNumeric: 'tabular-nums' } }} />
     {monthly > 0 && (<><Hero value={'Rs ' + fmt(tax / 12)} unit="Monthly tax deduction" eq={`Annual tax Rs ${fmt(tax)}`} /><Rows rows={[['Annual salary', 'Rs ' + fmt(annual)], ['Annual tax', 'Rs ' + fmt(tax)], ['Monthly take-home', 'Rs ' + fmt(monthly - tax / 12)], ['Annual take-home', 'Rs ' + fmt(annual - tax)], ['Effective rate', fmt(annual > 0 ? (tax / annual) * 100 : 0) + '%'], ['Tax slab', slabFor(annual)]]} /></>)}
     <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Slabs: 0% to Rs 600,000 · 1% to 1.2M · 11% to 2.2M · 20% to 3.2M · 25% to 4.1M · 29% to 5.6M · 32% to 7M · 35% above 7M.</Typography>
   </Wrap>);

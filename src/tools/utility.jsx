@@ -108,7 +108,7 @@ export function PetrolPriceTool() {
     <Hero value={'Rs ' + fmt(rates.petrol)} unit="Petrol per litre" eq={'Diesel Rs ' + fmt(rates.diesel) + ' / litre · ' + (rates.fuelUpdated || RATES.fuelUpdated)} />
     <Rows rows={[['Petrol (per litre)', 'Rs ' + fmt(rates.petrol)], ['Diesel (per litre)', 'Rs ' + fmt(rates.diesel)], ['Hi-octane (per litre)', 'Rs 415.00'], ['Light diesel (per litre)', 'Rs 251.37'], ['Kerosene (per litre)', 'Rs 308.52'], ['Rate date', rates.fuelUpdated || RATES.fuelUpdated], ['Source', rates.fuelSource || RATES.fuelSource]]} />
     <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Hi-octane, light diesel and kerosene: 7 Nov 2026 rates (OGRA daily bulletin via MashriqTV; PSO official rates via checkprice.pk). Petrol/diesel update from rates.json.</Typography>
-    <Typography variant="h6" component="h2" fontWeight={700} sx={{ mt: 3, mb: 1 }}>This week's rates</Typography>
+    <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>This week's rates</Typography>
     <Rows rows={FUEL_WEEK.map(([d, p, ds]) => [d, 'Petrol ' + p + ' · Diesel ' + ds])} />
     <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Petrol fell Rs 31.91 a litre this week (Rs 377.91 on Monday to Rs 346.00 on Saturday) and diesel fell Rs 24.96 (Rs 402.96 to Rs 378.00) - the fifth straight cut.</Typography>
     <Box sx={{ mt: 2 }}><Button variant="outlined" component="a" href="/tools/fuel-trip-cost-calculator-pakistan-ogra/">Work out a trip's fuel cost</Button></Box>
