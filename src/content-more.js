@@ -476,8 +476,30 @@ export const CONTENT_MORE = {
     { h: 'What your IP address is', p: [
       'An IP address is the public address your internet connection uses on the internet. This tool shows it with an approximate location, your internet provider and your time zone.',
     ] },
+    { h: 'What is my ISP number?', p: [
+      'Your ISP number is the ASN the tool shows as “ISP number (ASN)”. ASN stands for Autonomous System Number: the public number that identifies your provider’s network on the internet. It looks like AS7922 or AS3320. It is not your account number. Your account or customer number is private billing data: it is on your bill, in your provider’s app, or in your account portal, and no website can show it from your IP address.',
+      'The name the tool shows can differ from the name on your bill. The bill shows the retail brand; the lookup shows the network that carries your traffic, which can be a parent company or an upstream carrier. The ASN is the same either way: it is the one number that is unique to the network.',
+    ] },
+    { h: 'What is my IP location, and how accurate is it?', p: [
+      'Your IP location is the city, region and country the tool shows with your IP address. It is approximate: it comes from your internet provider’s records, not GPS. The country is nearly always right. The city is usually right, but it can be a nearby city, because the location is the place your provider’s network is registered or routed from, not your street.',
+      'One IP lookup provider, ip-api.io, states country-level detection is highly reliable and city-level accuracy is typically 85–95%. A street address cannot be found from an IP address alone.',
+    ] },
+    { h: 'Why does my IP location show the wrong city?', p: [
+      'You are using a VPN or proxy: the address shown is the VPN’s, in the VPN server’s city.',
+      'You are on mobile data: carriers route traffic through gateways that can be far away, and many users share one public address.',
+      'Your provider registered this block of addresses in one city and routes it to customers in other areas.',
+      'Location databases update at different speeds, so a recently moved block can point to the old place for a while.',
+    ] },
+    { h: 'Public IP vs private IP', p: [
+      'The IP on this page is your public IP address: the one the whole internet sees, assigned by your provider. Your private IP address is the one your router gives your device inside your home (usually 192.168.x.x or 10.x.x.x). It never leaves your home network, and no website can see it.',
+    ] },
+    { h: 'How to check your ISP on Wi-Fi and mobile data', p: [
+      'Join your home Wi-Fi, turn mobile data off, and reload this page. Note the provider and ASN.',
+      'Turn mobile data on, turn Wi-Fi off, and reload. Compare the result.',
+      'If the name changes, the two checks used different networks. If the names match, compare the ASNs too: one company can run both services, and a mobile reseller can use another carrier’s network.',
+    ] },
     { h: 'How the lookup works', p: ['The tool asks a public IP service (ipapi.co first, ipwho.is as a full-data backup, ipify.org last for the address only) for your address, and shows the result only to you. Kalkio does not store it. The tool also shows your ASN (the network your provider uses), your approximate coordinates and your hostname. The location comes from your internet provider’s records, not GPS, so it can be a nearby city, not your exact place.'] },
-    { h: 'VPNs and mobile data', p: ['If you use a VPN or proxy, the address shown is the VPN’s. On mobile data, the address is often shared by many users and can change often.'] },
+    { h: 'VPNs and mobile data', p: ['If you use a VPN or proxy, the address shown is the VPN’s. On mobile data, the address is often shared by many users and can change often.', 'A VPN, Tor, or proxy replaces the address websites see with the server’s address. After connecting, reload this page to see the new address.'] },
   ],
   love: [
     { h: 'For fun only', p: [

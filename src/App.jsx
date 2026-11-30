@@ -179,7 +179,7 @@ const TOOLS = [
   { id: 'attendance', title: 'Attendance Calculator (Students)', cat: 'Study - global', Component: AttendanceTool },
   { id: 'carloan', title: 'Car Loan Calculator (EMI + Total Interest)', cat: 'Finance - global', Component: CarLoanTool },
   { id: 'htmltovideo', title: 'HTML to Video & MP4 Converter Online (Code to Video)', cat: 'Files & converters', Component: HtmlToVideoTool },
-  { id: 'whatsmyip', title: "What's My IP Address? (IP, Location & ISP)", cat: 'Everyday tools', Component: WhatsMyIpTool },
+  { id: 'whatsmyip', title: 'What Is My IP, Location & ISP Number?', display: "What's My IP Address? (IP, Location & ISP)", cat: 'Everyday tools', Component: WhatsMyIpTool },
 ];
 // Attach SEO data (slug, description, FAQs) from the single source in seo-data.js.
 // No tool component, formula or rate is changed here.

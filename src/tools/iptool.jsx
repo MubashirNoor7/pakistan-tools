@@ -123,7 +123,7 @@ export function WhatsMyIpTool() {
       {(org || tz || asn || hostname || coords) && (
         <Box sx={{ mt: 1 }}>
           {org && <Typography variant="body2" color="text.secondary" gutterBottom>Internet provider: {org}</Typography>}
-          {asn && <Typography variant="body2" color="text.secondary" gutterBottom>Network (ASN): {asn}</Typography>}
+          {asn && <Typography variant="body2" color="text.secondary" gutterBottom>ISP number (ASN): {asn}</Typography>}
           {hostname && <Typography variant="body2" color="text.secondary" gutterBottom>Hostname: {hostname}</Typography>}
           {coords && <Typography variant="body2" color="text.secondary" gutterBottom>Coordinates: {coords}</Typography>}
           {tz && <Typography variant="body2" color="text.secondary">Time zone: {tz}</Typography>}
