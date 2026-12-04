@@ -209,7 +209,7 @@ export const CONTENT_BY_ID = {
   gold: [
     { h: 'How the gold calculator works', p: [
       'Gold in Pakistan is priced per tola. One tola is 11.664 grams. Enter the 24 karat rate per tola from your local sarafa, choose the purity of your gold and the quantity, and the calculator gives the value, plus the price per tola, per gram and per 10 grams.',
-      'This tool does not fetch live prices. Gold rates change daily, so type in today’s sarafa rate to get an accurate result.',
+      'The default rate is updated daily from the sarafa rate. Gold rates change daily, so type in the current sarafa rate to get an accurate result.',
     ] },
     { h: 'Purity factors used', p: ['The value of lower-karat gold is the 24 karat value multiplied by a purity factor:'], table: {
       head: ['Karat', 'Purity factor'],
