@@ -64,7 +64,7 @@ export function LoanEmiTool() {
     <TextField fullWidth label="Interest rate (% per year)" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />
     <TextField fullWidth label="Loan duration (years)" type="number" value={years} onChange={(e) => setYears(e.target.value)} />
     {p > 0 && n > 0 && (<><Hero value={fmt(m) + ' / month'} unit="Monthly EMI" /><Rows rows={[['Total paid', fmt(total)], ['Total interest', fmt(total - p)], ['Principal', fmt(p)]]} />
-      <Typography variant="subtitle1" fontWeight={500} sx={{ mt: 3, mb: 1 }}>EMI ready reckoner — same rate and duration</Typography>
+      <Typography variant="subtitle1" fontWeight={500} sx={{ mt: 3, mb: 1 }}>EMI ready reckoner, same rate and duration</Typography>
       <TableContainer sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, mb: 2 }}><Table size="small"><TableHead><TableRow><TableCell>Loan amount</TableCell><TableCell align="right">EMI / month</TableCell></TableRow></TableHead>
         <TableBody>{reckoner.map((a) => (<TableRow key={a}><TableCell>{fmt(a)}</TableCell><TableCell align="right">{fmt(emi(a, r, n))}</TableCell></TableRow>))}</TableBody></Table></TableContainer>
       <Typography variant="subtitle1" fontWeight={500} sx={{ mb: 1 }}>Amortisation schedule</Typography>
@@ -248,7 +248,7 @@ export function WordCounterTool() {
     {PLATFORM_LIMITS.map(([name, limit]) => {
       const left = limit - chars; const over = left < 0;
       return (<Box key={name} sx={{ mb: 1.5 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}><Typography variant="body2">{name} — {fmt(limit)} characters</Typography><Typography variant="body2" fontWeight={500} color={over ? 'error.main' : 'text.primary'}>{over ? fmt(-left) + ' over' : fmt(left) + ' left'}</Typography></Box>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}><Typography variant="body2">{name}, {fmt(limit)} characters</Typography><Typography variant="body2" fontWeight={500} color={over ? 'error.main' : 'text.primary'}>{over ? fmt(-left) + ' over' : fmt(left) + ' left'}</Typography></Box>
         <LinearProgress variant="determinate" value={Math.min(100, (chars / limit) * 100)} color={over ? 'error' : 'primary'} sx={{ height: 8, borderRadius: 4 }} />
       </Box>);
     })}
@@ -432,7 +432,7 @@ export function PngToJpgTool() {
 }
 
 // PDF to JPG - renders PDF pages in the browser via pdfjs-dist, downloads as JPGs or one ZIP.
-const PDF_QUALITY = { low: { label: 'Low — 72 DPI, 80% quality', scale: 1, q: 0.8 }, standard: { label: 'Standard — 144 DPI, 92% quality', scale: 2, q: 0.92 }, high: { label: 'High — 216 DPI, 95% quality', scale: 3, q: 0.95 } };
+const PDF_QUALITY = { low: { label: 'Low, 72 DPI, 80% quality', scale: 1, q: 0.8 }, standard: { label: 'Standard, 144 DPI, 92% quality', scale: 2, q: 0.92 }, high: { label: 'High, 216 DPI, 95% quality', scale: 3, q: 0.95 } };
 export function PdfToJpgTool() {
   const [preset, setPreset] = useState('standard');
   const [pages, setPages] = useState([]); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false); const [zipBusy, setZipBusy] = useState(false);

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Card, CardContent, Typography, TextField, Box, List, ListItem, ListItemText, Divider, MenuItem, ToggleButton, ToggleButtonGroup, Alert, FormControlLabel, Checkbox, Button, Autocomplete } from '@mui/material';
 import { fmt, Hero, Rows, CommaInput } from './shared.jsx';
 import { PTA_MODELS } from './pta-models.js';
+import { RATES } from '../rates.js';
 
 // FBR salaried slabs 2026-27 (Finance Act 2026), verified from multiple published tables:
 // 0 to 600k, 1% to 1.2M, 11% to 2.2M (6,000+), 20% to 3.2M (116,000+), 25% to 4.1M (316,000+),
@@ -69,7 +70,7 @@ export function BpsTool() {
   const b = parseFloat(basic) || 0; const gross = b + (parseFloat(hra) || 0) + (parseFloat(conv) || 0) + (parseFloat(med) || 0) + (parseFloat(adhoc) || 0); const tax = salaryTax(gross * 12) / 12;
   return (<Wrap note="BPS allowances vary by grade, city and department - no single fixed table is used here on purpose. Enter the allowances from your payslip. Gross minus FBR salary tax (2026-27 slabs) gives the take-home estimate.">
     <TextField select fullWidth label="BPS Grade" value={grade} onChange={(e) => onGrade(e.target.value)} sx={{ mb: 2 }}>{Array.from({ length: 22 }, (_, i) => i + 1).map((gg) => (<MenuItem key={gg} value={String(gg)}>BPS {gg}</MenuItem>))}</TextField>
-    <TextField select fullWidth label="Pay stage (0 = starting basic)" value={stage} onChange={(e) => onStage(e.target.value)} sx={{ mb: 2 }}><MenuItem value="">Custom — typed basic below</MenuItem>{Array.from({ length: stages + 1 }, (_, i) => i).map((s) => (<MenuItem key={s} value={String(s)}>Stage {s} — Rs {fmt(basicFor(grade, String(s)))}</MenuItem>))}</TextField>
+    <TextField select fullWidth label="Pay stage (0 = starting basic)" value={stage} onChange={(e) => onStage(e.target.value)} sx={{ mb: 2 }}><MenuItem value="">Custom, typed basic below</MenuItem>{Array.from({ length: stages + 1 }, (_, i) => i).map((s) => (<MenuItem key={s} value={String(s)}>Stage {s}, Rs {fmt(basicFor(grade, String(s)))}</MenuItem>))}</TextField>
     {minBasic ? (<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>BPS {grade} (2026): starting basic Rs {fmt(minBasic)} · annual increment Rs {fmt(inc)} · maximum Rs {fmt(maxBasic)} · {stages} increments. Finance Division OM F.1(2)IMP/2026, 1 July 2026. Your actual basic comes from your payslip.</Typography>) : (<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Is grade ka 2026 minimum is tool mein nahi hai - apna actual basic payslip se likhen. Grade alone does not fix allowances; they vary by city and department.</Typography>)}
     <TextField fullWidth label="Basic pay (Rs/month)" type="number" value={basic} onChange={(e) => { setBasic(e.target.value); setStage(''); }} sx={{ mb: 2 }} />
     <TextField fullWidth label="House Rent Allowance (Rs)" type="number" value={hra} onChange={(e) => setHra(e.target.value)} sx={{ mb: 2 }} />
@@ -98,17 +99,17 @@ export function PtaTool() {
   const options = PTA_MODELS.filter((m) => cond === 'new' ? (m.kind === 'new' || m.kind === 'projected' || m.kind === 'unlisted') : m.kind === 'used');
   const label = (m) => {
     const base = m.brand + ' ' + m.model;
-    if (m.kind === 'unlisted') return base + ' — no official value';
-    return base + ' — $' + m.usd + (m.kind === 'projected' ? ' (Projected — estimate)' : m.kind === 'used' ? ' (Used)' : '');
+    if (m.kind === 'unlisted') return base + ', no official value';
+    return base + ', $' + m.usd + (m.kind === 'projected' ? ' (Projected, estimate)' : m.kind === 'used' ? ' (Used)' : '');
   };
   const u = parseFloat(usd) || 0; const customs = u * (parseFloat(rate) || 0);
   const band = PTA_BANDS.find(([max]) => u <= max) || PTA_BANDS[PTA_BANDS.length - 1];
   const [_, rd, salesPct, whtF, levy] = band; const wht = filer === 'filer' ? whtF : whtF * 2; const sales = customs * salesPct / 100; const total = rd + sales + wht + levy;
   return (<Wrap note="Estimate only - PTA tax is charged on FBR's assessed customs value for your exact model, not the shop price. Sales tax is 18% up to $500 and 25% above. All other charges are fixed rupee amounts by band (SRO 1064(I)/2026). Confirm the final PSID amount on DIRBS (dirbs.pta.gov.pk) before paying.">
     <ToggleButtonGroup value={cond} exclusive fullWidth onChange={(_, nv) => { if (nv) { setCond(nv); setModel(null); } }} sx={{ mb: 2 }}><ToggleButton value="new">New</ToggleButton><ToggleButton value="used">Used</ToggleButton></ToggleButtonGroup>
-    <Autocomplete fullWidth sx={{ mb: 2 }} options={options} value={model} onChange={(_, v) => { setModel(v); if (v && v.usd != null) setUsd(String(v.usd)); }} getOptionLabel={label} isOptionEqualToValue={(o, v) => o.brand === v.brand && o.model === v.model && o.usd === v.usd && o.kind === v.kind} filterOptions={(opts, state) => { const q = state.inputValue.trim().toLowerCase(); if (!q) return []; return opts.filter((m) => (m.brand + ' ' + m.model).toLowerCase().includes(q)).slice(0, 100); }} noOptionsText="Type a phone name to search" renderOption={(props, m) => (<li {...props} key={m.brand + '|' + m.model + '|' + m.usd + '|' + m.kind}>{label(m)}</li>)} renderInput={(params) => (<TextField {...params} label="Phone model — type to search" />)} />
-    {model && model.kind === 'projected' && (<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Projected value — FBR has not valued this model yet. DIRBS final PSID is authoritative.</Typography>)}
-    {model && model.kind === 'unlisted' && (<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>No official FBR value for this model yet — enter the USD value yourself.</Typography>)}
+    <Autocomplete fullWidth sx={{ mb: 2 }} options={options} value={model} onChange={(_, v) => { setModel(v); if (v && v.usd != null) setUsd(String(v.usd)); }} getOptionLabel={label} isOptionEqualToValue={(o, v) => o.brand === v.brand && o.model === v.model && o.usd === v.usd && o.kind === v.kind} filterOptions={(opts, state) => { const q = state.inputValue.trim().toLowerCase(); if (!q) return []; return opts.filter((m) => (m.brand + ' ' + m.model).toLowerCase().includes(q)).slice(0, 100); }} noOptionsText="Type a phone name to search" renderOption={(props, m) => (<li {...props} key={m.brand + '|' + m.model + '|' + m.usd + '|' + m.kind}>{label(m)}</li>)} renderInput={(params) => (<TextField {...params} label="Phone model, type to search" />)} />
+    {model && model.kind === 'projected' && (<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Projected value, FBR has not valued this model yet. DIRBS final PSID is authoritative.</Typography>)}
+    {model && model.kind === 'unlisted' && (<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>No official FBR value for this model yet, enter the USD value yourself.</Typography>)}
     <TextField fullWidth label="Phone customs value (USD) - editable" type="number" value={usd} onChange={(e) => setUsd(e.target.value)} sx={{ mb: 2 }} />
     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Values are FBR-published customs values (new and used). Projected values are estimates. For models not listed, enter the DIRBS assessed value. DIRBS final PSID is authoritative.</Typography>
     <TextField fullWidth label="Exchange rate (Rs per USD)" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />
@@ -179,7 +180,7 @@ export function TokenTool() {
   </Wrap>);
 }
 export function ZakatTool() {
-  const [cash, setCash] = useState('500000'); const [goldG, setGoldG] = useState('20'); const [goldR, setGoldR] = useState('36754'); const [silG, setSilG] = useState('0'); const [silR, setSilR] = useState('511'); const [stocks, setStocks] = useState('0'); const [debts, setDebts] = useState('0');
+  const [cash, setCash] = useState('500000'); const [goldG, setGoldG] = useState('20'); const [goldR, setGoldR] = useState(String(Math.round(RATES.goldTola / 11.664))); const [silG, setSilG] = useState('0'); const [silR, setSilR] = useState('511'); const [stocks, setStocks] = useState('0'); const [debts, setDebts] = useState('0');
   const total = (parseFloat(cash) || 0) + (parseFloat(goldG) || 0) * (parseFloat(goldR) || 0) + (parseFloat(silG) || 0) * (parseFloat(silR) || 0) + (parseFloat(stocks) || 0) - (parseFloat(debts) || 0);
   const goldNisabVal = 87.48 * (parseFloat(goldR) || 0); const silNisabVal = 612.36 * (parseFloat(silR) || 0);
   const nisabCands = [goldNisabVal, silNisabVal].filter((x) => x > 0); const nisab = nisabCands.length ? Math.min(...nisabCands) : 0;
@@ -191,7 +192,7 @@ export function ZakatTool() {
     <TextField fullWidth label="Gold rate (Rs per gram)" type="number" value={goldR} onChange={(e) => setGoldR(e.target.value)} sx={{ mb: 2 }} />
     <TextField fullWidth label="Silver (grams)" type="number" value={silG} onChange={(e) => setSilG(e.target.value)} sx={{ mb: 2 }} />
     <TextField fullWidth label="Silver rate (Rs per gram)" type="number" value={silR} onChange={(e) => setSilR(e.target.value)} sx={{ mb: 2 }} />
-    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Default rates are 10 Nov 2026 Sarafa benchmark: gold Rs 428,700 per tola (Rs 36,754 per gram), silver Rs 5,960 per tola (Rs 511 per gram). Rates change daily - edit to today's rate.</Typography>
+    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{'Default rates: gold ' + RATES.goldUpdated + ' APGJSA benchmark Rs ' + fmt(RATES.goldTola) + ' per tola (Rs ' + fmt(Math.round(RATES.goldTola / 11.664)) + ' per gram); silver 10 Nov 2026 Rs 5,960 per tola (Rs 511 per gram). Rates change daily - edit to the current rate.'}</Typography>
     <TextField fullWidth label="Stocks / investments (Rs)" type="number" value={stocks} onChange={(e) => setStocks(e.target.value)} sx={{ mb: 2 }} />
     <TextField fullWidth label="Debts to pay (Rs)" type="number" value={debts} onChange={(e) => setDebts(e.target.value)} />
     {total > 0 && (<><Hero value={'Rs ' + fmt(zakat)} unit={belowNisab ? 'Zakat due - below nisab (Rs 0)' : 'Zakat due (2.5%)'} /><Rows rows={[['Total zakatable wealth', 'Rs ' + fmt(total)], ['Nisab threshold (lower of gold/silver)', nisab > 0 ? 'Rs ' + fmt(nisab) : '- (enter gold/silver rate)'], ['Gold nisab value (87.48g)', 'Rs ' + fmt(goldNisabVal)], ['Silver nisab value (612.36g)', 'Rs ' + fmt(silNisabVal)], ['Gold value', 'Rs ' + fmt((parseFloat(goldG) || 0) * (parseFloat(goldR) || 0))], ['Silver value', 'Rs ' + fmt((parseFloat(silG) || 0) * (parseFloat(silR) || 0))]]} /></>)}

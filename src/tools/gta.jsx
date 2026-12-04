@@ -65,15 +65,15 @@ const PREORDER_COUNTRIES = {
   eu: { label: 'Europe', sym: '€', game: { standard: 79.99, ultimate: 99.99 } },
 };
 // Price tool: Standard Edition by country (verified, audit 10 Nov 2026).
-// Ultimate shown only where officially listed; '—' means not verified.
+// Ultimate shown only where officially listed; 'Not verified' means not verified.
 const PRICE_TABLE = [
   ['USA', '$79.99', '$99.99'],
   ['UK', '£69.99', '£89.99'],
   ['Europe', '€79.99', '€99.99'],
   ['Canada', 'C$109.99', 'C$139.99'],
-  ['Australia', 'A$129.95', '—'],
-  ['India', '₹5,999', '—'],
-  ['Japan', '¥9,800', '—'],
+  ['Australia', 'A$129.95', 'Not verified'],
+  ['India', '₹5,999', 'Not verified'],
+  ['Japan', '¥9,800', 'Not verified'],
 ];
 const EDITIONS = { standard: { label: 'Standard' }, ultimate: { label: 'Ultimate' } };
 const money = (sym, n, dec) => sym + fmt(dec ? Math.round(n * 100) / 100 : Math.round(n));
@@ -123,7 +123,7 @@ export function Gta6DownloadTool() {
   const s = parseFloat(speed) || 0;
   const secs = s > 0 ? (g * 8 * 1000) / s / eff : 0;
   const timeStr = secs > 0 ? fmtTime(secs) : '-';
-  return (<Wrap note="Download size is up to 212 GB (Rockstar, 3 November 2026). Pre-load is LIVE since 10 November 2026 (PS5 local midnight, Xbox 00:00 GMT) and the game unlocks 19 November. Live store readings put the Xbox package at about 225 GB — plan for more than 212 GB. The 100% figure is the theoretical best case — real downloads run slower. At 100 Mbps, 212 GB takes 4h 43m in theory but about 5h 53m at 80% efficiency.">
+  return (<Wrap note="Download size is up to 212 GB (Rockstar, 3 November 2026). Pre-load is LIVE since 10 November 2026 (PS5 local midnight, Xbox 00:00 GMT) and the game unlocks 19 November. Live store readings put the Xbox package at about 225 GB, plan for more than 212 GB. The 100% figure is the theoretical best case, real downloads run slower. At 100 Mbps, 212 GB takes 4h 43m in theory but about 5h 53m at 80% efficiency.">
     <TextField fullWidth label="Download size (GB)" type="number" value={gb} onChange={(e) => setGb(e.target.value)} sx={{ mb: 2 }} />
     <Typography variant="body2" color="text.secondary" gutterBottom>Your internet speed (Mbps)</Typography>
     <ToggleButtonGroup value={speed} exclusive fullWidth onChange={(_, nv) => nv && setSpeed(nv)} sx={{ mb: 2 }}>{SPEEDS.map((v) => (<ToggleButton key={v} value={v}>{v} Mbps</ToggleButton>))}</ToggleButtonGroup>
@@ -214,7 +214,7 @@ export function Gta6PcCheckTool() {
   const minTier = Math.min(...parts.map(([, t]) => t));
   const weakest = parts.filter(([, t]) => t === minTier).map(([n]) => n).join(', ');
   const v = VERDICTS[minTier];
-  return (<Wrap note="Rockstar has not announced a PC version or official system specs. These are predicted specs from experts and the community, not official requirements. This page will be updated when Rockstar publishes official specs. The reported PC window is Q1 2027 — 43 to 132 days after the 19 November 2026 console launch.">
+  return (<Wrap note="Rockstar has not announced a PC version or official system specs. These are predicted specs from experts and the community, not official requirements. This page will be updated when Rockstar publishes official specs. The reported PC window is Q1 2027, 43 to 132 days after the 19 November 2026 console launch.">
     <TextField select fullWidth label="Graphics card (GPU)" value={gpu} onChange={(e) => setGpu(parseInt(e.target.value, 10))} sx={{ mb: 2 }}>{GPU_OPTS.map((o, i) => (<MenuItem key={i} value={i}>{o.label}</MenuItem>))}</TextField>
     <TextField select fullWidth label="Processor (CPU)" value={cpu} onChange={(e) => setCpu(parseInt(e.target.value, 10))} sx={{ mb: 2 }}>{CPU_OPTS.map((o, i) => (<MenuItem key={i} value={i}>{o.label}</MenuItem>))}</TextField>
     <TextField select fullWidth label="RAM" value={ram} onChange={(e) => setRam(parseInt(e.target.value, 10))} sx={{ mb: 2 }}>{RAM_OPTS.map((o, i) => (<MenuItem key={i} value={i}>{o.label}</MenuItem>))}</TextField>
@@ -315,7 +315,7 @@ export function Gta6TotalCostTool({ defaultCountry }) {
     {cp > 0 && (isPk ? r > 0 : true) && (<><Hero value={money(c.sym, total, dec)} unit={'Total cost to play GTA 6 in ' + c.label + ' (' + consoles[consoleIdx].label + ' + ' + EDITIONS[edition].label + ')'} eq={'Console ' + money(c.sym, cp, dec) + ' + Game ' + money(c.sym, gamePrice, dec) + (gameCharges > 0 ? ' + charges ' + money(c.sym, gameCharges, dec) : '') + (extrasTotal > 0 ? ' + extras ' + money(c.sym, extrasTotal, dec) : '') + ' (before tax)'} /><Rows rows={[['Console', consoles[consoleIdx].label + ' - ' + money(c.sym, cp, dec)], ['Game (' + EDITIONS[edition].label + ')', money(c.sym, gamePrice, dec)], ['Bank charges on game', gameCharges > 0 ? money(c.sym, gameCharges, dec) + ' (about 5%)' : 'None - bought in the local store'], ['Extras', extrasTotal > 0 ? money(c.sym, extrasTotal, dec) : 'None'], ['Total (before tax)', money(c.sym, total, dec)]]} /></>)}
     {cp > 0 && (isPk ? r > 0 : true) && (<><Typography variant="body2" color="text.secondary" gutterBottom sx={{ mt: 2 }}>Cheapest way to play in {c.label} (Standard Edition, cheapest first)</Typography>
     <Box sx={{ overflowX: 'auto' }}><Table size="small" sx={{ minWidth: 480 }}><TableBody><TableRow><TableCell sx={{ fontWeight: 700 }}>Way to play</TableCell><TableCell sx={{ fontWeight: 700 }}>Total</TableCell></TableRow>{combos.map((x) => (<TableRow key={x.label}><TableCell>{x.label}</TableCell><TableCell>{money(c.sym, x.total, dec)}</TableCell></TableRow>))}</TableBody></Table></Box>
-    <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>No PS Plus or Game Pass needed for single-player — only for online play. Used or refurbished consoles cost less: in the USA, a Series S goes from about $400.</Typography></>)}
+    <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>No PS Plus or Game Pass needed for single-player, only for online play. Used or refurbished consoles cost less: in the USA, a Series S goes from about $400.</Typography></>)}
     <Box sx={{ mt: 2 }}><Button variant="outlined" component="a" href="/tools/gta-6-price/">How much is GTA 6?</Button></Box>
   </Wrap>);
 }
@@ -358,11 +358,11 @@ export function Gta6PreorderTool({ defaultCountry }) {
     <ToggleButtonGroup value={edition} exclusive fullWidth onChange={(_, nv) => nv && setEdition(nv)} sx={{ mb: 2 }}><ToggleButton value="standard">Standard - {isPk ? '$79.99' : money(c.sym, c.game.standard, true)}</ToggleButton><ToggleButton value="ultimate">Ultimate - {isPk ? '$99.99' : money(c.sym, c.game.ultimate, true)}</ToggleButton></ToggleButtonGroup>
     {isPk && (<TextField fullWidth label="USD to PKR rate (Rs per $1)" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />)}
     {(!isPk || r > 0) && (<><Hero value={price} unit={'GTA 6 ' + EDITIONS[edition].label + ' Edition in ' + c.label + ((isPk || country === 'uk' || country === 'eu') ? '' : ' (before tax)')} eq={'Pre-load opens 10 November 2026 - launch 19 November 2026'} /><Rows rows={[['Edition', EDITIONS[edition].label + ' - ' + price], ['Price' + (isPk ? ' in rupees' : (country === 'uk' || country === 'eu' ? '' : ' before tax')), price], ...(isPk ? [['With bank charges (about 5%)', 'Rs ' + fmt(Math.round(withCharges))]] : []), ['Pre-load opens', '10 November 2026'], ['Launch date', '19 November 2026'], ['In the box', edition === 'ultimate' ? 'Digital only - no box' : 'Download code only - no disc'], ['Pre-order bonus', 'Vintage Vice City Pack if you buy before 20 Nov 2026' + (isPk ? '' : '; digital pre-order also gets 1 month of GTA+')], ...(!isPk ? [['GTA+ (1 month, digital pre-order)', 'Claim by 31 Mar 2027 on PlayStation, within 180 days on Xbox']] : [])]} /></>)}
-    <Typography variant="body2" sx={{ mt: 2 }}>Ultimate Edition: 16 exclusive items. They unlock through the story, chapter by chapter — not all at once.</Typography>
+    <Typography variant="body2" sx={{ mt: 2 }}>Ultimate Edition: 16 exclusive items. They unlock through the story, chapter by chapter, not all at once.</Typography>
     <Typography variant="body2" color="text.secondary" gutterBottom sx={{ mt: 2 }}>What each edition includes</Typography>
     <Box sx={{ overflowX: 'auto' }}><Table size="small" sx={{ minWidth: 480 }}><TableBody><TableRow><TableCell sx={{ fontWeight: 700 }}>What you get</TableCell><TableCell sx={{ fontWeight: 700 }}>Standard</TableCell><TableCell sx={{ fontWeight: 700 }}>Ultimate</TableCell></TableRow>{EDITION_COMPARE.map(([item, s, u]) => (<TableRow key={item}><TableCell>{item}</TableCell><TableCell>{s}</TableCell><TableCell>{u}</TableCell></TableRow>))}</TableBody></Table></Box>
     <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>The $20 difference buys only the Ultimate Edition Upgrade content. The story, map and missions are the same in both editions. Standard owners can buy the upgrade separately later for $20 in the USA.</Typography>
-    <Alert severity="warning" sx={{ mt: 2 }}>The $399.99 Vice City Collection is a merch box, not a game edition — it does not include GTA 6.</Alert>
+    <Alert severity="warning" sx={{ mt: 2 }}>The $399.99 Vice City Collection is a merch box, not a game edition, it does not include GTA 6.</Alert>
     <Box sx={{ mt: 2 }}><Button variant="outlined" component="a" href="/tools/gta-6-price/">How much is GTA 6?</Button></Box>
   </Wrap>);
 }
@@ -398,7 +398,7 @@ export function Gta6StorageTool() {
   const tier = freeGb >= 234 ? 'Fits with room' : freeGb >= size ? 'Tight - fits, but only just' : "Won't fit";
   const share = freeGb > 0 ? Math.round((size / freeGb) * 100) : 0;
   const changeConsole = (i) => { setConsoleIdx(i); setFree(String(CONSOLE_STORAGE[i].usable)); };
-  return (<Wrap note="GTA 6 needs up to 212 GB on PS5 and 210 GB on Xbox (Rockstar, 3 November 2026). Live store readings on 10 November put the Xbox package at about 225 GB and PS5 readings between about 210 and 223 GB — plan for more than 212 GB. A day-one patch could add 15–50 GB, plus a 10% margin — so keep about 288 GB free on PS5 and 286 GB on Xbox. Usable storage is less than the advertised size because the system software takes a chunk. A USB drive cannot run GTA 6 — it can only store it; the game must run from the internal SSD (an M.2 SSD on PS5, a storage expansion card on Xbox). Check free space: PS5 Settings > Storage; Xbox Settings > System > Storage.">
+  return (<Wrap note="GTA 6 needs up to 212 GB on PS5 and 210 GB on Xbox (Rockstar, 3 November 2026). Live store readings on 10 November put the Xbox package at about 225 GB and PS5 readings between about 210 and 223 GB, plan for more than 212 GB. A day-one patch could add 15–50 GB, plus a 10% margin, so keep about 288 GB free on PS5 and 286 GB on Xbox. Usable storage is less than the advertised size because the system software takes a chunk. A USB drive cannot run GTA 6, it can only store it; the game must run from the internal SSD (an M.2 SSD on PS5, a storage expansion card on Xbox). Check free space: PS5 Settings > Storage; Xbox Settings > System > Storage.">
     <TextField select fullWidth label="Your console" value={consoleIdx} onChange={(e) => changeConsole(parseInt(e.target.value, 10))} sx={{ mb: 2 }}>{CONSOLE_STORAGE.map((co, i) => (<MenuItem key={i} value={i}>{co.label} ({co.advertised})</MenuItem>))}</TextField>
     <TextField fullWidth label="Free space on your console (GB)" type="number" value={free} onChange={(e) => setFree(e.target.value)} sx={{ mb: 2 }} />
     {freeGb > 0 && (<><Hero value={tier} unit={fits ? fmt(left) + ' GB left after installing GTA 6' : fmt(-left) + ' GB short of GTA 6'} eq={'GTA 6 needs ' + fmt(size) + ' GB of your ' + fmt(freeGb) + ' GB free'} /><Rows rows={[['Console', con.label + ' (' + con.advertised + ')'], ['Usable storage', 'about ' + fmt(con.usable) + ' GB'], ['Your free space', fmt(freeGb) + ' GB'], ['GTA 6 size on this console', 'up to ' + fmt(size) + ' GB'], ['Verdict', tier], ['Keep free to be safe', 'about ' + fmt(safe) + ' GB (game + day-one patch + 10% margin)'], [fits ? 'Space left after installing' : 'Shortfall', fmt(Math.abs(left)) + ' GB'], ['Share of your free space', share + '%']]} /></>)}
@@ -453,7 +453,7 @@ export function Gta6NzTrickTool({ defaultCountry }) {
   const secs = Math.floor((diff % 60000) / 1000);
   const note = (c.expected ? 'Pakistan has no PlayStation Store, so this time is the midnight-local pattern and your unlock follows your account’s store region (a UAE account unlocks 9 hours early, a US account 18 hours early). ' : '') + 'Unlock times come from PlayStation and Xbox Store listings, not a Rockstar announcement, so they can change. On PS5 the trick needs a new New Zealand account and buying the game again - you pay twice, and it can break pre-order bonuses tied to your original store region. Rockstar has not commented on region switching.';
   return (<Wrap note={note}>
-    <Alert severity="warning" sx={{ mb: 2 }}>Untested for GTA 6 — nobody has shown this trick works for this game yet. And anyone selling “early access” is a scam — there is no early access to sell.</Alert>
+    <Alert severity="warning" sx={{ mb: 2 }}>Untested for GTA 6, nobody has shown this trick works for this game yet. And anyone selling “early access” is a scam, there is no early access to sell.</Alert>
     <TextField select fullWidth label="Your country" value={country} onChange={(e) => setCountry(e.target.value)} sx={{ mb: 2 }}>{NZ_COUNTRIES.map((x) => (<MenuItem key={x.id} value={x.id}>{x.label}</MenuItem>))}</TextField>
     <Typography variant="body2" color="text.secondary" gutterBottom>Your console</Typography>
     <ToggleButtonGroup value={console} exclusive fullWidth onChange={(_, nv) => nv && setConsole(nv)} sx={{ mb: 2 }}><ToggleButton value="xbox">Xbox Series X|S</ToggleButton><ToggleButton value="ps5">PS5</ToggleButton></ToggleButtonGroup>
@@ -482,10 +482,10 @@ const PC_HISTORY = [
   ['GTA V', '17 Sep 2013', '14 Apr 2015', 'about 19 months', 'Jun 2028'],
 ];
 const PC_WINDOWS = [
-  ['Q1 2027', 'GamesBeat, 13 Oct 2026', 'Reported — four anonymous sources'],
-  ['May–Jun 2027', 'Michael Pachter, Wedbush (via BBC)', 'Analyst estimate — about 6–7 months after launch'],
+  ['Q1 2027', 'GamesBeat, 13 Oct 2026', 'Reported, four anonymous sources'],
+  ['May–Jun 2027', 'Michael Pachter, Wedbush (via BBC)', 'Analyst estimate, about 6–7 months after launch'],
   ['Q1 2028', 'GameSpot', 'Informed guess from history, not a plan'],
-  ['No date', 'Rockstar / Take-Two', 'Official — no PC version announced'],
+  ['No date', 'Rockstar / Take-Two', 'Official, no PC version announced'],
 ];
 export function Gta6PcDateTool() {
   const [now, setNow] = useState(Date.now());
@@ -497,7 +497,7 @@ export function Gta6PcDateTool() {
   const mins = Math.floor((diff % 3600000) / 60000);
   const secs = Math.floor((diff % 60000) / 1000);
   return (<Wrap note="This page will be updated the day Rockstar announces a real PC date. Analyst Michael Pachter (Wedbush, via BBC) expects about 6 to 7 months, which would mean around May to June 2027. GameSpot guessed Q1 2028 from history alone - that is an informed guess, not a plan. A PC version has not been announced, and no PC price, storefront or system requirements exist yet.">
-    <Alert severity="error" sx={{ mb: 2 }}>Any GTA 6 PC download site is fake — there is no PC version to download yet. Do not download anything claiming to be GTA 6 for PC.</Alert>
+    <Alert severity="error" sx={{ mb: 2 }}>Any GTA 6 PC download site is fake, there is no PC version to download yet. Do not download anything claiming to be GTA 6 for PC.</Alert>
     <Alert severity="warning" sx={{ mb: 2 }}>REPORTED, not confirmed. Rockstar has not announced a PC version or a PC date. The Q1 2027 window comes from a GamesBeat report (13 October 2026, four anonymous sources). Rockstar declined to comment.</Alert>
     <Hero value="Q1 2027" unit="reported PC window (Jan–Mar 2027)" eq={out ? 'The reported window has opened - check Rockstar for a real date' : days + ' days until the reported window opens (1 Jan 2027)'} />
     <Rows rows={[['Reported window', 'Q1 2027 (1 Jan - 31 Mar 2027)'], ['Days after console launch', '43 to 132 days'], ['Source', 'GamesBeat, 13 Oct 2026 - four anonymous sources'], ['Rockstar’s response', 'Declined to comment - no PC date announced'], ['Take-Two CEO (21 May 2026)', '“Console only so far”'], ['PC price, storefront, specs', 'Not announced']]} />

@@ -1,13 +1,13 @@
 // PTA phone model -> USD customs value (C&F) for Kalkio's PTA Tax Calculator.
 // Generated 10 Nov 2026 from pta-models-research-20261110.md (verified published values only; nothing invented).
 // Sources (FBR valuation rulings):
-//   - kind 'used': VR 2070/2026 (23 Apr 2026) — old/used phones.
-//   - kind 'new', Apple: VR 1999/2025 (Apr 2025) — ends at iPhone 16 series.
-//   - kind 'new', other brands: VR 1834/2023 (6 Dec 2023) — ends at 2023 models.
-//   - kind 'projected': Oraan projections (88% of US launch price for iPhone, 80% for Samsung/Pixel) —
+//   - kind 'used': VR 2070/2026 (23 Apr 2026), old/used phones.
+//   - kind 'new', Apple: VR 1999/2025 (Apr 2025), ends at iPhone 16 series.
+//   - kind 'new', other brands: VR 1834/2023 (6 Dec 2023), ends at 2023 models.
+//   - kind 'projected': Oraan projections (88% of US launch price for iPhone, 80% for Samsung/Pixel),
 //     NOT FBR values. Show in the UI with a "projected / estimate" label only.
 //   - kind 'unlisted': research §E models with NO published FBR value anywhere
-//     (as of 10 Nov 2026) — search only, USD entered manually by the user.
+//     (as of 10 Nov 2026), search only, USD entered manually by the user.
 // Counts: 62 used + 913 new + 11 projected + 163 unlisted = 1149 total.
 // Excluded (file flagged unreadable / wrong / unresolved-double / inverted):
 //   - Samsung Galaxy S10 Lite ($292) [C1]
@@ -1003,7 +1003,7 @@ export const PTA_MODELS = [
   { brand: 'ZTE', model: 'V30 Vita 4GB+128GB', usd: 71, kind: 'new' },
   { brand: 'ZTE', model: 'V30 Vita 4GB+64GB', usd: 67, kind: 'new' },
 
-  // §E — no published FBR value anywhere (as of 10 Nov 2026). Search only;
+  // §E, no published FBR value anywhere (as of 10 Nov 2026). Search only;
   // the user enters the USD value manually. Sorted by brand then model.
   { brand: 'Apple', model: 'iPhone 17', usd: null, kind: 'unlisted' },
   { brand: 'Apple', model: 'iPhone 17 Air', usd: null, kind: 'unlisted' },

@@ -157,7 +157,7 @@ export function AreaCalcTool() {
     {cfg.fields.map(([k, lab]) => (<TextField key={k} fullWidth label={lab + ' (' + unit + ')'} type="number" value={vals[k]} onChange={(e) => setV(k, e.target.value)} sx={{ mb: 2 }} />))}
     <TextField select fullWidth label="Unit" value={unit} onChange={(e) => setUnit(e.target.value)} sx={{ mb: 2 }}>{[['ft', 'Feet'], ['m', 'Metres'], ['yd', 'Yards']].map(([v, l2]) => (<MenuItem key={v} value={v}>{l2}</MenuItem>))}</TextField>
     <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{cfg.formula}</Typography>
-    {sqm > 0 && (<><Hero value={fmt(sqft) + ' sq ft'} unit={'Area — ' + cfg.label} /><Rows rows={rows} /></>)}
+    {sqm > 0 && (<><Hero value={fmt(sqft) + ' sq ft'} unit={'Area, ' + cfg.label} /><Rows rows={rows} /></>)}
   </Wrap>);
 }
 

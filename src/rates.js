@@ -1,6 +1,6 @@
 // Central rates file - ONE place for rates that change.
-// Fuel is the only rate that changes often (OGRA, fortnightly / daily mechanism).
-// Live site: FuelTool first tries /rates.json (public folder) so updating that
+// Fuel and gold change often (OGRA daily mechanism; APGJSA sarafa rate daily).
+// Live site: tools first try /rates.json (public folder) so updating that
 // one JSON file on the server updates every visitor WITHOUT a rebuild.
 // If /rates.json cannot be fetched, these built-in values are used.
 export const RATES = {
@@ -8,6 +8,9 @@ export const RATES = {
   fuelSource: 'OGRA notified rates, 4 Dec 2026',
   petrol: 311.0,
   diesel: 342.0,
+  goldUpdated: '2026-12-04',
+  goldSource: 'All-Pakistan Gems and Jewellers Sarafa Association rate, 4 Dec 2026',
+  goldTola: 387436,
 };
 export function fuelAgeDays(updatedISO) {
   try {
