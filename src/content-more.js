@@ -606,6 +606,18 @@ export const CONTENT_MORE = {
       'Employer 5% plus employee 1% of the notified minimum wage each month, not of your actual salary. At the federal wage of Rs 40,700 that is Rs ' + n0(40700 * 0.05) + ' from the employer and Rs ' + n0(40700 * 0.01) + ' from the employee each month. Because contributions are paid on the minimum wage, most workers\' formula results land near the Rs 11,500 minimum - the tool says so honestly rather than promising a high pension.',
       'The default wage of Rs 40,700 is the federal minimum wage from 1 Jul 2026. Provincial rates differ: Sindh Rs 43,000, Punjab Rs 40,000 and KP Rs 40,000 (last notified 2025-26, no 2026-27 notification yet). EOBI bills nationally on the federal Rs 40,700 base.',
     ] },
+    { h: 'The old-age grant: when there is no monthly pension', p: [
+      'If you reach pension age with 2 to under 14.5 years of contributions, there is no monthly pension. Instead EOBI pays a one-time old-age grant: one month of average wage for each year of contributions. A part-year of 6 months or more counts as a full year. With less than 2 years there is no old-age benefit.',
+      'Worked from the same rule: 10 years at Rs 40,700 gives Rs 407,000 once; 12 years at Rs 40,700 gives Rs 488,400 once.',
+    ] },
+    { h: 'Early, invalidity and survivors pensions', p: [
+      'Early pension: men can claim from 55 and women from 50 with 15 years of contributions, but the pension is cut by 0.5% for each month before the normal age. Claiming 30 months early cuts it by 15%: Rs 20,350 a month becomes Rs 17,297.50.',
+      'Invalidity pension: if an EOBI medical board finds you invalid before pension age, the same formula is used. You need 15 years of contributions, or 5 years including 3 of the last 5 years.',
+      'Pension for survivors: when an insured person or pensioner dies, the widow or widower, and in some cases children or other dependants, can claim a pension for survivors. The share depends on the family, so this tool does not calculate it; ask your EOBI regional office.',
+    ] },
+    { h: 'Check your own EOBI record before you rely on the estimate', p: [
+      'The years that count are the ones in which contributions were actually paid for you. On the EOBI website (eobi.gov.pk), the Individual Information page has two lookups: Insured Person/Employee Details, which shows your registration and employment history, and Pension Claim Status, which follows a claim you have already filed. EOBI says the lookups work Monday to Friday, 9 am to 7 pm, and the free helpline is 08000 EOBI (3624), Monday to Friday, 8 am to 4 pm. If months or whole jobs are missing from your record, raise it with your employer or the nearest EOBI regional office before you claim: only paid contributions count. When you reach pension age, the claim is made on the EOBI old-age pension form.',
+    ] },
     { h: 'Worked examples', p: ['Monthly pension from the same formula as the calculator:'], table: {
       head: ['Average wage', 'Years', 'Monthly pension'],
       rows: [['Rs 40,700', '25', rs(eobiEx1)], ['Rs 37,000', '20', rs(eobiEx2)], ['Rs 40,700', '40', rs(eobiEx40)], ['Rs 40,700', '15', rs(Math.max(40700 * 15 / 50, 11500))]] } },
@@ -646,8 +658,19 @@ export const CONTENT_MORE = {
     { h: 'Worked examples', p: ['Projected fund value from the same formula as the calculator, at a 10% annual return:'], table: {
       head: ['Basic salary', 'Each side', 'Years', 'Total paid in', 'Projected value'],
       rows: [['Rs 100,000', '10%', '10', rs(20000 * 120), rs(pfEx)], ['Rs 50,000', '10%', '20', rs(10000 * 240), rs(pfEx20)]] } },
+    { h: 'Tax on a recognised provident fund', p: [
+      'In a recognised provident fund, the contribution from your employer is tax-free up to the lower of one-tenth of your salary or Rs 150,000 a year. Anything above that is treated as your income for that year. At a basic salary of Rs 250,000 a month, a 10% employer share is Rs 300,000 a year, so Rs 150,000 of it is above the limit. The contribution from the employer in a year also may not be more than yours.',
+      'Profit credited to your balance above one-third of your salary in a year, or above a rate the Federal Government notifies, is treated as income. The current notified rate could not be confirmed, so ask your fund trustees how the profit of your fund is treated.',
+      'The accumulated balance itself is excluded from income when it is paid out from a recognised fund. These rules are in Part I of the Sixth Schedule to the Income Tax Ordinance, 2001. Confirm your own case with a tax adviser.',
+    ] },
+    { h: 'Government GP Fund is a different fund', p: [
+      'Government employees do not use this kind of fund. They pay into the General Provident Fund (GP Fund), with a fixed monthly subscription by pay scale: 3% of the mean of the scale for BPS-1, 5% for BPS-2 to 11, and 8% for BPS-12 to 22, for example Rs 722 a month for BPS-1 and Rs 7,619 for BPS-17. The Finance Division notifies the profit rate each year: 13.97% for 2023-24, 12.46% for 2024-25 and 12.05% for 2025-26. Profit is worked out on monthly balances and credited at the end of the financial year. Refundable advances are repaid in monthly instalments, and non-refundable advances are allowed for purposes such as a house or the marriage of a child. This calculator is for the fund of a private employer, not the GP Fund.',
+    ] },
+    { h: 'What happens when you leave or change jobs', p: [
+      'The balance is payable when you leave the employer. If you join a new employer with a recognised fund, the balance can usually be transferred there, which keeps it compounding and keeps it excluded from income. Take money out early only as the rules of your own fund allow: some funds permit loans or limited advances. Check the rules of your fund before you resign.',
+    ] },
     { h: 'What the result is not', p: [
-      'The projected value is an estimate, not a promise. The actual return depends on where your fund invests, and the rate you enter is only an expectation. If your employer\'s fund also pays gratuity rules or a final settlement, check the fund\'s own statement for the exact figure.',
+      'The projected value is an estimate, not a promise. The actual return depends on where your fund invests, and the rate you enter is only an expectation. The figures are nominal rupees: inflation is not included, so the balance will buy less than the same amount today. If the employer contributed at least as much as you to a qualifying fund, no gratuity is paid for the same period, except in Balochistan. If your employer\'s fund also pays gratuity rules or a final settlement, check the fund\'s own statement for the exact figure.',
     ] },
     { h: 'See also', p: ['For your monthly EOBI pension, use the [[eobi|EOBI Pension Calculator]] on this site, and for your end-of-service lump sum, use the [[gratuity|Gratuity Calculator]]. Results are estimates; confirm with your employer before a financial decision.'] },
   ],
