@@ -718,9 +718,25 @@ export const CONTENT_MORE = {
     { h: 'How the LCM is worked out', p: [
       'With the GCD: LCM(a, b) = a × b ÷ GCD(a, b). For 12 and 18, the GCD is 6, so the LCM is 12 × 18 ÷ 6 = 36. With a third number, the tool works out the LCM of the first two, then the LCM of that answer with the third number.',
     ] },
+    { h: 'Three ways to work it out by hand', p: [
+      'Listing multiples: write the multiples of each number until you find the first number in every list. Multiples of 20 are 20, 40, 60, 80, 100, and multiples of 25 are 25, 50, 75, 100, so the LCM of 20 and 25 is 100.',
+      'Prime factors: break each number into primes and multiply the highest power of every prime that appears. 20 = 2 × 2 × 5 and 25 = 5 × 5, so the LCM is 2 × 2 × 5 × 5 = 100.',
+      'Division method: divide the numbers in a row by primes, carrying down any number that does not divide exactly, until every number is 1. Multiply all the divisors. For 20 and 25: divide by 2, then 2, then 5, then 5, and 2 × 2 × 5 × 5 = 100.',
+    ] },
+    { h: 'Shortcuts that save time', p: [
+      'If one number divides the other, the LCM is the larger number. 1,100 divides 12,100 exactly (12,100 divided by 1,100 is 11), so the LCM of 1,100 and 12,100 is 12,100. The same is true for 20 and 12,100, and for 4,500 and 27,000.',
+      'If two numbers share no common factor except 1, the LCM is their product. 7 and 11 are both prime, so their LCM is 7 × 11 = 77.',
+      'For two numbers only, GCD × LCM = the product of the two numbers. For 8 and 12: GCD 4 × LCM 24 = 96 = 8 × 12. This check does not work for three numbers: the LCM of 2, 4 and 8 is 8 and the GCD is 2, but 8 × 2 = 16, not 2 × 4 × 8 = 64.',
+    ] },
+    { h: 'Where the LCM is used', p: [
+      'Fractions: to add fractions with different denominators, use the LCM of the denominators as the common denominator. For 1/4 + 1/6, the LCM of 4 and 6 is 12, so 1/4 + 1/6 = 3/12 + 2/12 = 5/12.',
+      'Repeating events: two buses leave together, one every 12 minutes and one every 18 minutes. They leave together again after LCM(12, 18) = 36 minutes.',
+      'Buying in packs: hot dogs come in packs of 10 and buns in packs of 8. LCM(10, 8) = 40, so 4 packs of hot dogs and 5 packs of buns give 40 of each.',
+    ] },
     { h: 'Examples', p: ['Worked examples from the calculator:'], table: {
       head: ['Numbers', 'LCM'],
-      rows: [['4 and 6', '12'], ['8 and 12', '24'], ['12 and 18', '36'], ['6, 8 and 12', '24']] } },
+      rows: [['4 and 6', '12'], ['8 and 12', '24'], ['12 and 18', '36'], ['6, 8 and 12', '24'], ['20 and 25', '100'], ['1,100 and 12,100', '12,100'], ['40 and 12,100', '24,200'], ['2,700 and 3,000', '27,000'], ['420 and 680', '14,280'], ['680, 510 and 340', '2,040']] } },
     { h: 'Limits', p: ['The tool takes whole numbers from 1 to 1,000,000,000. Decimals, 0 and negative numbers have no LCM.'] },
+    { h: 'See also', p: ['To break a number into primes, use the [[factor|Factor Calculator]] on this site, and to add fractions with different denominators, use the [[fraction|Fraction Calculator]].'] },
   ],
 };
