@@ -4,13 +4,13 @@
 // one JSON file on the server updates every visitor WITHOUT a rebuild.
 // If /rates.json cannot be fetched, these built-in values are used.
 export const RATES = {
-  fuelUpdated: '2026-12-05',
-  fuelSource: 'OGRA notified rates, 5 Dec 2026',
-  petrol: 313.0,
+  fuelUpdated: '2026-12-08',
+  fuelSource: 'OGRA notified rates, 8 Dec 2026',
+  petrol: 315.0,
   diesel: 341.0,
-  goldUpdated: '2026-12-05',
-  goldSource: 'All-Pakistan Gems and Jewellers Sarafa Association rate, 5 Dec 2026',
-  goldTola: 401936,
+  goldUpdated: '2026-12-07',
+  goldSource: 'All-Pakistan Gems and Jewellers Sarafa Association rate, 7 Dec 2026',
+  goldTola: 399336,
 };
 export function fuelAgeDays(updatedISO) {
   try {
