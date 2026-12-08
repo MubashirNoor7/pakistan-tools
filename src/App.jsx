@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
-import { AppBar, Toolbar, Typography, Container, Card, CardContent, Box, TextField, Button, Accordion, AccordionSummary, AccordionDetails, Table, TableBody, TableRow, TableCell, CssBaseline, Link, CircularProgress, InputAdornment, IconButton, ToggleButton, ToggleButtonGroup, Select, MenuItem, InputLabel, FormControl, Fab } from '@mui/material';
+import { AppBar, Toolbar, Typography, Container, Card, CardContent, Box, TextField, Button, Accordion, AccordionSummary, AccordionDetails, Table, TableBody, TableRow, TableCell, CssBaseline, Link, CircularProgress, InputAdornment, IconButton, ToggleButton, ToggleButtonGroup, Select, MenuItem, InputLabel, FormControl, Fab, Snackbar } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import Brightness4Icon from '@mui/icons-material/Brightness4';
@@ -300,21 +300,103 @@ function setFaqJsonLd(faqs) {
 // tool for that country's searches. No country name shows on the website itself.
 const showTitle = (t) => (t && t.display) || (t && t.title) || '';
 
-// "Was this tool helpful?" vote on tool pages. There is no backend, so
-// votes are kept only in the visitor's own browser (localStorage) and no
-// count is shown anywhere - showing a number would be invented. A "No"
+// "Was this tool helpful?" vote on tool pages. The total Yes/No counts for
+// each tool are stored on the server: counts only, nothing about the
+// visitor (no name, email, IP, or location). The visitor's own choice is
+// kept in their browser (localStorage) so one browser votes once per tool.
+// If the count service is down, no count is shown and no number is
+// invented: the buttons stay, and a failed vote says so plainly. A "No"
 // points straight at the feedback form with the tool pre-filled.
 function HelpfulVote({ toolId, go }) {
   const key = 'kalkio-helpful-' + toolId;
   const [vote, setVote] = useState(() => { try { return localStorage.getItem(key); } catch { return null; } });
-  const pick = (v) => { try { localStorage.setItem(key, v); } catch (e) {} setVote(v); };
-  if (vote === 'yes') return (<Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Thanks - glad this tool helped.</Typography>);
-  if (vote === 'no') return (<Typography variant="body2" sx={{ mt: 2 }}>Sorry it did not help. <Link href={`/feedback/?tool=${toolId}`} onClick={(e) => go(e, `/feedback/?tool=${toolId}`)} underline="hover">Tell us what went wrong</Link> - it goes to the Kalkio team by email.</Typography>);
-  return (<Box sx={{ mt: 2, display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-    <Typography variant="body2" color="text.secondary">Was this tool helpful?</Typography>
-    <Button size="small" variant="outlined" onClick={() => pick('yes')}>Yes</Button>
-    <Button size="small" variant="outlined" onClick={() => pick('no')}>No</Button>
+  const [counts, setCounts] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    let live = true;
+    setCounts(null); setFailed(false); setSaving(false);
+    fetch('/api/vote?slug=' + encodeURIComponent(toolId), { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => { if (live && d && typeof d.yes === 'number') setCounts({ yes: d.yes, no: d.no || 0 }); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [toolId]);
+  const pick = (v) => {
+    setSaving(true); setFailed(false);
+    fetch('/api/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: toolId, vote: v }) })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d && typeof d.yes === 'number') { try { localStorage.setItem(key, v); } catch (e) {} setCounts({ yes: d.yes, no: d.no || 0 }); setVote(v); }
+        else setFailed(true);
+      })
+      .catch(() => setFailed(true))
+      .finally(() => setSaving(false));
+  };
+  const countsLine = counts && (counts.yes + counts.no) > 0
+    ? (<Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{counts.yes} found this helpful, {counts.no} did not.</Typography>)
+    : null;
+  if (vote === 'yes') return (<Box sx={{ mt: 2 }}><Typography variant="body2" color="text.secondary">Thanks - glad this tool helped.</Typography>{countsLine}</Box>);
+  if (vote === 'no') return (<Box sx={{ mt: 2 }}><Typography variant="body2" color="text.secondary">Sorry it did not help. <Link href={`/feedback/?tool=${toolId}`} onClick={(e) => go(e, `/feedback/?tool=${toolId}`)} underline="hover">Tell us what went wrong</Link> - it goes to the Kalkio team by email.</Typography>{countsLine}</Box>);
+  return (<Box sx={{ mt: 2 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+      <Typography variant="body2" color="text.secondary">Was this tool helpful?</Typography>
+      <Button size="small" variant="outlined" disabled={saving} onClick={() => pick('yes')}>Yes</Button>
+      <Button size="small" variant="outlined" disabled={saving} onClick={() => pick('no')}>No</Button>
+    </Box>
+    {countsLine}
+    {failed && (<Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>Your vote could not be saved. Please try again later.</Typography>)}
   </Box>);
+}
+
+// Feedback reminder: one small note after 5 minutes on the site, shown at
+// most once per 30 days per browser, never after the visitor voted or sent
+// feedback, and never on the feedback page itself. It sits at the bottom
+// of the screen and never blocks the page: dismiss it or tap through to
+// the feedback page. The timer lives in the app shell, so moving between
+// tools (no page reload) does not restart it. Only the visitor's own
+// browser storage is used to remember the first visit and the last show.
+const REMIND_AFTER = 5 * 60 * 1000;
+const REMIND_COOLDOWN = 30 * 24 * 60 * 60 * 1000;
+function FeedbackReminder({ routeKind, navigate }) {
+  const [open, setOpen] = useState(false);
+  const firedRef = useRef(false);
+  const kindRef = useRef(routeKind);
+  kindRef.current = routeKind;
+  useEffect(() => {
+    const votedAnywhere = () => { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('kalkio-helpful-') === 0) return true; } } catch (e) {} return false; };
+    const feedbackSent = () => { try { return localStorage.getItem('kalkio-feedback-sent') === '1'; } catch (e) { return false; } };
+    const shouldShow = () => {
+      if (firedRef.current) return false;
+      try { const s = localStorage.getItem('kalkio-feedback-reminder'); if (s) { const o = JSON.parse(s); if (o && o.shownAt && Date.now() - o.shownAt < REMIND_COOLDOWN) return false; } } catch (e) {}
+      if (votedAnywhere() || feedbackSent()) return false;
+      if (kindRef.current === 'feedback') return false;
+      return true;
+    };
+    const fire = () => {
+      if (!shouldShow() || document.hidden) return;
+      firedRef.current = true;
+      try { localStorage.setItem('kalkio-feedback-reminder', JSON.stringify({ shownAt: Date.now() })); } catch (e) {}
+      setOpen(true);
+    };
+    let remaining = REMIND_AFTER;
+    try {
+      const first = localStorage.getItem('kalkio-first-seen');
+      if (!first) localStorage.setItem('kalkio-first-seen', String(Date.now()));
+      else { remaining = REMIND_AFTER - (Date.now() - parseInt(first, 10)); if (remaining < 2000) remaining = 2000; }
+    } catch (e) {}
+    const timer = setTimeout(fire, remaining);
+    const onVis = () => { if (!document.hidden) fire(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', onVis); };
+  }, []);
+  const close = () => setOpen(false);
+  const giveFeedback = () => { setOpen(false); navigate('/feedback/'); };
+  return (<Snackbar open={open} onClose={(_, reason) => { if (reason !== 'clickaway') close(); }} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} message="Spent a few minutes here? Tell us in a minute what helped, or what did not." action={<>
+    <Button color="inherit" size="small" onClick={giveFeedback}>Give feedback</Button>
+    <Button color="inherit" size="small" onClick={close}>Not now</Button>
+    <IconButton size="small" color="inherit" aria-label="Dismiss" onClick={close}><CloseIcon fontSize="small" /></IconButton>
+  </>} sx={{ mb: { xs: 9, sm: 2 } }} />);
 }
 
 // Feedback form: no backend, no account, no cost. The visitor's own email
@@ -350,6 +432,7 @@ function FeedbackForm() {
     if (email.trim()) lines.push('Email: ' + email.trim());
     const text = lines.join('\n');
     const mailto = 'mailto:' + FEEDBACK_EMAIL + '?subject=' + encodeURIComponent('[Kalkio feedback] ' + kindLabel + ' - ' + toolName) + '&body=' + encodeURIComponent(text);
+    try { localStorage.setItem('kalkio-feedback-sent', '1'); } catch (e) {}
     setSent({ mailto, text });
     window.location.href = mailto;
   };
@@ -653,7 +736,7 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
     <Box component="img" src="/images/about.webp" alt="A bright home office desk with a laptop" sx={{ width: '100%', height: { xs: 180, md: 260 }, objectFit: 'cover', objectPosition: 'center', borderRadius: 3, display: 'block', mb: 3, filter: dimDark }} />
     <Typography variant="body1" paragraph>Kalkio is a collection of 64 free calculators and converters, covering property, tax and salary, prices, finance, files and everyday calculations.</Typography>
     <Typography variant="body1" paragraph>How to use it: search for a tool or browse a category, enter your numbers, and the result appears straight away. There is nothing to install and no account to create.</Typography>
-    <Typography variant="body1" paragraph>Every tool runs in the visitor’s browser - there is no backend, no database, no login and no sign-up. File converters also run fully in the browser, so your files never leave your device.</Typography>
+    <Typography variant="body1" paragraph>Every tool runs in the visitor’s browser - no login and no sign-up. File converters also run fully in the browser, so your files never leave your device. The only thing stored on a server is the total Yes and No count of "Was this tool helpful?" votes for each tool, with nothing about who voted.</Typography>
     <Typography variant="body1" paragraph>The tools cover everyday needs for anyone, anywhere: loan EMI, retirement and savings, age and BMI, typing speed, fractions and factors, file converters, QR codes, and GTA 6 prices and release dates - plus Pakistan-specific tools such as Marla and Kanal, salary tax, Zakat, PTA tax, and petrol and gold prices.</Typography>
     <Typography variant="h5" component="h2" fontWeight={500} gutterBottom sx={{ mt: 4 }}>Why Kalkio</Typography>
     <Typography variant="body1" paragraph><b>Free, forever.</b> All 64 tools are free - no trial, no paywall, no hidden charge.</Typography>
@@ -675,6 +758,8 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
   </>));
   const privacyView = staticPage('Privacy Policy', (<>
     <Typography variant="body1" paragraph>The tools on Kalkio run in your browser. They do not ask you to create an account, and they do not send your calculator inputs to a server.</Typography>
+    <Typography variant="body1" paragraph>Helpful votes: under each tool you can answer Yes or No to "Was this tool helpful?". Only the total Yes and No counts for each tool are stored on a server. No name, email, address, or location is stored with a vote, and a vote cannot be traced back to you.</Typography>
+    <Typography variant="body1" paragraph>Feedback reminder: if you stay on the site for a few minutes without voting or sending feedback, a small reminder may appear once. It uses only your own browser's storage to remember that it was shown, for 30 days. It never appears again once you vote or send feedback, and you can dismiss it. It never blocks the page.</Typography>
     <Typography variant="body1" paragraph>File converters (HEIC, WebP, PNG, JPG and PDF) also run fully in the browser - your files are never uploaded to a server.</Typography>
     <Typography variant="body1" paragraph>Passwords and QR codes are generated locally on your device and never sent anywhere.</Typography>
     <Typography variant="body1" paragraph>Tax, bill and fuel results are estimates. Confirm official rates before a financial decision.</Typography>
@@ -710,5 +795,6 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
     {route.kind !== 'feedback' && (<Fab variant="extended" color="primary" aria-label="Give feedback" onClick={() => navigate(route.kind === 'tool' && cur ? `/feedback/?tool=${cur.id}` : '/feedback/')} sx={{ position: 'fixed', bottom: 16, right: 16, zIndex: 1200 }}>
       <FeedbackIcon sx={{ mr: 1 }} /> Feedback
     </Fab>)}
+    <FeedbackReminder routeKind={route.kind} navigate={navigate} />
   </>);
 }
