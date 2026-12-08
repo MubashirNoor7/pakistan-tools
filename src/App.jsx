@@ -425,7 +425,7 @@ function FeedbackForm() {
   const send = () => {
     if (!message.trim()) { setError('Please write your message first.'); return; }
     setError('');
-    const lines = ['Kind: ' + kindLabel, 'Tool: ' + toolName + ' (' + toolUrl + ')'];
+    const lines = ['Sent from the Kalkio website feedback form (https://kalkio.vercel.app/).', '', 'Kind: ' + kindLabel, 'Tool: ' + toolName + ' (' + toolUrl + ')'];
     if (numbers.trim()) lines.push('Numbers entered: ' + numbers.trim());
     lines.push('', message.trim());
     if (name.trim()) lines.push('', 'Name: ' + name.trim());
