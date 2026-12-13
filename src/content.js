@@ -209,20 +209,20 @@ export const CONTENT_BY_ID = {
   gold: [
     { h: 'How the gold calculator works', p: [
       'Gold in Pakistan is priced per tola. One tola is 11.664 grams. Enter the 24 karat rate per tola from your local sarafa, choose the purity of your gold and the quantity, and the calculator gives the value, plus the price per tola, per gram and per 10 grams.',
-      'The default rate is updated daily from the sarafa rate. Gold rates change daily, so type in the current sarafa rate to get an accurate result.',
+      'Check the date on the saved rate before you start. If a jeweller quotes a different 24K price per tola, enter that price to compare the same weight and purity.',
     ] },
     { h: 'Purity factors used', p: ['The value of lower-karat gold is the 24 karat value multiplied by a purity factor:'], table: {
       head: ['Karat', 'Purity factor'],
-      rows: [['24K', '1.000'], ['22K', '0.916'], ['21K', '0.875'], ['18K', '0.750']] } },
+      rows: [['24K', '1.000'], ['22K', '22 ÷ 24 ≈ 0.9167'], ['21K', '0.875'], ['18K', '0.750']] } },
     { h: 'Example', p: ['These figures use an example rate of Rs 400,000 per tola for 24K gold. It is not today’s price.'], table: {
       head: ['Item', 'Value'],
       rows: [
         ['1 tola of 24K', 'Rs 400,000'],
-        ['1 tola of 22K', 'Rs 366,400'],
+        ['1 tola of 22K', 'Rs 366,667'],
         ['1 tola of 21K', 'Rs 350,000'],
         ['1 tola of 18K', 'Rs 300,000'],
         ['1 gram of 24K', 'Rs 34,294'],
-        ['1 gram of 22K', 'Rs 31,413'],
+        ['1 gram of 22K', 'Rs 31,436'],
         ['10 grams of 24K', 'Rs 342,936'],
       ] } },
     { h: 'What the result does not include', p: [

@@ -30,8 +30,9 @@ function page(tpl, { title, desc, url, h1, body, jsonld }) {
   h = h.replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${esc(title)}$2`);
   h = h.replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${esc(desc)}$2`);
   h = h.replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`);
+  h = h.replace('</head>', () => `<meta name="twitter:title" content="${esc(title)}" /><meta name="twitter:description" content="${esc(desc)}" /></head>`);
   if (jsonld) h = h.replace('</head>', `<script id="kalkio-faq-jsonld" type="application/ld+json">${JSON.stringify(jsonld)}</script>\n</head>`);
-  h = h.replace('<div id="root"></div>', `<div id="root"><main style="font-family:Roboto,Arial,sans-serif;max-width:720px;margin:0 auto;padding:24px"><h1>${esc(h1)}</h1>${body}</main></div>`);
+  h = h.replace('<div id="root"></div>', `<div id="root"><main style="font-family:system-ui,sans-serif;line-height:1.6;max-width:800px;margin:0 auto;padding:20px;overflow-wrap:anywhere"><h1>${esc(h1)}</h1>${body}</main></div>`);
   return h;
 }
 
@@ -58,36 +59,40 @@ export async function prerender(root, dist) {
   // tax Rs 72,000 a year (Rs 6,000 a month), take-home Rs 144,000 a month,
   // effective rate 4%, Slab 3 at 11%.
   const rates = JSON.parse(fs.readFileSync(path.join(root, 'public/rates.json'), 'utf8'));
+  const money = n => Number(n).toLocaleString('en-US', {maximumFractionDigits: 2});
+  const goldRows = [24,22,21,18].map(k => {
+    const price = rates.goldTola * (k / 24);
+    return `<tr><th scope="row">${k}K</th><td>${money(price)}</td><td>${money(price * 10 / 11.664)}</td><td>${money(price / 11.664)}</td></tr>`;
+  }).join('');
   const DEFAULT_RESULT = {
-    petrolprice: `<p>Petrol Rs ${esc(rates.petrol)} per litre · Diesel Rs ${esc(rates.diesel)} per litre. Rate date: ${esc(rates.fuelUpdated)}. ${esc(rates.fuelSource)}</p>`,
-    gold: `<p>24K gold Rs ${esc(rates.goldTola)} per tola. Rate date: ${esc(rates.goldUpdated)}. ${esc(rates.goldSource)}</p>`,
+    petrolprice: `<p>Petrol Rs ${esc(rates.petrol)} per litre · Diesel Rs ${esc(rates.diesel)} per litre. Rate date: ${esc(rates.fuelUpdated)}. ${esc(rates.fuelSource)}</p><h2>What will a fill-up cost?</h2><p>20 litres of petrol: Rs ${money(20 * rates.petrol)}. 20 litres of diesel: Rs ${money(20 * rates.diesel)}.</p>`,
+    gold: `<p>24K gold Rs ${esc(rates.goldTola)} per tola. Rate date: ${esc(rates.goldUpdated)}. ${esc(rates.goldSource)}</p><table><caption>Gold prices in rupees</caption><thead><tr><th>Karat</th><th>1 tola</th><th>10 g</th><th>1 g</th></tr></thead><tbody>${goldRows}</tbody></table>`,
     salarytax: '<h2>Calculator result: Rs 150,000 a month</h2><p>Monthly salary Rs 150,000: monthly tax Rs 6,000, monthly take-home Rs 144,000, yearly tax Rs 72,000. Effective rate 4%. Slab 3: Rs 1,200,001-2,200,000 at 11%.</p>',
   };
   const tpl = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
   const titles = readTitles(fs.readFileSync(path.join(root, 'src/App.jsx'), 'utf8'));
   const write = (rel, html) => { const f = path.join(dist, rel, 'index.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); };
-  // "More free tools" links use the display title (no country name), so the
-  // static HTML shows the same clean titles the visitor sees in the app.
-  // Per-page topical lists where one is defined (salarytax: tax tools only);
-  // every other page keeps the full list, as before.
-  const TOPICAL_RELATED = { salarytax: ['bps', 'freelancer', 'taxslab', 'salarycalc', 'zakat', 'pta'], eobi: ['gratuity', 'providentfund', 'salarytax', 'bps', 'salarycalc'], gratuity: ['eobi', 'providentfund', 'dailywage', 'salarytax', 'bps'], providentfund: ['eobi', 'gratuity', 'salarytax', 'salarycalc', 'bps'], retirement: ['eobi', 'providentfund', 'sip', 'salarycalc', 'gratuity'] };
-  const linksFor = (id) => '<h2>More free tools</h2><ul>' + (TOPICAL_RELATED[id] || Object.keys(SEO_BY_ID)).filter((i) => titles[i]).map((i) => `<li><a href="/tools/${SEO_BY_ID[i].slug}/">${esc(titles[i].display)}</a></li>`).join('') + '</ul><p><a href="/">All Kalkio tools</a></p>';
+  const { TOOL_CONTEXT } = await import(pathToFileURL(path.join(root, 'src/tool-context.js')).href);
+  const linksFor = id => '<h2>' + (id ? 'Related tools' : 'All tools') + '</h2><ul>' +
+    (id ? TOOL_CONTEXT[id].related : Object.keys(SEO_BY_ID)).map(i =>
+      `<li><a href="/tools/${SEO_BY_ID[i].slug}/">${esc(titles[i].display)}</a></li>`).join('') +
+    '</ul>' + (id ? '<p><a href="/">All Kalkio tools</a></p>' : '');
   const allLinks = linksFor(null);
   let n = 0;
   for (const [id, s] of Object.entries(SEO_BY_ID)) {
     const t = titles[id];
-    if (!t || !t.title) continue; // never invent a title
+    if (!t?.title || !TOOL_CONTEXT[id]?.tip) throw new Error('Missing tool metadata: ' + id);
     const faqs = s.faqs || [];
-    const body = `<p>${esc(s.desc)}</p><p>Guide last updated ${esc(CONTENT_UPDATED)}.</p>` + (DEFAULT_RESULT[id] || '') + guide(id) + (faqs.length ? '<h2>Common questions</h2>' + faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('') : '') + linksFor(id);
+    const body = `<nav><a href="/">Kalkio</a> / ${esc(t.title)}</nav><p>${esc(s.desc)}</p>` + (DEFAULT_RESULT[id] || '') + `<aside><strong>Practical tip</strong><p>${esc(TOOL_CONTEXT[id].tip)}</p></aside><p>Guide updated ${['gold','petrolprice','age'].includes(id) ? '13 Dec 2026' : esc(CONTENT_UPDATED)}.</p>` + guide(id) + (faqs.length ? '<h2>Common questions</h2>' + faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('') : '') + linksFor(id);
     const jsonld = faqs.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) } : null;
-    write(`tools/${s.slug}`, page(tpl, { title: seoTitle(t.title), desc: s.desc, url: toolUrl(s.slug), h1: t.display, body, jsonld }));
+    write(`tools/${s.slug}`, page(tpl, { title: seoTitle(t.title), desc: s.desc, url: toolUrl(s.slug), h1: t.title.replace(' | ', ' · '), body, jsonld }));
     n++;
   }
   const statics = [
-    ['about', 'About | Kalkio', 'About Kalkio', 'About Kalkio: 64 free calculators and converters that run in your browser. No sign-up, no accounts.', `<p>About Kalkio: 64 free calculators and converters that run in your browser. No sign-up, no accounts.</p><h2>Why Kalkio</h2><p><b>Free, forever.</b> All 64 tools are free - no trial, no paywall, no hidden charge.</p><p><b>No sign-up.</b> No account, no email, nothing to remember - open a tool and use it.</p><p><b>Private by design.</b> Every tool runs in your browser. Your numbers and your files never leave your device.</p><p><b>Fast and simple.</b> Type your numbers and the answer appears straight away - no waiting, no clutter.</p><p><b>For everyone, everywhere.</b> Everyday tools for anyone, plus Pakistan-specific tools like Marla, salary tax and PTA tax.</p><p><a href="/">All Kalkio tools</a></p>`],
-    ['contact', 'Contact | Kalkio', 'Contact Kalkio', 'Contact Kalkio by email. Tools run in your browser and no sign-up is needed.'],
-    ['privacy', 'Privacy Policy | Kalkio', 'Privacy Policy', 'Kalkio privacy: tools run in your browser, file converters do not upload your files to a server, and no account is needed. Kalkio uses Google Analytics to measure visits. IP lookup uses an external service and submitted feedback is sent to the team.'],
-    ['feedback', 'Feedback | Kalkio', 'Give feedback', 'Tell Kalkio your idea or report a problem with a tool. Every message goes to the Kalkio team by email.'],
+    ['about', 'About | Kalkio', 'About Kalkio', 'About Kalkio: 64 free calculators and converters that run in your browser. No sign-up, no accounts.', `<p>About Kalkio: 64 free calculators and converters that run in your browser. No sign-up, no accounts.</p><h2>Why Kalkio</h2><p><b>Free, forever.</b> All 64 tools are free - no trial, no paywall, no hidden charge.</p><p><b>No sign-up.</b> No account, no email, nothing to remember - open a tool and use it.</p><p><b>Private by design.</b> Calculations and file conversions run in your browser. Check the date and source of saved prices and report errors on the feedback page.</p><p><b>Fast and simple.</b> Type your numbers and the answer appears straight away - no waiting, no clutter.</p><p><b>For everyone, everywhere.</b> Everyday tools for anyone, plus Pakistan-specific tools like Marla, salary tax and PTA tax.</p><p><a href="/">All Kalkio tools</a></p>`],
+    ['contact', 'Contact | Kalkio', 'Contact Kalkio', 'Contact Kalkio by email. Tools run in your browser and no sign-up is needed.', '<p>Include the tool link, a sample input and the expected result. Email <a href="mailto:sammykhanmalng@gmail.com">sammykhanmalng@gmail.com</a> or <a href="/feedback/">report an issue</a>.</p>'],
+    ['privacy', 'Privacy Policy | Kalkio', 'Privacy Policy', 'Kalkio privacy: tools run in your browser, file converters do not upload your files to a server, and no account is needed.', '<p>Saved tool choices stay in this browser. File conversions run locally. Kalkio uses Google Analytics to measure visits. IP lookup uses an external service and feedback is sent by email.</p>'],
+    ['feedback', 'Feedback | Kalkio', 'Give feedback', 'Tell Kalkio your idea, report a problem with a tool, or suggest a new calculator. Every message goes to the Kalkio team by email.', '<p>Include an example and the result you expected. Leave out sensitive information. Email <a href="mailto:sammykhanmalng@gmail.com">sammykhanmalng@gmail.com</a>.</p>'],
   ];
   for (const [p, title, h1, desc, body] of statics) { write(p, page(tpl, { title, desc, url: pageUrl(`/${p}/`), h1, body: body || `<p>${esc(desc)}</p><p><a href="/">All Kalkio tools</a></p>` })); n++; }
   // Home page: intro + FAQ + all 64 tool links in the raw HTML, so crawlers see it

@@ -1,3 +1,4 @@
+import { TOOL_CONTEXT } from './tool-context.js';
 import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { AppBar, Toolbar, Typography, Container, Card, CardContent, Box, TextField, Button, Accordion, AccordionSummary, AccordionDetails, Table, TableBody, TableRow, TableCell, CssBaseline, Link, CircularProgress, InputAdornment, IconButton, ToggleButton, ToggleButtonGroup, Select, MenuItem, InputLabel, FormControl, Fab, Snackbar } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
@@ -116,11 +117,11 @@ import { CONTENT_UPDATED, loadGuide } from './content.js';
 import { SEO_BY_ID, BASE_URL, HOME_TITLE, HOME_DESC, seoTitle, toolUrl, pageUrl } from './seo-data.js';
 
 const TOOLS = [
-  { id: 'marla', title: 'Marla to Sq Ft Converter Pakistan (2026)', display: 'Marla to Sq Ft Converter (2026)', cat: 'Property', Component: MarlaTool },
+  { id: 'marla', title: 'Marla to Square Feet Converter Pakistan', cat: 'Property', Component: MarlaTool },
   { id: 'kanal', title: 'Kanal to Marla Converter Pakistan', display: 'Kanal to Marla Converter', cat: 'Property', Component: KanalTool },
   { id: 'plotsize', title: 'Plot Size Calculator: Length × Width to Marla', cat: 'Property', Component: PlotSizeTool },
   { id: 'plotprice', title: 'Plot Price Calculator: Price per Marla, Kanal & Sq Ft', cat: 'Property', Component: PlotPriceTool },
-  { id: 'salarytax', title: 'Pakistan Salary Tax Calculator 2026-27', display: 'Salary Tax Calculator 2026-27', cat: 'Tax & salary', Component: SalaryTaxTool },
+  { id: 'salarytax', title: 'Salary Tax Calculator Pakistan 2026-27 | FBR Slabs', cat: 'Tax & salary', Component: SalaryTaxTool },
   { id: 'bps', title: 'BPS Salary Calculator Pakistan 2026-27', display: 'BPS Salary Calculator 2026-27', cat: 'Tax & salary', Component: BpsTool },
   { id: 'pta', title: 'PTA Tax Calculator Pakistan by Phone Model', display: 'PTA Tax Calculator by Phone Model', cat: 'Tax & salary', Component: PtaTool },
   { id: 'freelancer', title: 'Freelancer Tax Calculator Pakistan (154A, PSEB 0.25%)', display: 'Freelancer Tax Calculator (154A)', cat: 'Tax & salary', Component: FreelancerTool },
@@ -131,55 +132,55 @@ const TOOLS = [
   { id: 'gratuity', title: 'Gratuity Calculator Pakistan', display: 'Gratuity Calculator', cat: 'Money & Tax', Component: GratuityTool },
   { id: 'providentfund', title: 'Provident Fund Calculator Pakistan', display: 'Provident Fund Calculator', cat: 'Money & Tax', Component: ProvidentFundTool },
   { id: 'retirement', title: 'Retirement Calculator: How Much Will I Have?', cat: 'Money & Tax', Component: RetirementTool },
-  { id: 'fuel', title: 'Fuel Trip Cost Calculator Pakistan (OGRA)', display: 'Fuel Trip Cost Calculator (OGRA)', cat: 'Utility', Component: FuelTool },
-  { id: 'petrolprice', title: 'Petrol Price Pakistan Today: Petrol & Diesel Rates', display: 'Petrol Price Today: Petrol & Diesel Rates', cat: 'Prices', Component: PetrolPriceTool },
+  { id: 'fuel', title: 'Trip Fuel Cost Calculator Pakistan', cat: 'Utility', Component: FuelTool },
+  { id: 'petrolprice', title: 'Petrol & Diesel Prices in Pakistan per Litre', cat: 'Prices', Component: PetrolPriceTool },
   { id: 'electricity', title: 'Electricity Bill Calculator Pakistan (2026)', display: 'Electricity Bill Calculator (2026)', cat: 'Prices & Fuel', Component: ElectricityTool },
   { id: 'gasbill', title: 'Sui Gas Bill Calculator Pakistan (2026)', display: 'Sui Gas Bill Calculator (2026)', cat: 'Prices & Fuel', Component: GasTool },
   { id: 'gta6price', title: 'How Much Is GTA 6? Price in USA & Canada', display: 'How Much Is GTA 6?', cat: 'Gaming', Component: Gta6PriceTool },
-  { id: 'gta6download', title: 'GTA 6 Download Time Calculator (212 GB)', display: 'GTA 6 Download Time Calculator', cat: 'Gaming', Component: Gta6DownloadTool },
-  { id: 'gta6countdown', title: 'GTA 6 Countdown: Release Date & Unlock Time', display: 'GTA 6 Countdown', cat: 'Gaming', Component: Gta6CountdownTool },
+  { id: 'gta6download', title: 'GTA 6 Download Time Calculator', cat: 'Gaming', Component: Gta6DownloadTool },
+  { id: 'gta6countdown', title: 'GTA 6 Release Date & Regional Unlock Times', cat: 'Gaming', Component: Gta6CountdownTool },
   { id: 'gta6pccheck', title: 'Can My PC Run GTA 6? System Requirements Checker', display: 'Can My PC Run GTA 6?', cat: 'Gaming', Component: Gta6PcCheckTool },
   { id: 'gta6totalcost', title: 'GTA 6 Total Cost: Console + Game Price', display: 'GTA 6 Total Cost', cat: 'Gaming', Component: Gta6TotalCostTool },
   { id: 'gta6preorder', title: 'GTA 6 Pre-Order: Editions, Price & Dates', display: 'GTA 6 Pre-Order: Editions & Dates', cat: 'Gaming', Component: Gta6PreorderTool },
   { id: 'gta6storage', title: 'Will GTA 6 Fit on My Console? Storage Checker', display: 'Will GTA 6 Fit on My Console?', cat: 'Gaming', Component: Gta6StorageTool },
-  { id: 'gta6nztick', title: 'GTA 6 New Zealand Trick: Play Up to 19 Hours Early', display: 'Play GTA 6 Early: New Zealand Trick', cat: 'Gaming', Component: Gta6NzTrickTool },
-  { id: 'gta6pcdate', title: 'GTA 6 PC Release Date: Reported Q1 2027 Window', display: 'GTA 6 on PC: When?', cat: 'Gaming', Component: Gta6PcDateTool },
-  { id: 'heic', title: 'HEIC to JPG Converter Online (Free, Private)', cat: 'Files - private', Component: HeicTool },
-  { id: 'webp', title: 'WebP to JPG Converter Online Free', cat: 'Files - private', Component: WebpTool },
-  { id: 'jpgtowebp', title: 'JPG to WebP Converter Online (Free, Private)', cat: 'Files - private', Component: JpgToWebpTool },
+  { id: 'gta6nztick', title: 'GTA 6 New Zealand Unlock Time Comparison', cat: 'Gaming', Component: Gta6NzTrickTool },
+  { id: 'gta6pcdate', title: 'GTA 6 PC Release Date | Reports & Timeline', cat: 'Gaming', Component: Gta6PcDateTool },
+  { id: 'heic', title: 'HEIC to JPG Converter for iPhone Photos', cat: 'Files - private', Component: HeicTool },
+  { id: 'webp', title: 'WebP to JPG Converter Online', cat: 'Files - private', Component: WebpTool },
+  { id: 'jpgtowebp', title: 'JPG to WebP Converter with Quality Control', cat: 'Files - private', Component: JpgToWebpTool },
   { id: 'rentvsbuy', title: 'Rent vs Buy Calculator Pakistan', display: 'Rent vs Buy Calculator', cat: 'Property', Component: RentVsBuyTool },
-  { id: 'taxslab', title: 'FBR Pakistan Tax Slab 2026-27: Which Slab Are You In?', display: 'FBR Tax Slab 2026-27: Which Slab Are You In?', cat: 'Tax & salary', Component: TaxSlabTool },
-  { id: 'gold', title: 'Gold Price Pakistan Today: 1 Tola Calculator', display: 'Gold Price Today: 1 Tola Calculator', cat: 'Prices', Component: GoldTool },
-  { id: 'prizebond', title: 'Prize Bond Pakistan: Prize After Tax Calculator', display: 'Prize Bond: Prize After Tax Calculator', cat: 'Prices', Component: PrizeBondTool },
-  { id: 'jpgtopdf', title: 'JPG to PDF Converter Online (Free, Private)', cat: 'Files - private', Component: JpgToPdfTool },
-  { id: 'fuelavg', title: 'Fuel Average Calculator Pakistan (km per litre)', display: 'Fuel Average Calculator (km per litre)', cat: 'Utility', Component: FuelAverageTool },
+  { id: 'taxslab', title: 'FBR Salary Tax Slabs in Pakistan 2026-27', cat: 'Tax & salary', Component: TaxSlabTool },
+  { id: 'gold', title: 'Gold Rate in Pakistan | 24K & 22K Tola Calculator', cat: 'Prices', Component: GoldTool },
+  { id: 'prizebond', title: 'Prize Bond Tax Calculator Pakistan', display: 'Prize Bond: Prize After Tax Calculator', cat: 'Prices', Component: PrizeBondTool },
+  { id: 'jpgtopdf', title: 'JPG to PDF Converter | Combine Images into One PDF', cat: 'Files - private', Component: JpgToPdfTool },
+  { id: 'fuelavg', title: 'Fuel Average Calculator | km/L & Cost per km', cat: 'Utility', Component: FuelAverageTool },
   { id: 'currency', title: 'Currency Converter: USD to PKR & More', cat: 'Prices', Component: CurrencyTool },
-  { id: 'loanemi', title: 'Loan EMI Calculator', cat: 'Finance - global', Component: LoanEmiTool },
+  { id: 'loanemi', title: 'Loan EMI Calculator for Monthly Payments', cat: 'Finance - global', Component: LoanEmiTool },
   { id: 'mortgage', title: 'Mortgage Calculator: How Much House Can I Afford?', cat: 'Finance - global', Component: MortgageTool },
-  { id: 'qr', title: 'QR Code Generator (Free, Private)', cat: 'Tools - global', Component: QrTool },
-  { id: 'bmi', title: 'BMI Calculator', cat: 'Health - global', Component: BmiTool },
-  { id: 'age', title: 'Age Calculator (Date of Birth)', cat: 'Tools - global', Component: AgeTool },
-  { id: 'percentage', title: 'Percentage Calculator', cat: 'Tools - global', Component: PercentageTool },
-  { id: 'wordcounter', title: 'Word Counter & Character Counter', cat: 'Tools - global', Component: WordCounterTool },
+  { id: 'qr', title: 'QR Code Generator | Download PNG or SVG', cat: 'Tools - global', Component: QrTool },
+  { id: 'bmi', title: 'BMI Calculator | Body Mass Index', cat: 'Health - global', Component: BmiTool },
+  { id: 'age', title: 'Age Calculator by Date of Birth', cat: 'Tools - global', Component: AgeTool },
+  { id: 'percentage', title: 'Percentage Calculator | Change & Difference', cat: 'Tools - global', Component: PercentageTool },
+  { id: 'wordcounter', title: 'Word & Character Counter with Reading Time', cat: 'Tools - global', Component: WordCounterTool },
   { id: 'typingtest', title: 'Typing Test: Check Your Typing Speed (WPM)', cat: 'Tools - global', Component: TypingTestTool },
   { id: 'fraction', title: 'Fraction Calculator: Add, Subtract, Multiply & Divide', cat: 'Everyday tools', Component: FractionTool },
   { id: 'factor', title: 'Factor Calculator: Find Factors & Prime Factors', cat: 'Everyday tools', Component: FactorTool },
   { id: 'lcm', title: 'LCM Calculator: Lowest Common Multiple', cat: 'Everyday tools', Component: LcmTool },
-  { id: 'password', title: 'Password Generator (Secure, Private)', cat: 'Tools - global', Component: PasswordTool },
-  { id: 'cgpa', title: 'CGPA Calculator (4.0 Scale)', cat: 'Study - global', Component: CgpaTool },
-  { id: 'pngtojpg', title: 'PNG to JPG Converter Online (Free, Private)', cat: 'Files - global', Component: PngToJpgTool },
-  { id: 'pdftojpg', title: 'PDF to JPG Converter Online (Free, Private)', cat: 'Files - global', Component: PdfToJpgTool },
+  { id: 'password', title: 'Random Password Generator', cat: 'Tools - global', Component: PasswordTool },
+  { id: 'cgpa', title: 'CGPA Calculator | Credit Hours & GPA Scales', cat: 'Study - global', Component: CgpaTool },
+  { id: 'pngtojpg', title: 'PNG to JPG Converter with Quality Control', cat: 'Files - global', Component: PngToJpgTool },
+  { id: 'pdftojpg', title: 'PDF to JPG Converter | Save Pages as Images', cat: 'Files - global', Component: PdfToJpgTool },
   { id: 'salarycalc', title: 'Salary Calculator (Net Salary After Tax)', cat: 'Finance - global', Component: SalaryCalcTool },
   { id: 'sip', title: 'SIP Calculator (Monthly Investment + Step-up)', cat: 'Finance - India/global', Component: SipTool },
   { id: 'datecalc', title: 'Date Calculator: Days Between Dates & Weekday', cat: 'Tools - global', Component: DateCalcTool },
-  { id: 'areacalc', title: 'Area Calculator (Room & Land Area)', cat: 'Tools - global', Component: AreaCalcTool },
+  { id: 'areacalc', title: 'Area & Perimeter Calculator for 8 Shapes', cat: 'Tools - global', Component: AreaCalcTool },
   { id: 'homeloan', title: 'Home Loan Calculator (EMI + Total Interest)', cat: 'Finance - global', Component: HomeLoanTool },
   { id: 'unitconv', title: 'Unit Converter: Length, Weight & Temperature', cat: 'Tools - global', Component: UnitConverterTool },
   { id: 'love', title: 'Love Calculator (For Fun Only)', cat: 'Fun - global', Component: LoveTool },
-  { id: 'attendance', title: 'Attendance Calculator (Students)', cat: 'Study - global', Component: AttendanceTool },
+  { id: 'attendance', title: 'Attendance Calculator | Classes Needed for Target', cat: 'Study - global', Component: AttendanceTool },
   { id: 'carloan', title: 'Car Loan Calculator (EMI + Total Interest)', cat: 'Finance - global', Component: CarLoanTool },
-  { id: 'htmltovideo', title: 'HTML to Video & MP4 Converter Online (Code to Video)', cat: 'Files & converters', Component: HtmlToVideoTool },
-  { id: 'whatsmyip', title: 'What Is My IP, Location & ISP Number?', display: "What's My IP Address? (IP, Location & ISP)", cat: 'Everyday tools', Component: WhatsMyIpTool },
+  { id: 'htmltovideo', title: 'HTML to Video Converter | MP4 & WebM', cat: 'Files & converters', Component: HtmlToVideoTool },
+  { id: 'whatsmyip', title: 'What Is My IP Address? Location & ISP', cat: 'Everyday tools', Component: WhatsMyIpTool },
 ];
 // Attach SEO data (slug, description, FAQs) from the single source in seo-data.js.
 // No tool component, formula or rate is changed here.
@@ -255,11 +256,7 @@ const POPULAR_IMAGE = {
 const dimDark = (theme) => (theme.palette.mode === 'dark' ? 'brightness(0.88)' : 'none');
 const ID_TO_CAT = {};
 CATEGORIES.forEach((c) => c.tools.forEach((t) => { ID_TO_CAT[t.id] = c.name; }));
-// Per-page topical related lists - must match prerender-plugin.mjs TOPICAL_RELATED.
-// A page with a list here shows exactly those links; every other page shows
-// the first 4 tools from its own category.
-const TOPICAL_RELATED = { salarytax: ['bps', 'freelancer', 'taxslab', 'salarycalc', 'zakat', 'pta'], eobi: ['gratuity', 'providentfund', 'salarytax', 'bps', 'salarycalc'], gratuity: ['eobi', 'providentfund', 'dailywage', 'salarytax', 'bps'], providentfund: ['eobi', 'gratuity', 'salarytax', 'salarycalc', 'bps'], retirement: ['eobi', 'providentfund', 'sip', 'salarycalc', 'gratuity'] };
-const POPULAR = ['gta6price', 'jpgtopdf', 'loanemi', 'age', 'bmi', 'mortgage', 'marla', 'pta', 'currency', 'htmltovideo'].map((id) => BY_ID[id]).filter(Boolean);
+const POPULAR = ['marla', 'loanemi', 'currency', 'pta', 'age', 'htmltovideo'].map((id) => BY_ID[id]).filter(Boolean);
 // Tiny pathname router - no new dependency. Trailing slashes are ignored.
 // The query string and hash are stripped first: a link like
 // /feedback/?tool=marla must route to the feedback page, not "not found".
@@ -295,10 +292,8 @@ function setFaqJsonLd(faqs) {
   document.head.appendChild(script);
 }
 
-// Visible title shown on the site (cards, H1, search). The full `title` (with a
-// country word) is kept only for the SEO <title> tag, so Google still finds the
-// tool for that country's searches. No country name shows on the website itself.
-const showTitle = (t) => (t && t.display) || (t && t.title) || '';
+// Use compact display labels on tool cards.
+const showTitle = (t) => (t?.display || t?.title || '').replace(' | ', ' · ');
 
 // "Was this tool helpful?" vote on tool pages. The total Yes/No counts for
 // each tool are stored on the server: counts only, nothing about the
@@ -341,8 +336,8 @@ function HelpfulVote({ toolId, go }) {
   return (<Box sx={{ mt: 2 }}>
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
       <Typography variant="body2" color="text.secondary">Was this tool helpful?</Typography>
-      <Button size="small" variant="outlined" disabled={saving} onClick={() => pick('yes')}>Yes</Button>
-      <Button size="small" variant="outlined" disabled={saving} onClick={() => pick('no')}>No</Button>
+      <Button size="small" variant="outlined" disabled={saving} onClick={() => pick('yes')}>Yes, helpful</Button>
+      <Button size="small" variant="outlined" disabled={saving} onClick={() => pick('no')}>No, needs work</Button>
     </Box>
     {countsLine}
     {failed && (<Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>Your vote could not be saved. Please try again later.</Typography>)}
@@ -407,7 +402,7 @@ function FeedbackReminder({ routeKind, navigate }) {
 // button on every page and a pre-filled tool link from each tool page.
 const FEEDBACK_EMAIL = 'sammykhanmalng@gmail.com';
 function FeedbackForm() {
-  const [kind, setKind] = useState('idea');
+  const [kind, setKind] = useState(() => new URLSearchParams(window.location.search).has('tool') ? 'problem' : 'idea');
   const [toolId, setToolId] = useState(() => {
     try { const t = new URLSearchParams(window.location.search).get('tool'); return TOOLS.some((x) => x.id === t) ? t : 'site'; } catch { return 'site'; }
   });
@@ -437,13 +432,14 @@ function FeedbackForm() {
     window.location.href = mailto;
   };
   if (sent) return (<>
-    <Typography variant="body1" paragraph>Your email app should open with everything filled in - just press Send.</Typography>
+    {error && <Typography role="status">{error}</Typography>}
+    <Typography variant="body1" paragraph>Review the draft in your email app, then press Send.</Typography>
     <Typography variant="body2" color="text.secondary" paragraph>If it did not open, copy the message below and send it to {FEEDBACK_EMAIL} yourself.</Typography>
     <Box sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 2, mb: 2, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}><Typography variant="body2">{sent.text}</Typography></Box>
     <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-      <Button variant="outlined" onClick={async () => { if (await copyText(sent.text)) { setCopied(true); setTimeout(() => setCopied(false), 2000); } }}>{copied ? 'Copied' : 'Copy message'}</Button>
+      <Button variant="outlined" onClick={async () => { if (await copyText(sent.text)) { setCopied(true); setTimeout(() => setCopied(false), 2000); } else setError("Select the draft above and copy it manually."); }}>{copied ? 'Copied' : 'Copy message'}</Button>
       <Button variant="outlined" component="a" href={sent.mailto}>Open your email app</Button>
-      <Button variant="text" onClick={() => { setSent(null); setMessage(''); setNumbers(''); }}>Send another message</Button>
+      <Button variant="text" onClick={() => { setSent(null); setError(''); }}>Edit draft</Button>
     </Box>
   </>);
   return (<>
@@ -463,8 +459,8 @@ function FeedbackForm() {
     <TextField fullWidth label="Your name (optional)" value={name} onChange={(e) => setName(e.target.value)} sx={{ mb: 2 }} />
     <TextField fullWidth label="Your email (optional)" value={email} onChange={(e) => setEmail(e.target.value)} sx={{ mb: 2 }} helperText="Only if you want a reply." />
     {error && <Typography variant="body2" color="error" sx={{ mb: 2 }}>{error}</Typography>}
-    <Button fullWidth variant="contained" onClick={send}>Send feedback</Button>
-    <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>No sign-up. Your message goes to the Kalkio team by email.</Typography>
+    <Button fullWidth variant="contained" onClick={send}>Open email draft</Button>
+    <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>You can review the message in your email app before sending.</Typography>
   </>);
 }
 
@@ -485,19 +481,28 @@ function ToolGrid({ tools, go, mdCols = 3, hideCat }) {
   return (<Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: `repeat(${mdCols}, minmax(0, 1fr))` } }}>{tools.map((t) => (<ToolCard key={t.id} t={t} go={go} hideCat={hideCat} />))}</Box>);
 }
 
-// Most Popular card: wide 3:2 photo on top, title below, never overlaid
-// (Omni / Investopedia editorial-card pattern).
+const TASK_LABELS = {
+  marla: ['Marla to square feet', 'Compare plot size standards'],
+  loanemi: ['Loan payments', 'Estimate your monthly EMI'],
+  currency: ['Currency converter', 'Convert dollars to rupees and more'],
+  pta: ['PTA tax', 'Estimate tax by phone model'],
+  age: ['Age calculator', 'Calculate age from a birth date'],
+  htmltovideo: ['HTML to video', 'Record an animation as MP4 or WebM'],
+};
 function PopularCard({ t, go }) {
-  const img = POPULAR_IMAGE[t.id];
-  return (<Card elevation={0} sx={{ height: '100%', overflow: 'hidden', transition: 'border-color .15s, box-shadow .15s', '&:hover, &:focus-within': { borderColor: 'primary.main', boxShadow: '0 5px 18px #0b514616' } }}>
-    <CardContent component="a" href={`/tools/${t.slug}/`} onClick={(e) => go(e, `/tools/${t.slug}/`)} onMouseEnter={() => preloadTool(t.id)} onFocus={() => preloadTool(t.id)} sx={{ display: 'block', textDecoration: 'none', color: 'inherit', boxSizing: 'border-box', height: '100%', p: 0, '&:last-child': { pb: 0 } }}>
-      {img && (<Box component="img" src={img.src} alt={img.alt} loading="lazy" sx={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block', filter: dimDark }} />)}
-      <Box sx={{ p: 2 }}>
-        <Typography fontWeight={500} sx={{ lineHeight: 1.35, overflowWrap: 'anywhere', fontWeight: 600 }}>{showTitle(t)}</Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{ID_TO_CAT[t.id] || t.cat}</Typography>
-      </Box>
-    </CardContent>
-  </Card>);
+  const [name, hint] = TASK_LABELS[t.id] || [showTitle(t), t.cat];
+  const path = '/tools/' + t.slug + '/';
+  return <Card component="a" href={path} onClick={(e) => go(e, path)} elevation={0}
+    onFocus={() => preloadTool(t.id)} onMouseEnter={() => preloadTool(t.id)}
+    sx={{ display: 'flex', alignItems: 'center', gap: 1.75, p: 1.5, color: 'text.primary', textDecoration: 'none',
+      '&:hover, &:focus-visible': { borderColor: 'primary.main', boxShadow: '0 6px 20px #0a5f5314' } }}>
+    <Box component="img" alt="" loading="lazy" src={POPULAR_IMAGE[t.id].src} sx={{ width: 62, height: 62, objectFit: 'cover', borderRadius: '12px', filter: dimDark }} />
+    <Box sx={{ flex: 1 }}>
+      <Typography fontWeight={650}>{name}</Typography>
+      <Typography variant="body2" color="text.secondary">{hint}</Typography>
+    </Box>
+    <Box aria-hidden="true" sx={{ color: 'primary.main', fontSize: 21 }}>→</Box>
+  </Card>;
 }
 
 function PopularGrid({ tools, go }) {
@@ -509,6 +514,21 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
   const [route, setRoute] = useState(() => parseRoute(window.location.pathname));
   const [q, setQ] = useState('');
   const [openCat, setOpenCat] = useState(null);
+  const [saved, setSaved] = useState(() => {
+    try {
+      const ids = JSON.parse(localStorage.getItem('kalkio-saved-tools') || '[]');
+      return Array.isArray(ids) ? [...new Set(ids.filter(id => typeof id === 'string' && Object.hasOwn(BY_ID, id)))] : [];
+    } catch { return []; }
+  });
+  const [temporary, setTemporary] = useState(false);
+  const toggleSave = id => {
+    const next = saved.includes(id) ? saved.filter(i => i !== id) : [...saved, id];
+    setSaved(next);
+    try { localStorage.setItem('kalkio-saved-tools', JSON.stringify(next)); setTemporary(false); }
+    catch { setTemporary(true); }
+  };
+  const [copiedLink, setCopiedLink] = useState('');
+  const [manualLink, setManualLink] = useState('');
   // Refs so scroll fixes can find the open category accordion even from
   // handlers registered once (popstate): the header a click just opened,
   // and the category to return to on Back.
@@ -532,16 +552,16 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
     return out;
   };
   const query = q.trim().toLowerCase();
-  const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const norm = (s) => s.toLowerCase().replace(/%/g, ' percentage ').replace(/[^a-z0-9]+/g, ' ').trim();
   const words = norm(query).split(' ').filter(Boolean);
-  const aliases = { gold: 'sona sone ka rate', petrolprice: 'petrol diesel oil rate qeemat', fuel: 'petrol diesel trip', jpgtopdf: 'jpeg photo image', salarytax: 'income tax salary', currency: 'dollar rupee exchange rate' };
+  const aliases = { electricity: 'bijli bill units', age: 'umar date of birth dob', gasbill: 'sui gas', plotsize: 'zameen plot area', marla: 'marley sqft sq ft', fuelavg: 'mileage kmpl', bps: 'government pay scale', cgpa: 'gpa grades', percentage: 'percent marks', loanemi: 'qist installment', gold: 'sona sone ka rate', petrolprice: 'petrol diesel oil rate qeemat', fuel: 'petrol diesel trip', jpgtopdf: 'jpeg photo image', salarytax: 'income tax salary', currency: 'dollar rupee exchange rate' };
   const searchResults = words.length ? TOOLS.filter((t) => {
     const terms = norm([t.title, t.display, t.slug, t.cat, ID_TO_CAT[t.id], aliases[t.id]].join(' '));
     return words.every((word) => terms.includes(word));
   }) : [];
 
   useEffect(() => {
-    const onPop = () => { const p = parseRoute(window.location.pathname); setRoute(p); if (p.kind === 'home' && openCatRef.current) setTimeout(() => accordionRefs.current[openCatRef.current]?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); };
+    const onPop = () => { setQ(''); const p = parseRoute(window.location.pathname); setRoute(p); if (p.kind === 'home' && openCatRef.current) setTimeout(() => accordionRefs.current[openCatRef.current]?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -569,11 +589,12 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
 
   // Guide text loads on demand: the 8 core guides come from content.js, the
   // other 51 arrive as one small chunk the first time a tool page needs one.
-  const [guide, setGuide] = useState(null);
+  const [guideData, setGuide] = useState(null);
+  const guide = cur && guideData?.id === cur.id ? guideData.sections : null;
   useEffect(() => {
     let alive = true;
     setGuide(null);
-    if (cur) loadGuide(cur.id).then((g) => { if (alive) setGuide(g); });
+    if (cur) loadGuide(cur.id).then((g) => { if (alive) setGuide({ id: cur.id, sections: g }); }).catch(() => { if (alive) setGuide(null); });
     return () => { alive = false; };
   }, [cur]);
 
@@ -587,12 +608,15 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
     else if (route.kind === 'privacy') { document.title = 'Privacy Policy | Kalkio'; setMetaTag('description', 'Kalkio privacy: tools run in your browser, file converters do not upload your files to a server, and no account is needed.'); setCanonical(pageUrl('/privacy/')); setFaqJsonLd(null); }
     else if (route.kind === 'feedback') { document.title = 'Feedback | Kalkio'; setMetaTag('description', 'Tell Kalkio your idea, report a problem with a tool, or suggest a new calculator. Every message goes to the Kalkio team by email.'); setCanonical(pageUrl('/feedback/')); setFaqJsonLd(null); }
     else { document.title = 'Tool not found | Kalkio'; setMetaTag('description', 'That tool does not exist on Kalkio. Browse all 64 free tools on the home page.'); setCanonical(BASE_URL + '/'); setFaqJsonLd(null); }
+    const social = { title: document.title, description: document.querySelector('meta[name="description"]').content, url: document.querySelector('link[rel="canonical"]').href };
+    Object.entries(social).forEach(([key, value]) => document.querySelector('meta[property="og:' + key + '"]')?.setAttribute('content', value));
+    for (const key of ['title','description']) setMetaTag('twitter:' + key, social[key]);
   }, [route, cur]);
 
   // Footer category link: go home, open that category, scroll to it.
   const goCategory = (e, name) => {
     e.preventDefault();
-    if (route.kind !== 'home') navigate('/');
+    if (route.kind !== 'home' || q) navigate('/');
     setOpenCat(name);
     setTimeout(() => document.getElementById('categories')?.scrollIntoView({ behavior: 'smooth' }), 60);
   };
@@ -627,7 +651,7 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
         <Typography variant="body2"><Link href="mailto:sammykhanmalng@gmail.com" underline="hover" color="text.secondary">sammykhanmalng@gmail.com</Link></Typography>
       </Box>
     </Box>
-    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 3, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>© 2026 Kalkio · Guides updated {CONTENT_UPDATED}. · Tax, bill and fuel results are estimates.</Typography>
+    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 3, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>© 2026 Kalkio · Tax, bill and fuel results are estimates.</Typography>
   </Box>);
 
   const notFound = (<Box sx={{ maxWidth: 720, mx: 'auto', py: 6 }}>
@@ -666,7 +690,7 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
   const searchView = (<Box sx={{ py: 4 }}>
     <Typography variant="h4" component="h1" fontWeight={500} gutterBottom>Results for "{q.trim()}"</Typography>
     {searchResults.length === 0 ? (<>
-      <Typography variant="body1" color="text.secondary" gutterBottom>No tool found - try another word, e.g. PDF, loan or Marla.</Typography>
+      <Typography variant="body1" color="text.secondary" gutterBottom>Try a shorter search, such as PDF, loan or Marla.</Typography>
       <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 2 }}>Try these popular tools</Typography>
       <PopularGrid tools={POPULAR} go={go} />
     </>) : (<ToolGrid tools={searchResults} go={go} />)}
@@ -677,9 +701,9 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
       color: '#fff', background: 'radial-gradient(ellipse at 100% 0%, #10796e, transparent 64%), linear-gradient(120deg,#092e36,#074a48)',
       display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.4fr 1fr' }, gap: { xs: 2.5, md: 5 }, alignItems: 'center' }}>
       <Box>
-        <Typography sx={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', color: '#98f5d9', mb: 1.5 }}>KALKIO / TOOLKIT</Typography>
+        <Typography sx={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', color: '#98f5d9', mb: 1.5 }}>KALKIO</Typography>
         <Typography component="h1" sx={{ fontSize: { xs: '1.9rem', sm: '2.6rem', md: '3.1rem' }, lineHeight: 1.08, letterSpacing: '-0.04em', fontWeight: 750, maxWidth: 510 }}>64 free calculators and converters</Typography>
-        <Typography sx={{ mt: 2, maxWidth: 460, color: '#dcf5ef', fontSize: { xs: 15, sm: 17 } }}>Estimate a monthly payment, check gold and fuel prices in Pakistan or convert a file. No sign-up needed.</Typography>
+        <Typography sx={{ mt: 2, maxWidth: 460, color: '#dcf5ef', fontSize: { xs: 15, sm: 17 } }}>Check prices in Pakistan, plan a payment or convert a file without signing up.</Typography>
       </Box>
       <Box component="nav" aria-label="Quick links">
         <Typography component="h2" sx={{ fontWeight: 600, mb: 1.5 }}>Quick links</Typography>
@@ -698,16 +722,20 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, pb: 1, mb: 1, justifyContent: 'center' }}>
       {CATEGORIES.map((c) => (<Button key={c.name} aria-pressed={openCat === c.name} variant={openCat === c.name ? 'contained' : 'outlined'} sx={{ borderRadius: 10, whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 500 }} onClick={() => { setOpenCat(openCat === c.name ? null : c.name); requestAnimationFrame(() => accordionRefs.current[c.name]?.scrollIntoView({ block: 'start' })); }}>{c.name}</Button>))}
     </Box>
-    <Typography variant="h5" component="h2" fontWeight={500} gutterBottom>Featured tools</Typography>
+    {saved.length > 0 && <Box component="section" sx={{ my: 3 }}>
+      <Typography variant="h6" component="h2" fontWeight={650} gutterBottom>Saved tools</Typography>
+      <ToolGrid tools={saved.map(id => BY_ID[id])} go={go} />
+    </Box>}
+    <Typography variant="h5" component="h2" fontWeight={650} sx={{ mt: 3, mb: 2 }}>Featured tools</Typography>
     <PopularGrid tools={POPULAR} go={go} />
     <Box id="categories" sx={{ mt: 5, scrollMarginTop: { xs: '128px', md: '80px' } }}>
-      <Typography variant="h5" component="h2" fontWeight={500} gutterBottom>Browse all tools</Typography>
+      <Typography variant="h5" component="h2" fontWeight={650} gutterBottom>Browse all tools</Typography>
       {CATEGORIES.map((c) => (<Accordion key={c.name} ref={(el) => { if (el) { accordionRefs.current[c.name] = el; } }} expanded={openCat === c.name} onChange={() => { const next = openCat === c.name ? null : c.name; setOpenCat(next); if (next) setTimeout(() => accordionRefs.current[next]?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350); }} sx={{ mb: 1, scrollMarginTop: { xs: '128px', md: '80px' } }}>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>{c.name} <Typography component="span" variant="body2" color="text.secondary" fontWeight={400}>({c.tools.length} tool{c.tools.length === 1 ? '' : 's'})</Typography></Typography></AccordionSummary>
         <AccordionDetails>
           {openCat === c.name && (<>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{CAT_DESC[c.name]}</Typography>
-            <Box component="img" src={CAT_IMAGE[c.name]} alt={CAT_ALT[c.name]} loading="lazy" sx={{ width: '100%', aspectRatio: '16 / 9', maxHeight: { xs: 180, md: 320 }, objectFit: 'cover', borderRadius: 2, display: 'block', mb: 2, filter: dimDark }} />
+            <Box component="img" src={CAT_IMAGE[c.name]} alt={CAT_ALT[c.name]} decoding="async" loading="lazy" sx={{ width: '100%', aspectRatio: '16 / 9', maxHeight: { xs: 100, md: 145 }, objectFit: 'cover', borderRadius: 2, display: 'block', mb: 2, filter: dimDark }} />
           </>)}
           <ToolGrid tools={c.tools} go={go} hideCat />
         </AccordionDetails>
@@ -717,16 +745,35 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
     {HOME_FAQS.map(([q, a]) => (<Accordion key={q} sx={{ mb: 1 }}><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>{q}</Typography></AccordionSummary><AccordionDetails><Typography variant="body2" color="text.secondary">{a}</Typography></AccordionDetails></Accordion>))}
   </>);
 
-  const toolView = cur && (<Box sx={{ maxWidth: 720, mx: 'auto', py: 4 }}>
+  const toolView = cur && (<Box sx={{ maxWidth: 800, mx: 'auto', py: { xs: 2, md: 3 },
+    '& .MuiCard-root': { borderRadius: '18px', boxShadow: '0 6px 26px #092f3809' },
+    '& .MuiCardContent-root': { px: { xs: 2, sm: 3 } },
+    '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600 },
+    '& .MuiTableRow-root:first-of-type': { bgcolor: 'action.hover' },
+    '& section p': { lineHeight: 1.75 } }}>
     <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
       <Link href="/" onClick={(e) => go(e, '/')} underline="hover" color="inherit">Home</Link>{' / '}{ID_TO_CAT[cur.id] || cur.cat}
     </Typography>
-    {CAT_IMAGE[ID_TO_CAT[cur.id]] && (<Box component="img" src={CAT_IMAGE[ID_TO_CAT[cur.id]]} alt={CAT_ALT[ID_TO_CAT[cur.id]]} loading="lazy" sx={{ width: '100%', height: { xs: 110, md: 140 }, objectFit: 'cover', borderRadius: 2, display: 'block', mb: 2, filter: dimDark }} />)}
-    <Typography variant="h4" component="h1" fontWeight={500} gutterBottom>{showTitle(cur)}</Typography>
-    <Typography variant="body1" color="text.secondary" gutterBottom>{ID_TO_CAT[cur.id] || cur.cat}{' · No sign-up.'}</Typography>
-    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>Guide last updated{' '}{CONTENT_UPDATED}.</Typography>
-    {cur.id === 'salarytax' && (<Typography variant="body1" sx={{ mb: 2, fontWeight: 500 }}>Quick answer: Up to Rs 600,000 a year is tax-free; Rs 100,000 a month pays Rs 500 a month in tax.</Typography>)}
+    <Box sx={{ mb: 2.5, mt: 1.5, borderLeft: '4px solid', borderColor: 'primary.main', pl: 2 }}>
+      <Typography component="h1" sx={{ fontSize: { xs: '1.55rem', sm: '2rem' }, fontWeight: 720, lineHeight: 1.18, letterSpacing: '-0.03em', overflowWrap: 'anywhere' }}>{cur.title.replace(' | ', ' · ')}</Typography>
+      <Typography color="text.secondary" sx={{ mt: 1, lineHeight: 1.55 }}>{cur.desc}</Typography>
+    </Box>
+    <Box component="nav" aria-label="Tool actions" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2 }}>
+      <Button variant={saved.includes(cur.id) ? 'contained' : 'outlined'} aria-pressed={saved.includes(cur.id)} onClick={() => toggleSave(cur.id)}>{saved.includes(cur.id) ? '★ Saved' : '☆ Save tool'}</Button>
+      <Button variant="outlined" onClick={async () => {
+        const url = toolUrl(cur.slug);
+        if (await copyText(url)) { setManualLink(''); setCopiedLink(cur.id); setTimeout(() => setCopiedLink(''), 1800); }
+        else setManualLink(url);
+      }}>{copiedLink === cur.id ? 'Link copied' : 'Copy link'}</Button>
+      {guide && <Button onClick={() => document.getElementById('tool-guide')?.focus()}>Read guide ↓</Button>}
+    </Box>
+    {temporary && <Typography role="status">Saved tools are available only until this page reloads.</Typography>}
+    {manualLink === toolUrl(cur.slug) && <TextField label="Copy this link" fullWidth value={manualLink} inputProps={{ readOnly: true }} onFocus={e => e.target.select()} sx={{ mb: 2 }} />}
     <Suspense fallback={<Card elevation={2} sx={{ borderRadius: 3 }}><CardContent sx={{ py: 5, textAlign: 'center' }}><CircularProgress /><Typography color="text.secondary" sx={{ mt: 1 }}>Loading calculator...</Typography></CardContent></Card>}><cur.Component key={cur.id} /></Suspense>
+    <Box component="aside" sx={{ mt: 2, p: 2.25, borderRadius: '14px', bgcolor: theme => alpha(theme.palette.primary.main, 0.08) }}>
+      <Typography fontWeight={650} color="primary.main" gutterBottom>Practical tip</Typography>
+      <Typography>{TOOL_CONTEXT[cur.id].tip}</Typography>
+    </Box>
     {cur.id === 'marla' && (<>
       <Box sx={{ bgcolor: (theme) => alpha(theme.palette.secondary.main, 0.12), borderRadius: 2, p: 2, mt: 2 }}><Typography variant="body2">225 sq ft is common in housing societies like DHA and Bahria Town. 250 sq ft is the CDA Islamabad standard. 272.25 sq ft is the revenue-record Marla. Confirm from your plot documents which one applies to you.</Typography></Box>
       <Accordion sx={{ mt: 2 }}><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>How it works</Typography></AccordionSummary><AccordionDetails><Typography variant="body2" color="text.secondary">Square feet = Marla × sq ft per Marla. Square yards = square feet ÷ 9. Square metres = square feet ÷ 10.7639. Kanal = Marla ÷ 20. Acre = Marla ÷ 160.</Typography></AccordionDetails></Accordion>
@@ -734,27 +781,34 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
       <Accordion><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>Common questions</Typography></AccordionSummary><AccordionDetails><Typography variant="body2" color="text.secondary" paragraph><b>How many Marla in 1 Kanal?</b> 20 Marla, under both standards.</Typography><Typography variant="body2" color="text.secondary"><b>Which standard should I use?</b> The one written in your plot documents.</Typography></AccordionDetails></Accordion>
     </>)}
     <Box sx={{ mt: 2 }}><Button variant="outlined" color="success" startIcon={<WhatsAppIcon />} component="a" href={`https://wa.me/?text=${encodeURIComponent(showTitle(cur) + ' - ' + toolUrl(cur.slug))}`} target="_blank" rel="noopener noreferrer">Share on WhatsApp</Button></Box>
-    <Typography variant="body2" sx={{ mt: 2 }}>Something wrong, or an idea for a new tool? <Link href={`/feedback/?tool=${cur.id}`} onClick={(e) => go(e, `/feedback/?tool=${cur.id}`)} underline="hover">Tell us</Link> - every message goes to the Kalkio team by email.</Typography>
-    <HelpfulVote key={cur.id} toolId={cur.id} go={go} />
-    {guide && (<Box component="section" sx={{ mt: 4 }}>{guide.map((s) => (<Box key={s.h} sx={{ mb: 3 }}>
+    <Typography variant="body2" sx={{ mt: 2 }}>Found a mistake? <Link href={`/feedback/?tool=${cur.id}`} onClick={(e) => go(e, `/feedback/?tool=${cur.id}`)} underline="hover">Report it by email</Link>.</Typography>
+    <Box sx={{ bgcolor: 'background.paper', mt: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', px: 2.5, pb: 2 }}>
+      <HelpfulVote key={cur.id} toolId={cur.id} go={go} />
+    </Box>
+    {guide && (<Box component="section" id="tool-guide" tabIndex={-1} sx={{ mt: 4, scrollMarginTop: 140 }} onFocus={e => { if (e.target === e.currentTarget) e.target.scrollIntoView({block: "start"}); }}>
+      <Typography variant="overline" color="text.secondary">Guide updated {['gold','petrolprice','age'].includes(cur.id) ? '13 Dec 2026' : CONTENT_UPDATED}</Typography>{guide.map((s) => (<Box key={s.h} sx={{ mb: 3 }}>
       <Typography variant="h5" component="h2" fontWeight={500} gutterBottom>{s.h}</Typography>
       {s.p.map((para, i) => (<Typography key={i} variant="body1" color="text.secondary" paragraph>{renderGuideText(para)}</Typography>))}
       {s.table && (<Box sx={{ overflowX: 'auto' }}><Table size="small" sx={{ minWidth: Math.max(320, s.table.head.length * 130) }}><TableBody><TableRow>{s.table.head.map((c) => (<TableCell key={c} sx={{ fontWeight: 700 }}>{c}</TableCell>))}</TableRow>{s.table.rows.map((r, ri) => (<TableRow key={ri}>{r.map((c, ci) => (<TableCell key={ci}>{c}</TableCell>))}</TableRow>))}</TableBody></Table></Box>)}
     </Box>))}</Box>)}
     {cur.id !== 'marla' && cur.faqs && cur.faqs.length > 0 && (<Accordion sx={{ mt: 2 }}><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>Common questions</Typography></AccordionSummary><AccordionDetails>{cur.faqs.map(([fq, fa]) => (<Typography key={fq} variant="body2" color="text.secondary" paragraph><b>{fq}</b> {fa}</Typography>))}</AccordionDetails></Accordion>)}
-    {(() => { const topical = TOPICAL_RELATED[cur.id]; const sib = topical ? topical.map((id) => BY_ID[id]).filter(Boolean) : (CATEGORIES.find((c) => c.name === ID_TO_CAT[cur.id]) || { tools: [] }).tools.filter((t) => t.id !== cur.id).slice(0, 4); return sib.length > 0 ? (<Box sx={{ mt: 5 }}><Typography variant="h6" component="h2" fontWeight={500} gutterBottom>More free tools</Typography><ToolGrid tools={sib} go={go} mdCols={2} /></Box>) : null; })()}
+    <Box sx={{ mt: 4 }}>
+      <Typography variant="h6" component="h2" fontWeight={650} gutterBottom>Related tools</Typography>
+      <ToolGrid tools={TOOL_CONTEXT[cur.id].related.map(id => BY_ID[id])} go={go} mdCols={3} />
+    </Box>
   </Box>);
 
   const aboutView = staticPage('About Kalkio', (<>
     <Box component="img" src="/images/about.webp" alt="A bright home office desk with a laptop" sx={{ width: '100%', height: { xs: 180, md: 260 }, objectFit: 'cover', objectPosition: 'center', borderRadius: 3, display: 'block', mb: 3, filter: dimDark }} />
     <Typography variant="body1" paragraph>Kalkio is a collection of 64 free calculators and converters, covering property, tax and salary, prices, finance, files and everyday calculations.</Typography>
     <Typography variant="body1" paragraph>How to use it: search for a tool or browse a category, enter your numbers, and the result appears straight away. There is nothing to install and no account to create.</Typography>
-    <Typography variant="body1" paragraph>Every tool runs in the visitor’s browser - no login and no sign-up. File converters also run fully in the browser, so your files never leave your device. The only thing stored on a server is the total Yes and No count of "Was this tool helpful?" votes for each tool, with nothing about who voted.</Typography>
+    <Typography variant="body1" paragraph>Every tool runs in the visitor’s browser - no login and no sign-up. File converters also run fully in the browser, so your files never leave your device. We use Google Analytics to measure visits. Feedback messages are sent to the Kalkio team.</Typography>
     <Typography variant="body1" paragraph>The tools cover everyday needs for anyone, anywhere: loan EMI, retirement and savings, age and BMI, typing speed, fractions and factors, file converters, QR codes, and GTA 6 prices and release dates - plus Pakistan-specific tools such as Marla and Kanal, salary tax, Zakat, PTA tax, and petrol and gold prices.</Typography>
     <Typography variant="h5" component="h2" fontWeight={500} gutterBottom sx={{ mt: 4 }}>Why Kalkio</Typography>
     <Typography variant="body1" paragraph><b>Free, forever.</b> All 64 tools are free - no trial, no paywall, no hidden charge.</Typography>
     <Typography variant="body1" paragraph><b>No sign-up.</b> No account, no email, nothing to remember - open a tool and use it.</Typography>
-    <Typography variant="body1" paragraph><b>Private by design.</b> Every tool runs in your browser. Your numbers and your files never leave your device.</Typography>
+    <Typography variant="body1" paragraph><b>Private by design.</b> Every tool runs in your browser. Calculations and file conversions run locally. Features such as IP lookup require a network request.</Typography>
+    <Typography variant="body1" paragraph><b>Checking a result.</b> Compare the example in the guide with your own inputs. If a price differs, check its source and effective date. Use Report it by email to send us a correction.</Typography>
     <Typography variant="body1" paragraph><b>Fast and simple.</b> Type your numbers and the answer appears straight away - no waiting, no clutter.</Typography>
     <Typography variant="body1" paragraph><b>For everyone, everywhere.</b> Everyday tools for anyone, plus Pakistan-specific tools like Marla, salary tax and PTA tax.</Typography>
     <Typography variant="body1" paragraph>Tax, bill and fuel results are estimates - confirm official rates before a financial decision.</Typography>
@@ -765,6 +819,7 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
     <Typography variant="body2" color="text.secondary" paragraph>Calculator (home page), Hayden Schiff, <Link href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</Link>. Contract and pen, Blogtrepreneur, <Link href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</Link>. First-birthday cake, JIP, <Link href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</Link>. Bathroom scale, Frank C. Müller, <Link href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</Link>. House keys, Shixart1985, <Link href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</Link>. Empty plot of land, Kambai Akau, <Link href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</Link>. Hand holding a phone, Santeri Viinamäki, <Link href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</Link>. Banknotes and coins, Santeri Viinamäki, <Link href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</Link>. Video editing, Faculty of Dramatic Arts in Belgrade, <Link href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</Link>. Home office (this page), Shixart1985, <Link href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</Link>. Modern house exterior, Shixart1985, <Link href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</Link>. Calculator with coins, Images of Money, <Link href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</Link>. Petrol station at night, Harrison Keely, <Link href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</Link>. Scanning documents, NAVFAC, <Link href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</Link>. Writing in a notebook, Shixart1985, <Link href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</Link>.</Typography>
   </>));
   const contactView = staticPage('Contact Kalkio', (<>
+    <Typography variant="body1" paragraph>For a calculation issue, include the tool link, an example with made-up numbers and the result you expected. For a display issue, include your browser and device.</Typography>
     <Typography variant="body1" paragraph>Questions about Kalkio? Email us at <Link href="mailto:sammykhanmalng@gmail.com">sammykhanmalng@gmail.com</Link>.</Typography>
     <Typography variant="body1" paragraph>Have an idea or found a problem? <Link href="/feedback/" onClick={(e) => go(e, '/feedback/')}>Send feedback</Link> - it goes to the same inbox by email.</Typography>
     <Typography variant="body1" paragraph>Tools run in your browser and no sign-up is needed, so there is no account to recover.</Typography>
@@ -772,6 +827,7 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
   const privacyView = staticPage('Privacy Policy', (<>
     <Typography variant="body1" paragraph>The tools on Kalkio run in your browser. They do not ask you to create an account, and they do not send your calculator inputs to a server.</Typography>
     <Typography variant="body1" paragraph>Kalkio uses Google Analytics to measure site visits. IP lookup contacts an external service, and submitting feedback sends your message to the Kalkio team.</Typography>
+    <Typography variant="body1" paragraph>Save tool stores tool names on this browser only. Select Saved on a tool to remove it. Saving a tool does not save your entries or results.</Typography>
     <Typography variant="body1" paragraph>Helpful votes: under each tool you can answer Yes or No to "Was this tool helpful?". Only the total Yes and No counts for each tool are stored on a server. No name, email, address, or location is stored with a vote, and a vote cannot be traced back to you.</Typography>
     <Typography variant="body1" paragraph>Feedback reminder: if you stay on the site for a few minutes without voting or sending feedback, a small reminder may appear once. It uses only your own browser's storage to remember that it was shown, for 30 days. It never appears again once you vote or send feedback, and you can dismiss it. It never blocks the page.</Typography>
     <Typography variant="body1" paragraph>File converters (HEIC, WebP, PNG, JPG and PDF) also run fully in the browser - your files are never uploaded to a server.</Typography>
@@ -780,7 +836,7 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
     <Typography variant="body1" paragraph>Questions about this policy: <Link href="mailto:sammykhanmalng@gmail.com">sammykhanmalng@gmail.com</Link>.</Typography>
   </>));
   const feedbackView = staticPage('Give feedback', (<>
-    <Typography variant="body1" paragraph>Found a mistake, or want a new tool? Tell us below - every message goes to the Kalkio team by email.</Typography>
+    <Typography variant="body1" paragraph>Choose a tool and describe what happened. Review the draft in your email app and press Send. Leave out passwords, account numbers and personal documents.</Typography>
     <FeedbackForm />
     <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>Prefer email? Write to <Link href="mailto:sammykhanmalng@gmail.com">sammykhanmalng@gmail.com</Link> and put the tool name in the subject line.</Typography>
   </>));
@@ -806,7 +862,7 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
         </Box>
       </Container>
     </Box>
-    {route.kind !== 'feedback' && (<Fab variant="extended" color="primary" aria-label="Give feedback" onClick={() => navigate(route.kind === 'tool' && cur ? `/feedback/?tool=${cur.id}` : '/feedback/')} sx={{ position: 'fixed', bottom: 16, right: 16, zIndex: 1200 }}>
+    {route.kind !== 'feedback' && (<Fab variant="extended" color="primary" aria-label="Give feedback" onClick={() => navigate(route.kind === 'tool' && cur ? `/feedback/?tool=${cur.id}` : '/feedback/')} sx={{ position: 'fixed', bottom: 16, right: 16, zIndex: 1200, display: { xs: 'none', md: 'inline-flex' } }}>
       <FeedbackIcon sx={{ mr: 1 }} /> Feedback
     </Fab>)}
     <FeedbackReminder routeKind={route.kind} navigate={navigate} />

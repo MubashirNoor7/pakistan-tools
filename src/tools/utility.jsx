@@ -103,11 +103,24 @@ const FUEL_WEEK = [
   ['Sat 7 Nov 2026', 'Rs 346.00', 'Rs 378.00'],
 ];
 export function PetrolPriceTool() {
+  const [litres, setLitres] = useState('20');
+  const volume = Number(litres);
   const [rates, setRates] = useState(RATES);
-  useEffect(() => { fetch('/rates.json').then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.petrol) setRates(j); }).catch(() => {}); }, []);
+  useEffect(() => { fetch('/rates.json').then((r) => r.ok ? r.json() : null).then((j) => { if (j?.petrol > 0 && j.diesel > 0) setRates(j); }).catch(() => {}); }, []);
   return (<Wrap note="Check the effective date before using these prices. Local pump prices may differ.">
     <Hero value={'Rs ' + fmt(rates.petrol)} unit="Petrol per litre" eq={'Diesel Rs ' + fmt(rates.diesel) + ' / litre · ' + (rates.fuelUpdated || RATES.fuelUpdated)} />
-    <Rows rows={[['Petrol (per litre)', 'Rs ' + fmt(rates.petrol)], ['Diesel (per litre)', 'Rs ' + fmt(rates.diesel)], ['Rate date', rates.fuelUpdated || RATES.fuelUpdated], ['Source', rates.fuelSource || RATES.fuelSource]]} />
+    <Typography variant="body2" color="text.secondary">{rates.fuelSource || RATES.fuelSource}</Typography>
+    <Typography component="h2" variant="h6" sx={{ mt: 3, mb: 2 }}>What will a fill-up cost?</Typography>
+    <TextField fullWidth type="number" label="Litres" value={litres} onChange={e => setLitres(e.target.value)} />
+    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, my: 1.75 }}>
+      {[5,10,20,30,40,50].map(n => <Button key={n} size="small" variant={volume === n ? 'contained' : 'outlined'} aria-pressed={volume === n} onClick={() => setLitres(String(n))}>{n} L</Button>)}
+    </Box>
+    <Box aria-live="polite" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1 }}>
+      {Number.isFinite(volume) && volume > 0 ? ['petrol','diesel'].map(type => <Box key={type} sx={{ bgcolor: 'action.hover', borderRadius: 1.5, p: 2 }}>
+        <Typography variant="body2" color="text.secondary">{type === 'petrol' ? 'Petrol' : 'Diesel'} · {volume} L</Typography>
+        <Typography sx={{ fontWeight: 700, fontSize: '1.35rem', overflowWrap: 'anywhere' }}>Rs {fmt(volume * rates[type])}</Typography>
+      </Box>) : <Typography>Enter litres greater than zero.</Typography>}
+    </Box>
     <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>Historical rates · 2–7 November 2026</Typography>
     <Rows rows={FUEL_WEEK.map(([d, p, ds]) => [d, 'Petrol ' + p + ' · Diesel ' + ds])} />
     <Box sx={{ mt: 2 }}><Button variant="outlined" component="a" href="/tools/fuel-trip-cost-calculator-pakistan-ogra/">Work out a trip's fuel cost</Button></Box>

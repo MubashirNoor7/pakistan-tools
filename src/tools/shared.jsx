@@ -15,7 +15,7 @@ export async function copyText(text) {
       const ta = document.createElement('textarea');
       ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.select();
-      document.execCommand('copy'); document.body.removeChild(ta); return true;
+      try { return document.execCommand('copy'); } finally { ta.remove(); }
     } catch (e2) { return false; }
   }
 }
@@ -23,24 +23,25 @@ export async function copyText(text) {
 // Small "Copy result" button with brief "Copied" feedback.
 export function CopyResultButton({ text }) {
   const [copied, setCopied] = useState(false);
+  const [failed, setFailed] = useState(false);
   const timer = useRef(null);
   const onCopy = async () => {
-    const ok = await copyText(text);
+    const ok = await copyText(text); setFailed(!ok);
     if (ok) {
       setCopied(true);
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 2000);
     }
   };
-  return (<Button size="small" variant="outlined" onClick={onCopy} sx={{ mt: 1.5 }}>{copied ? 'Copied' : 'Copy result'}</Button>);
+  return (<><Button size="small" variant="outlined" onClick={onCopy} sx={{ mt: 1.5 }}>{copied ? 'Copied' : 'Copy result'}</Button>{failed && <Typography role="status" sx={{ userSelect: 'all' }}>Select and copy: {text}</Typography>}</>);
 }
 
 export function Hero({ value, unit, eq }) {
   const text = value + (unit ? ' ' + unit : '') + (eq ? ' (' + eq + ')' : '');
-  return (<Box textAlign="center" sx={{ py: 3, px: 2, mb: 2, borderRadius: 3, bgcolor: (theme) => alpha(theme.palette.primary.main, 0.10) }}><Typography variant="h3" fontWeight={500} color="primary.main" sx={{ fontVariantNumeric: 'tabular-nums' }}>{value}</Typography><Typography color="text.secondary">{unit}</Typography>{eq && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{eq}</Typography>}<CopyResultButton text={text} /></Box>);
+  return (<Box textAlign="center" sx={{ py: 3, px: 2, my: 2, borderRadius: '16px', overflowWrap: 'anywhere', border: '1px solid', borderColor: theme => alpha(theme.palette.primary.main, 0.2), bgcolor: theme => alpha(theme.palette.primary.main, 0.075) }}><Typography component="p" variant="h3" fontWeight={720} color="primary.main" sx={{ fontVariantNumeric: 'tabular-nums', fontSize: { xs: '1.7rem', sm: '2.3rem' }, letterSpacing: '-0.035em', mb: 0.75 }}>{value}</Typography><Typography color="text.secondary">{unit}</Typography>{eq && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{eq}</Typography>}<CopyResultButton text={text} /></Box>);
 }
 export function Rows({ rows }) {
-  return (<List disablePadding>{rows.map(([k, v], i) => (<ListItem key={k} disableGutters divider={i < rows.length - 1}><ListItemText primary={k} primaryTypographyProps={{ color: 'text.secondary' }} /><Typography fontWeight={500} sx={{ fontVariantNumeric: 'tabular-nums' }}>{v}</Typography></ListItem>))}</List>);
+  return (<List disablePadding>{rows.map(([k, v], i) => (<ListItem key={k + '-' + i} sx={{ gap: 2, overflowWrap: 'anywhere', '& > .MuiListItemText-root': { minWidth: '35%' } }} disableGutters divider={i < rows.length - 1}><ListItemText primary={k} primaryTypographyProps={{ color: 'text.secondary' }} /><Typography fontWeight={600} sx={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums', minWidth: 0 }}>{v}</Typography></ListItem>))}</List>);
 }
 
 // A number input that shows thousand separators as you type (1,000,000)

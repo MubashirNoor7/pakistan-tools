@@ -259,10 +259,10 @@ export const CONTENT_MORE = {
   ],
   petrolprice: [
     { h: 'How petrol prices work in Pakistan', p: [
-      'Fuel rates are now reviewed daily, so a Friday rate does not automatically carry through the weekend - always check the date on the rate you are using. This page shows today’s rates and the full week, so you can see whether prices went up or down.',
-      'The rates on this page are the OGRA notified rates, checked daily. If OGRA changes them, the page updates from the saved rates file.',
+      'The price beside each fuel is for one litre. Check its effective date and source before you fill up. The historical table covers a separate period and is not used for the estimate.',
+      'Multiply the number of litres by the listed price per litre. If you are budgeting for a round trip, use the [[fuel|trip fuel cost calculator]] to include both directions.',
     ] },
-    { h: 'Work out a trip cost', p: ['Use the Fuel Trip Cost tool on this site to work out how much a trip costs at today’s rate. Enter the distance and your vehicle’s mileage.'] },
+    { h: 'How far will a tank take me?', p: ['Multiply litres by your vehicle’s kilometres per litre. At 12 km/L, 25 litres covers about 300 km. Use the [[fuelavg|fuel average calculator]] to estimate mileage from your last fill.'] },
   ],
   gta6price: [
     { h: 'How much is GTA 6?', p: [
@@ -410,6 +410,7 @@ export const CONTENT_MORE = {
   age: [
     { h: 'How age is calculated', p: [
       'The calculator counts full years, then months, then days from your date of birth to today, or to any date you choose. It also shows total days lived, the total in weeks, hours, minutes and seconds - the seconds tick live - your age at your last birthday and at your next one, and the days until your next birthday.',
+      'The calendar uses your local date. If the same day does not exist in the target month, the anniversary falls on its last day. For example, 31 January to 28 February in a non-leap year counts as one month.',
       'Example: born on 1 January 2000, on 4 November 2026 the age is 26 years, 10 months and 3 days, which is ' + n0(ageDays) + ' days.',
     ] },
     { h: 'Privacy', p: ['The date you enter is used only in your browser. It is not stored or sent anywhere.'] },

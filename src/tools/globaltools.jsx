@@ -193,16 +193,25 @@ export function AgeTool() {
   const [tick, setTick] = useState(Date.now());
   useEffect(() => { if (target) return undefined; const id = setInterval(() => setTick(Date.now()), 1000); return () => clearInterval(id); }, [target]);
   const calc = () => {
-    const birth = new Date(dob); const now = target ? new Date(target) : new Date(tick); if (isNaN(birth) || birth > now) return null;
-    let y = now.getFullYear() - birth.getFullYear(); let m = now.getMonth() - birth.getMonth(); let d = now.getDate() - birth.getDate();
-    if (d < 0) { m--; const prev = new Date(now.getFullYear(), now.getMonth(), 0); d += prev.getDate(); }
-    if (m < 0) { y--; m += 12; }
+    const birth = new Date(dob + 'T00:00:00');
+    const now = target ? new Date(target + 'T00:00:00') : new Date(tick);
+    if (isNaN(birth) || isNaN(now) || birth > now) return null;
+    // Compare local calendar dates. Clamp anniversaries to the month's last day.
+    const day = dt => Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()) / 86400000;
+    const anniversary = months => {
+      const end = new Date(birth.getFullYear(), birth.getMonth() + months + 1, 0);
+      end.setDate(Math.min(birth.getDate(), end.getDate()));
+      return end;
+    };
+    let months = 12 * (now.getFullYear() - birth.getFullYear()) + now.getMonth() - birth.getMonth();
+    if (anniversary(months) > now) months--;
+    const y = Math.floor(months / 12), m = months % 12, d = day(now) - day(anniversary(months));
+    const days = day(now) - day(birth);
     const ms = now - birth;
-    const days = Math.floor(ms / 86400000);
-    const next = new Date(now.getFullYear(), birth.getMonth(), birth.getDate()); if (next < now) next.setFullYear(now.getFullYear() + 1);
-    const last = new Date(birth); last.setFullYear(now.getFullYear()); if (last > now) last.setFullYear(now.getFullYear() - 1);
+    const last = anniversary(y * 12);
+    const next = anniversary((y + 1) * 12);
     const fmtDate = (dt) => dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-    return { y, m, d, days, weeks: Math.floor(days / 7), hours: Math.floor(ms / 3600000), minutes: Math.floor(ms / 60000), seconds: Math.floor(ms / 1000), nextDays: Math.ceil((next - now) / 86400000), nextDate: fmtDate(next), lastAge: last.getFullYear() - birth.getFullYear(), lastDate: fmtDate(last) };
+    return { y, m, d, days, weeks: Math.floor(days / 7), hours: Math.floor(ms / 3600000), minutes: Math.floor(ms / 60000), seconds: Math.floor(ms / 1000), nextDays: day(next) - day(now), nextDate: fmtDate(next), lastAge: last.getFullYear() - birth.getFullYear(), lastDate: fmtDate(last) };
   };
   const a = calc();
   return (<Wrap note="Age is calculated from your date of birth to today (or to the date you choose). No date is stored or sent anywhere.">
@@ -225,14 +234,18 @@ export function PercentageTool() {
     : mode === 'change' ? `(${fmt(x)} − ${fmt(y)}) ÷ ${fmt(y)} × 100 = ${fmt(result)}%`
     : mode === 'diff' ? `|${fmt(x)} − ${fmt(y)}| ÷ ((${fmt(x)} + ${fmt(y)}) ÷ 2) × 100 = ${fmt(result)}%`
     : `${fmt(x)} ÷ (1 − ${fmt(y)} ÷ 100) = ${fmt(result)}`;
-  const labelA = mode === 'of' ? 'Percentage (%)' : mode === 'reverse' ? 'Price after discount / tax' : 'First number';
-  const labelB = mode === 'of' ? 'Number' : mode === 'reverse' ? 'Discount or tax (%)' : 'Second number';
-  return (<Wrap note="Five common percentage questions in one tool: a % of a number, one number as a % of another, % increase/decrease, % difference (symmetric), and the price before a discount or tax was applied.">
+  const error = !a.trim() || !b.trim() ? 'Enter both numbers.' :
+    (mode === 'is' || mode === 'change') && y === 0 ? 'The base number cannot be zero.' :
+    mode === 'diff' && (x < 0 || y < 0 || x + y === 0) ? 'Use non-negative numbers with a positive average.' :
+    mode === 'reverse' && (y < 0 || y >= 100 || x < 0) ? 'Use a non-negative price and a discount from 0% to below 100%.' : '';
+  const labelA = mode === 'change' ? 'New value' : mode === 'of' ? 'Percentage (%)' : mode === 'reverse' ? 'Price after discount' : 'First number';
+  const labelB = mode === 'change' ? 'Original value' : mode === 'of' ? 'Number' : mode === 'reverse' ? 'Discount (%)' : 'Second number';
+  return (<Wrap note="Five common percentage questions in one tool: a % of a number, one number as a % of another, % increase/decrease, % difference (symmetric), and the price before a discount was applied.">
     <ToggleButtonGroup value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2, flexWrap: 'wrap' }}>{PCT_MODES.map(([v, l]) => (<ToggleButton key={v} value={v}>{l}</ToggleButton>))}</ToggleButtonGroup>
     <TextField fullWidth label={labelA} type="number" value={a} onChange={(e) => setA(e.target.value)} sx={{ mb: 2 }} />
     <TextField fullWidth label={labelB} type="number" value={b} onChange={(e) => setB(e.target.value)} />
-    <Hero value={mode === 'is' || mode === 'change' || mode === 'diff' ? fmt(result) + '%' : fmt(result)} unit={label} />
-    <Typography variant="body2" color="text.secondary" sx={{ mt: 1, textAlign: 'center' }}>Working: {working}</Typography>
+    {error ? <Alert severity="info" sx={{ mt: 2 }}>{error}</Alert> : <><Hero value={mode === 'is' || mode === 'change' || mode === 'diff' ? fmt(result) + '%' : fmt(result)} unit={label} />
+    <Typography variant="body2" color="text.secondary" sx={{ mt: 1, textAlign: 'center' }}>Working: {working}</Typography></>}
   </Wrap>);
 }
 

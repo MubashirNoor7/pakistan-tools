@@ -259,8 +259,9 @@ export function AttendanceTool() {
   const h = mode === 'overall' ? (parseFloat(held) || 0) : (parseFloat(mDays) || 0);
   const a = mode === 'overall' ? (parseFloat(att) || 0) : (parseFloat(mAtt) || 0);
   const t = parseFloat(target) || 0; const pct = h > 0 ? a / h * 100 : 0;
-  const need = t > 0 && t < 100 ? Math.max(0, Math.ceil((t / 100 * h - a) / (1 - t / 100))) : 0;
-  const canMiss = t > 0 ? Math.max(0, Math.floor((a - t / 100 * h) / (t / 100))) : 0;
+  const valid = (mode === 'overall' ? att : mAtt).trim() !== '' && Number.isSafeInteger(h) && Number.isSafeInteger(a) && h > 0 && a >= 0 && a <= h && t > 0 && t <= 100;
+  const need = t === 100 ? (a === h ? 0 : null) : Math.max(0, Math.ceil((t * h - 100 * a) / (100 - t) - 1e-10));
+  const canMiss = Math.max(0, Math.floor((100 * a - t * h) / t + 1e-10));
   const unit = mode === 'overall' ? 'Classes' : 'Days';
   return (<Wrap note="Attendance % = attended ÷ held × 100. 'Needed' assumes you attend every next class/day until you reach your target. Rules differ by college - check your own minimum (commonly 75%).">
     <ToggleButtonGroup value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="overall">Whole term</ToggleButton><ToggleButton value="monthly">This month</ToggleButton></ToggleButtonGroup>
@@ -271,7 +272,8 @@ export function AttendanceTool() {
     <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Target attendance</Typography>
     <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>{[65, 75, 80, 85].map((p) => (<Button key={p} variant={t === p ? 'contained' : 'outlined'} size="small" onClick={() => setTarget(String(p))}>{p}%</Button>))}</Box>
     <TextField fullWidth label="Target attendance (%)" type="number" value={target} onChange={(e) => setTarget(e.target.value)} />
-    {h > 0 && (<><Hero value={fmt(pct) + '%'} unit={mode === 'overall' ? 'Your attendance' : 'Your attendance this month'} /><Rows rows={[[unit + ' you must attend next (in a row)', fmt(need)], [unit + ' you can still miss', fmt(canMiss)]]} /></>)}
+    {!valid && <Typography role="alert" sx={{ mt: 2 }}>Use whole counts. Total must be positive, attendance cannot exceed total and the target must be above 0% and at most 100%.</Typography>}
+    {valid && (<><Hero value={fmt(pct) + '%'} unit={mode === 'overall' ? 'Your attendance' : 'Your attendance this month'} /><Rows rows={[[unit + ' you must attend next (in a row)', need === null ? '100% is impossible after an absence' : fmt(need)], [unit + ' you can still miss', fmt(canMiss)]]} /></>)}
   </Wrap>);
 }
 

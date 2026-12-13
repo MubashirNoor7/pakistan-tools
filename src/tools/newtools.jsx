@@ -102,17 +102,28 @@ export function GoldTool() {
   const manualGold = useRef(false);
   const [tolaRate, setTolaRate] = useState(String(RATES.goldTola)); const [qty, setQty] = useState('1'); const [unit, setUnit] = useState('tola'); const [purity, setPurity] = useState('24'); const [rateDate, setRateDate] = useState(RATES.goldUpdated); const [rateSrc, setRateSrc] = useState(RATES.goldSource);
   useEffect(() => { fetch('/rates.json').then((r) => r.ok ? r.json() : null).then((j) => { if (j?.goldTola > 0 && !manualGold.current) { setTolaRate(String(j.goldTola)); setRateDate(j.goldUpdated || rateDate); setRateSrc(j.goldSource || rateSrc); } }).catch(() => {}); }, []);
-  const rate = parseFloat(tolaRate) || 0; const q = parseFloat(qty) || 0; const purityF = { 24: 1, 22: 0.916, 21: 0.875, 18: 0.75 }[purity];
+  const rate = parseFloat(tolaRate) || 0; const q = parseFloat(qty) || 0; const purityF = Number(purity) / 24;
   const tolas = unit === 'tola' ? q : unit === 'gram' ? q / 11.664 : q * 10 / 11.664;
   const value = tolas * rate * purityF;
   return (<Wrap note={'Default price uses the dated 24K sarafa rate (' + rateSrc + '). Gold rates change daily and jewellers add making charges - edit the rate to the current sarafa rate to estimate the metal value.'}>
-    <TextField fullWidth label="Gold rate - 24K, Rs per tola (editable)" type="number" value={tolaRate} onChange={(e) => { manualGold.current = true; setTolaRate(e.target.value); }} sx={{ mb: 2 }} />
+    <Typography variant="body2" color="text.secondary">{manualGold.current ? 'Your 24K price' : '24K benchmark · ' + rateDate}</Typography>
+    <Typography component="p" sx={{ fontWeight: 750, fontSize: '1.65rem', mb: 0.5 }}>{rate > 0 ? 'Rs ' + fmt(rate) + ' per tola' : 'Enter a positive price'}</Typography>
+    <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>{rate > 0 && 'Rs ' + fmt(rate / 11.664) + ' per gram · Rs ' + fmt(rate * 10 / 11.664) + ' per 10 g'}</Typography>
+    <TextField fullWidth label="24K price per tola (Rs)" type="number" value={tolaRate} onChange={(e) => { manualGold.current = true; setTolaRate(e.target.value); }} sx={{ mb: 2 }} />
     <TextField select fullWidth label="Purity" value={purity} onChange={(e) => setPurity(e.target.value)} sx={{ mb: 2 }}>{['24', '22', '21', '18'].map((k) => (<MenuItem key={k} value={k}>{k} Karat</MenuItem>))}</TextField>
     <ToggleButtonGroup value={unit} exclusive fullWidth onChange={(_, nv) => nv && setUnit(nv)} sx={{ mb: 2 }}><ToggleButton value="tola">Tola</ToggleButton><ToggleButton value="gram">Gram</ToggleButton><ToggleButton value="10g">10 gram</ToggleButton></ToggleButtonGroup>
     <TextField fullWidth label={'Quantity (' + unit + ')'} type="number" value={qty} onChange={(e) => setQty(e.target.value)} />
-    {q > 0 && (<><Hero value={'Rs ' + fmt(value)} unit={'Value of ' + fmt(q) + ' ' + unit + ' (' + purity + 'K)'} /><Rows rows={[['Per tola (24K)', 'Rs ' + fmt(rate)], ['Per tola (' + purity + 'K)', 'Rs ' + fmt(rate * purityF)], ['Per gram (' + purity + 'K)', 'Rs ' + fmt(rate * purityF / 11.664)], ['Per 10 gram (' + purity + 'K)', 'Rs ' + fmt(rate * purityF * 10 / 11.664)]]} /></>)}
-    <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>Karat rates ({manualGold.current ? 'your price' : 'as of ' + rateDate})</Typography>
-    <Rows rows={[24, 22, 21, 18].flatMap((k) => { const f = k / 24; return [['' + k + 'K - per tola', 'Rs ' + fmt(rate * f)], ['' + k + 'K - per gram', 'Rs ' + fmt(rate * f / 11.664)], ['' + k + 'K - per 10 gram', 'Rs ' + fmt(rate * f * 10 / 11.664)]]; })} />
+    {q > 0 && rate > 0 ? <Hero value={'Rs ' + fmt(value)} unit={'Estimated value · ' + purity + 'K'} /> : <Alert sx={{ mt: 2 }} severity="info">Enter a positive price and quantity.</Alert>}
+    {rate > 0 && <Box sx={{ overflowX: 'auto', mt: 3 }}>
+      <Typography variant="h6" component="h2">{manualGold.current ? 'Based on your price' : 'Gold prices · ' + rateDate}</Typography>
+      <Box component="table" aria-label="Gold prices in rupees" sx={{ width: '100%', fontSize: { xs: 13, sm: 15 }, textAlign: 'right', borderCollapse: 'collapse', fontVariantNumeric: 'tabular-nums', '& th, & td': { py: 1.25, px: 0.65, borderBottom: '1px solid', borderColor: 'divider' }, '& th:first-of-type': { textAlign: 'left' }, '& tr[data-selected=true]': { bgcolor: 'action.selected' } }}>
+        <thead><tr><th scope="col">Karat</th><th scope="col">1 tola</th><th scope="col">10 g</th><th scope="col">1 g</th></tr></thead>
+        <tbody>{[24,22,21,18].map(k => {
+          const price = rate * (k / 24);
+          return <tr key={k} data-selected={k === Number(purity)}><th scope="row">{k}K</th><td>{fmt(price)}</td><td>{fmt(price * 10 / 11.664)}</td><td>{fmt(price / 11.664)}</td></tr>;
+        })}</tbody>
+      </Box>
+    </Box>}
     <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Karat rates are the 24K rate above × the standard purity factor (22K = 22/24, 21K = 21/24, 18K = 18/24). 1 tola = 11.664 grams.</Typography>
   </Wrap>);
 }
