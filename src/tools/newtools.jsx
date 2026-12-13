@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, Typography, TextField, Box, MenuItem, ToggleButton, ToggleButtonGroup, Alert, Button } from '@mui/material';
 import { fmt, Hero, Rows } from './shared.jsx';
 import { salaryTax } from './tax.jsx';
@@ -99,18 +99,19 @@ export function TaxSlabTool() {
 // rates.js built-in fallback): 4 Dec 2026 APGJSA Rs 387,436 per tola.
 // The rate is EDITABLE.
 export function GoldTool() {
+  const manualGold = useRef(false);
   const [tolaRate, setTolaRate] = useState(String(RATES.goldTola)); const [qty, setQty] = useState('1'); const [unit, setUnit] = useState('tola'); const [purity, setPurity] = useState('24'); const [rateDate, setRateDate] = useState(RATES.goldUpdated); const [rateSrc, setRateSrc] = useState(RATES.goldSource);
-  useEffect(() => { fetch('/rates.json').then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.goldTola) { setTolaRate(String(j.goldTola)); setRateDate(j.goldUpdated || rateDate); setRateSrc(j.goldSource || rateSrc); } }).catch(() => {}); }, []);
+  useEffect(() => { fetch('/rates.json').then((r) => r.ok ? r.json() : null).then((j) => { if (j?.goldTola > 0 && !manualGold.current) { setTolaRate(String(j.goldTola)); setRateDate(j.goldUpdated || rateDate); setRateSrc(j.goldSource || rateSrc); } }).catch(() => {}); }, []);
   const rate = parseFloat(tolaRate) || 0; const q = parseFloat(qty) || 0; const purityF = { 24: 1, 22: 0.916, 21: 0.875, 18: 0.75 }[purity];
   const tolas = unit === 'tola' ? q : unit === 'gram' ? q / 11.664 : q * 10 / 11.664;
   const value = tolas * rate * purityF;
-  return (<Wrap note={'Default rate is the 24K sarafa rate, updated daily from rates.json (' + rateSrc + '). Gold rates change daily and jewellers add making charges - edit the rate to the current sarafa rate for an exact value.'}>
-    <TextField fullWidth label="Gold rate - 24K, Rs per tola (editable)" type="number" value={tolaRate} onChange={(e) => setTolaRate(e.target.value)} sx={{ mb: 2 }} />
+  return (<Wrap note={'Default price uses the dated 24K sarafa rate (' + rateSrc + '). Gold rates change daily and jewellers add making charges - edit the rate to the current sarafa rate to estimate the metal value.'}>
+    <TextField fullWidth label="Gold rate - 24K, Rs per tola (editable)" type="number" value={tolaRate} onChange={(e) => { manualGold.current = true; setTolaRate(e.target.value); }} sx={{ mb: 2 }} />
     <TextField select fullWidth label="Purity" value={purity} onChange={(e) => setPurity(e.target.value)} sx={{ mb: 2 }}>{['24', '22', '21', '18'].map((k) => (<MenuItem key={k} value={k}>{k} Karat</MenuItem>))}</TextField>
     <ToggleButtonGroup value={unit} exclusive fullWidth onChange={(_, nv) => nv && setUnit(nv)} sx={{ mb: 2 }}><ToggleButton value="tola">Tola</ToggleButton><ToggleButton value="gram">Gram</ToggleButton><ToggleButton value="10g">10 gram</ToggleButton></ToggleButtonGroup>
     <TextField fullWidth label={'Quantity (' + unit + ')'} type="number" value={qty} onChange={(e) => setQty(e.target.value)} />
     {q > 0 && (<><Hero value={'Rs ' + fmt(value)} unit={'Value of ' + fmt(q) + ' ' + unit + ' (' + purity + 'K)'} /><Rows rows={[['Per tola (24K)', 'Rs ' + fmt(rate)], ['Per tola (' + purity + 'K)', 'Rs ' + fmt(rate * purityF)], ['Per gram (' + purity + 'K)', 'Rs ' + fmt(rate * purityF / 11.664)], ['Per 10 gram (' + purity + 'K)', 'Rs ' + fmt(rate * purityF * 10 / 11.664)]]} /></>)}
-    <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>Karat rates (rate as of {rateDate})</Typography>
+    <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>Karat rates ({manualGold.current ? 'your price' : 'as of ' + rateDate})</Typography>
     <Rows rows={[24, 22, 21, 18].flatMap((k) => { const f = k / 24; return [['' + k + 'K - per tola', 'Rs ' + fmt(rate * f)], ['' + k + 'K - per gram', 'Rs ' + fmt(rate * f / 11.664)], ['' + k + 'K - per 10 gram', 'Rs ' + fmt(rate * f * 10 / 11.664)]]; })} />
     <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Karat rates are the 24K rate above × the standard purity factor (22K = 22/24, 21K = 21/24, 18K = 18/24). 1 tola = 11.664 grams.</Typography>
   </Wrap>);
@@ -190,15 +191,16 @@ export function JpgToPdfTool() {
 // load and driving style; no city/motorway split is claimed here).
 const FUEL_BENCH = [['660cc kei car', '18–22 km/L'], ['1000cc hatchback', '15–19 km/L'], ['Sedan', '14–17 km/L'], ['Hybrid', '18–23 km/L'], ['SUV', '9–12 km/L']];
 export function FuelAverageTool() {
+  const manualFuel = useRef(false);
   const [dist, setDist] = useState('100'); const [fuelUsed, setFuelUsed] = useState('8'); const [price, setPrice] = useState(String(RATES.petrol)); const [dailyKm, setDailyKm] = useState('30');
-  useEffect(() => { fetch('/rates.json').then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.petrol) setPrice(String(j.petrol)); }).catch(() => {}); }, []);
+  useEffect(() => { fetch('/rates.json').then((r) => r.ok ? r.json() : null).then((j) => { if (j?.petrol > 0 && !manualFuel.current) setPrice(String(j.petrol)); }).catch(() => {}); }, []);
   const d = parseFloat(dist) || 0; const fu = parseFloat(fuelUsed) || 0; const pr = parseFloat(price) || 0; const dk = parseFloat(dailyKm) || 0;
   const kmpl = fu > 0 ? d / fu : 0; const l100 = d > 0 ? fu / d * 100 : 0; const costKm = d > 0 ? fu * pr / d : 0;
   const monthKm = dk * 30; const monthFuel = kmpl > 0 ? monthKm / kmpl : 0; const monthCost = monthFuel * pr;
-  return (<Wrap note="Fill the tank, note the kilometres, fill again - the fuel you added is the fuel used. Default fuel price is the OGRA petrol rate (Rs 346.00, 7 Nov 2026), loaded from rates.json and editable.">
+  return (<Wrap note="Measure the distance between two full tanks. Enter the litres you added on your second fill and the price per litre from your receipt.">
     <TextField fullWidth label="Distance travelled (km)" type="number" value={dist} onChange={(e) => setDist(e.target.value)} sx={{ mb: 2 }} />
     <TextField fullWidth label="Fuel used (litres)" type="number" value={fuelUsed} onChange={(e) => setFuelUsed(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Fuel price (Rs per litre)" type="number" value={price} onChange={(e) => setPrice(e.target.value)} sx={{ mb: 2 }} />
+    <TextField fullWidth label="Fuel price (Rs per litre)" type="number" value={price} onChange={(e) => { manualFuel.current = true; setPrice(e.target.value); }} sx={{ mb: 2 }} />
     <TextField fullWidth label="Daily driving (km per day) - for the monthly budget" type="number" value={dailyKm} onChange={(e) => setDailyKm(e.target.value)} />
     {d > 0 && fu > 0 && (<><Hero value={fmt(kmpl) + ' km/L'} unit="Your fuel average" /><Rows rows={[['Litres per 100 km', fmt(l100) + ' L'], ['Cost per km', 'Rs ' + fmt(costKm)], ['Total fuel cost for this trip', 'Rs ' + fmt(fu * pr)], ['Monthly distance (30 days)', fmt(monthKm) + ' km'], ['Monthly fuel needed', fmt(monthFuel) + ' litres'], ['Monthly fuel budget', 'Rs ' + fmt(monthCost)]]} /></>)}
     <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>Typical fuel average by vehicle (Pakistan)</Typography>

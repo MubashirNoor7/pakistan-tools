@@ -57,7 +57,10 @@ export async function prerender(root, dist) {
   // same slabs the calculator uses: Rs 150,000/mo is Rs 1,800,000 a year,
   // tax Rs 72,000 a year (Rs 6,000 a month), take-home Rs 144,000 a month,
   // effective rate 4%, Slab 3 at 11%.
+  const rates = JSON.parse(fs.readFileSync(path.join(root, 'public/rates.json'), 'utf8'));
   const DEFAULT_RESULT = {
+    petrolprice: `<p>Petrol Rs ${esc(rates.petrol)} per litre · Diesel Rs ${esc(rates.diesel)} per litre. Rate date: ${esc(rates.fuelUpdated)}. ${esc(rates.fuelSource)}</p>`,
+    gold: `<p>24K gold Rs ${esc(rates.goldTola)} per tola. Rate date: ${esc(rates.goldUpdated)}. ${esc(rates.goldSource)}</p>`,
     salarytax: '<h2>Calculator result: Rs 150,000 a month</h2><p>Monthly salary Rs 150,000: monthly tax Rs 6,000, monthly take-home Rs 144,000, yearly tax Rs 72,000. Effective rate 4%. Slab 3: Rs 1,200,001-2,200,000 at 11%.</p>',
   };
   const tpl = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
@@ -83,14 +86,14 @@ export async function prerender(root, dist) {
   const statics = [
     ['about', 'About | Kalkio', 'About Kalkio', 'About Kalkio: 64 free calculators and converters that run in your browser. No sign-up, no accounts.', `<p>About Kalkio: 64 free calculators and converters that run in your browser. No sign-up, no accounts.</p><h2>Why Kalkio</h2><p><b>Free, forever.</b> All 64 tools are free - no trial, no paywall, no hidden charge.</p><p><b>No sign-up.</b> No account, no email, nothing to remember - open a tool and use it.</p><p><b>Private by design.</b> Every tool runs in your browser. Your numbers and your files never leave your device.</p><p><b>Fast and simple.</b> Type your numbers and the answer appears straight away - no waiting, no clutter.</p><p><b>For everyone, everywhere.</b> Everyday tools for anyone, plus Pakistan-specific tools like Marla, salary tax and PTA tax.</p><p><a href="/">All Kalkio tools</a></p>`],
     ['contact', 'Contact | Kalkio', 'Contact Kalkio', 'Contact Kalkio by email. Tools run in your browser and no sign-up is needed.'],
-    ['privacy', 'Privacy Policy | Kalkio', 'Privacy Policy', 'Kalkio privacy: tools run in your browser, file converters do not upload your files to a server, and no account is needed.'],
+    ['privacy', 'Privacy Policy | Kalkio', 'Privacy Policy', 'Kalkio privacy: tools run in your browser, file converters do not upload your files to a server, and no account is needed. Kalkio uses Google Analytics to measure visits. IP lookup uses an external service and submitted feedback is sent to the team.'],
     ['feedback', 'Feedback | Kalkio', 'Give feedback', 'Tell Kalkio your idea or report a problem with a tool. Every message goes to the Kalkio team by email.'],
   ];
   for (const [p, title, h1, desc, body] of statics) { write(p, page(tpl, { title, desc, url: pageUrl(`/${p}/`), h1, body: body || `<p>${esc(desc)}</p><p><a href="/">All Kalkio tools</a></p>` })); n++; }
   // Home page: intro + FAQ + all 64 tool links in the raw HTML, so crawlers see it
   // without JavaScript (same words as the live home page in src/App.jsx).
-  const homeFaqs = [['Are the tools free?', 'Yes. All 64 tools are free and no sign-up is needed.'], ['Does my data leave my device?', 'No. Every tool runs in your browser and does not ask you to create an account.'], ['Are tax results official?', 'No. Tax, bill and fuel results are estimates. Confirm official rates before a financial decision.']];
-  const homeBody = `<p><img src="/images/hero.webp" alt="A large calculator on a bright desk" width="1440" height="960" loading="eager"></p><p>${esc(HOME_DESC)}</p><p>Free calculators and converters, including loan EMI, QR codes, BMI, GTA 6 price and file converters, plus Marla, salary tax, PTA tax, BPS, Zakat, gold and fuel tools. Everything runs in your browser.</p><p>Last updated ${esc(CONTENT_UPDATED)}.</p><h2>Common questions</h2>` + homeFaqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('') + allLinks + `<p><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy Policy</a> · <a href="/feedback/">Feedback</a> · <a href="mailto:sammykhanmalng@gmail.com">sammykhanmalng@gmail.com</a> · <a href="https://techdealsgo.com/">TechDealsGo</a> · <a href="https://freeforall-offers.vercel.app/">FreeForAll</a></p>`;
+  const homeFaqs = [['Are the tools free?', 'Yes. All 64 tools are free and no sign-up is needed.'], ['Does my data leave my device?', 'Calculator inputs and file conversions stay in your browser. Online features such as IP lookup, analytics and feedback use network requests.'], ['Are tax results official?', 'No. Tax, bill and fuel results are estimates. Confirm official rates before a financial decision.']];
+  const homeBody = `<p>${esc(HOME_DESC)}</p><h2>Common questions</h2>` + homeFaqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('') + allLinks + `<p><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy Policy</a> · <a href="/feedback/">Feedback</a> · <a href="mailto:sammykhanmalng@gmail.com">sammykhanmalng@gmail.com</a> · <a href="https://techdealsgo.com/">TechDealsGo</a> · <a href="https://freeforall-offers.vercel.app/">FreeForAll</a></p>`;
   const homeJsonld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: homeFaqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
   write('', page(tpl, { title: HOME_TITLE, desc: HOME_DESC, url: pageUrl('/'), h1: '64 free calculators and converters', body: homeBody, jsonld: homeJsonld }));
   n++;

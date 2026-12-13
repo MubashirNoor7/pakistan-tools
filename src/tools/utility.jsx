@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { RATES, fuelAgeDays } from '../rates.js';
 import { Card, CardContent, Typography, TextField, Box, MenuItem, ToggleButton, ToggleButtonGroup, Alert, Button, Link, Slider } from '@mui/material';
 import { fmt, Hero, Rows } from './shared.jsx';
@@ -75,17 +75,18 @@ export function GasTool() {
   </Wrap>);
 }
 export function FuelTool() {
+  const edited = useRef(false);
   const [dist, setDist] = useState('100'); const [mile, setMile] = useState('12'); const [fuel, setFuel] = useState('petrol'); const [rate, setRate] = useState(String(RATES.petrol)); const [rateDate, setRateDate] = useState(RATES.fuelUpdated); const [fetched, setFetched] = useState(null); const [rateSrc, setRateSrc] = useState(RATES.fuelSource); const [roundTrip, setRoundTrip] = useState(false);
-  useEffect(() => { fetch('/rates.json').then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.petrol) { setFetched(j); setRate(String(j.petrol)); setRateDate(j.fuelUpdated || rateDate); setRateSrc(j.fuelSource || rateSrc); } }).catch(() => {}); }, []);
+  useEffect(() => { fetch('/rates.json').then((r) => r.ok ? r.json() : null).then((j) => { if (j?.petrol > 0 && j.diesel > 0) { setFetched(j); if (!edited.current) setRate(String(j.petrol)); setRateDate(j.fuelUpdated || rateDate); setRateSrc(j.fuelSource || rateSrc); } }).catch(() => {}); }, []);
   const d = parseFloat(dist) || 0; const m = parseFloat(mile) || 0; const r = parseFloat(rate) || 0; const effD = roundTrip ? d * 2 : d; const litres = m > 0 ? effD / m : 0; const cost = litres * r;
-  return (<Wrap note="Fuel rates change often. Defaults are the 7 Nov 2026 OGRA notified rates (petrol Rs 346.00, diesel Rs 378.00), loaded from rates.json so they can be updated without rebuilding the app. Edit the rate to today's OGRA rate for an exact trip cost.">
-    <ToggleButtonGroup value={fuel} exclusive fullWidth onChange={(_, nv) => { if (nv) { setFuel(nv); setRate(nv === 'petrol' ? String(fetched ? fetched.petrol : RATES.petrol) : String(fetched ? fetched.diesel : RATES.diesel)); } }} sx={{ mb: 2 }}><ToggleButton value="petrol">Petrol</ToggleButton><ToggleButton value="diesel">Diesel</ToggleButton></ToggleButtonGroup>
-    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Default rate date: {rateDate} - {rateSrc}. {fuelAgeDays(rateDate) > 15 ? 'Warning: this rate is more than 15 days old and may be out of date - enter today\'s OGRA rate.' : 'Rates are checked daily; if OGRA changes them, the default is updated from rates.json.'}</Typography>
+  return (<Wrap note="Check the rate date below. Enter the price per litre at your local station to estimate your trip cost.">
+    <ToggleButtonGroup value={fuel} exclusive fullWidth onChange={(_, nv) => { if (nv) { edited.current = true; setFuel(nv); setRate(nv === 'petrol' ? String(fetched ? fetched.petrol : RATES.petrol) : String(fetched ? fetched.diesel : RATES.diesel)); } }} sx={{ mb: 2 }}><ToggleButton value="petrol">Petrol</ToggleButton><ToggleButton value="diesel">Diesel</ToggleButton></ToggleButtonGroup>
+    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Default rate date: {rateDate} - {rateSrc}. {fuelAgeDays(rateDate) > 15 ? 'Warning: this rate is more than 15 days old and may be out of date - enter today\'s OGRA rate.' : 'You can adjust the price per litre below.'}</Typography>
     <ToggleButtonGroup value={roundTrip ? 'round' : 'one'} exclusive fullWidth onChange={(_, nv) => nv && setRoundTrip(nv === 'round')} sx={{ mb: 2 }}><ToggleButton value="one">One way</ToggleButton><ToggleButton value="round">Round trip (there and back)</ToggleButton></ToggleButtonGroup>
     <TextField fullWidth label="Distance (km, one way)" type="number" value={dist} onChange={(e) => setDist(e.target.value)} sx={{ mb: 2 }} />
     <TextField fullWidth label="Mileage (km per litre)" type="number" value={mile} onChange={(e) => setMile(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Fuel rate (Rs per litre)" type="number" value={rate} onChange={(e) => setRate(e.target.value)} />
-    {d > 0 && m > 0 && (<><Hero value={'Rs ' + fmt(cost)} unit="Trip fuel cost" /><Rows rows={[['Fuel needed', fmt(litres) + ' litres'], ['Rate', 'Rs ' + fmt(r) + ' / litre'], ['Distance', fmt(effD) + ' km' + (roundTrip ? ' (round trip: 2 × ' + fmt(d) + ' km)' : ' (one way)')]]} /></>)}
+    <TextField fullWidth label="Fuel rate (Rs per litre)" type="number" value={rate} onChange={(e) => { edited.current = true; setRate(e.target.value); }} />
+    {d > 0 && m > 0 && r > 0 && (<><Hero value={'Rs ' + fmt(cost)} unit="Trip fuel cost" /><Rows rows={[['Fuel needed', fmt(litres) + ' litres'], ['Rate', 'Rs ' + fmt(r) + ' / litre'], ['Distance', fmt(effD) + ' km' + (roundTrip ? ' (round trip: 2 × ' + fmt(d) + ' km)' : ' (one way)')]]} /></>)}
   </Wrap>);
 }
 
@@ -104,13 +105,11 @@ const FUEL_WEEK = [
 export function PetrolPriceTool() {
   const [rates, setRates] = useState(RATES);
   useEffect(() => { fetch('/rates.json').then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.petrol) setRates(j); }).catch(() => {}); }, []);
-  return (<Wrap note="OGRA notified rates. OGRA changes fuel rates on weekdays; Friday's rates run on Saturday and Sunday too. Rates are checked daily - if OGRA changes them, this page updates from rates.json.">
+  return (<Wrap note="Check the effective date before using these prices. Local pump prices may differ.">
     <Hero value={'Rs ' + fmt(rates.petrol)} unit="Petrol per litre" eq={'Diesel Rs ' + fmt(rates.diesel) + ' / litre · ' + (rates.fuelUpdated || RATES.fuelUpdated)} />
-    <Rows rows={[['Petrol (per litre)', 'Rs ' + fmt(rates.petrol)], ['Diesel (per litre)', 'Rs ' + fmt(rates.diesel)], ['Hi-octane (per litre)', 'Rs 415.00'], ['Light diesel (per litre)', 'Rs 251.37'], ['Kerosene (per litre)', 'Rs 308.52'], ['Rate date', rates.fuelUpdated || RATES.fuelUpdated], ['Source', rates.fuelSource || RATES.fuelSource]]} />
-    <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Hi-octane, light diesel and kerosene: 7 Nov 2026 rates (OGRA daily bulletin via MashriqTV; PSO official rates via checkprice.pk). Petrol/diesel update from rates.json.</Typography>
-    <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>This week's rates</Typography>
+    <Rows rows={[['Petrol (per litre)', 'Rs ' + fmt(rates.petrol)], ['Diesel (per litre)', 'Rs ' + fmt(rates.diesel)], ['Rate date', rates.fuelUpdated || RATES.fuelUpdated], ['Source', rates.fuelSource || RATES.fuelSource]]} />
+    <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>Historical rates · 2–7 November 2026</Typography>
     <Rows rows={FUEL_WEEK.map(([d, p, ds]) => [d, 'Petrol ' + p + ' · Diesel ' + ds])} />
-    <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Petrol fell Rs 31.91 a litre this week (Rs 377.91 on Monday to Rs 346.00 on Saturday) and diesel fell Rs 24.96 (Rs 402.96 to Rs 378.00) - the fifth straight cut.</Typography>
     <Box sx={{ mt: 2 }}><Button variant="outlined" component="a" href="/tools/fuel-trip-cost-calculator-pakistan-ogra/">Work out a trip's fuel cost</Button></Box>
   </Wrap>);
 }

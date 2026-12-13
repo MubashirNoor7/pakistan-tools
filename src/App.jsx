@@ -187,7 +187,7 @@ TOOLS.forEach((t) => { const s = SEO_BY_ID[t.id]; if (s) { t.slug = s.slug; t.de
 
 // Home-page grouping: every tool sits in exactly one category; Most Popular is a
 // Home page FAQs, shown in the accordion and as FAQ schema (same three answers).
-const HOME_FAQS = [['Are the tools free?', 'Yes. All 64 tools are free and no sign-up is needed.'], ['Does my data leave my device?', 'No. Every tool runs in your browser and does not ask you to create an account.'], ['Are tax results official?', 'No. Tax, bill and fuel results are estimates. Confirm official rates before a financial decision.']];
+const HOME_FAQS = [['Are the tools free?', 'Yes. All 64 tools are free and no sign-up is needed.'], ['Does my data leave my device?', 'Calculator inputs and file conversions stay in your browser. Online features such as IP lookup, analytics and feedback use network requests.'], ['Are tax results official?', 'No. Tax, bill and fuel results are estimates. Confirm official rates before a financial decision.']];
 
 // shortcut list (Trends evidence: JPG to PDF, loan, age, BMI, mortgage strongest
 // worldwide; Marla/PTA/currency strongest in Pakistan). Category names are generic
@@ -473,9 +473,9 @@ function FeedbackForm() {
 // Cards are text-only - the photo lives on the Most Popular cards, the
 // category banner and the tool-page banner instead.
 function ToolCard({ t, go, hideCat }) {
-  return (<Card elevation={0} sx={{ height: '100%', transition: 'background-color 0.15s ease', '&:hover': { backgroundColor: (theme) => theme.palette.action.hover } }}>
-    <CardContent component="a" href={`/tools/${t.slug}/`} onClick={(e) => go(e, `/tools/${t.slug}/`)} onMouseEnter={() => preloadTool(t.id)} onFocus={() => preloadTool(t.id)} sx={{ display: 'block', textDecoration: 'none', color: 'inherit', height: '100%' }}>
-      <Typography fontWeight={500} sx={{ lineHeight: 1.35, minHeight: '2.7em', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{showTitle(t)}</Typography>
+  return (<Card elevation={0} sx={{ height: '100%', transition: 'border-color .15s, box-shadow .15s', '&:hover, &:focus-within': { borderColor: 'primary.main', boxShadow: '0 5px 18px #0b514616' } }}>
+    <CardContent component="a" href={`/tools/${t.slug}/`} onClick={(e) => go(e, `/tools/${t.slug}/`)} onMouseEnter={() => preloadTool(t.id)} onFocus={() => preloadTool(t.id)} sx={{ display: 'block', textDecoration: 'none', color: 'inherit', boxSizing: 'border-box', height: '100%' }}>
+      <Typography fontWeight={500} sx={{ lineHeight: 1.35, overflowWrap: 'anywhere', fontWeight: 600 }}>{showTitle(t)}</Typography>
       {!hideCat && (<Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{ID_TO_CAT[t.id] || t.cat}</Typography>)}
     </CardContent>
   </Card>);
@@ -489,11 +489,11 @@ function ToolGrid({ tools, go, mdCols = 3, hideCat }) {
 // (Omni / Investopedia editorial-card pattern).
 function PopularCard({ t, go }) {
   const img = POPULAR_IMAGE[t.id];
-  return (<Card elevation={0} sx={{ height: '100%', overflow: 'hidden', transition: 'background-color 0.15s ease', '&:hover': { backgroundColor: (theme) => theme.palette.action.hover } }}>
-    <CardContent component="a" href={`/tools/${t.slug}/`} onClick={(e) => go(e, `/tools/${t.slug}/`)} onMouseEnter={() => preloadTool(t.id)} onFocus={() => preloadTool(t.id)} sx={{ display: 'block', textDecoration: 'none', color: 'inherit', height: '100%', p: 0, '&:last-child': { pb: 0 } }}>
-      {img && (<Box component="img" src={img.src} alt={img.alt} loading="lazy" sx={{ width: '100%', aspectRatio: '3 / 2', objectFit: 'cover', display: 'block', filter: dimDark }} />)}
+  return (<Card elevation={0} sx={{ height: '100%', overflow: 'hidden', transition: 'border-color .15s, box-shadow .15s', '&:hover, &:focus-within': { borderColor: 'primary.main', boxShadow: '0 5px 18px #0b514616' } }}>
+    <CardContent component="a" href={`/tools/${t.slug}/`} onClick={(e) => go(e, `/tools/${t.slug}/`)} onMouseEnter={() => preloadTool(t.id)} onFocus={() => preloadTool(t.id)} sx={{ display: 'block', textDecoration: 'none', color: 'inherit', boxSizing: 'border-box', height: '100%', p: 0, '&:last-child': { pb: 0 } }}>
+      {img && (<Box component="img" src={img.src} alt={img.alt} loading="lazy" sx={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block', filter: dimDark }} />)}
       <Box sx={{ p: 2 }}>
-        <Typography fontWeight={500} sx={{ lineHeight: 1.35, minHeight: '2.7em', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{showTitle(t)}</Typography>
+        <Typography fontWeight={500} sx={{ lineHeight: 1.35, overflowWrap: 'anywhere', fontWeight: 600 }}>{showTitle(t)}</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{ID_TO_CAT[t.id] || t.cat}</Typography>
       </Box>
     </CardContent>
@@ -518,7 +518,7 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
   // Navigating clears the search text, so a tool clicked from the search
   // results renders the tool at once instead of the results view.
   const navigate = (path) => { setQ(''); if (window.location.pathname !== path) { window.history.pushState(null, '', path); setRoute(parseRoute(path)); } window.scrollTo(0, 0); };
-  const go = (e, path) => { e.preventDefault(); navigate(path); };
+  const go = (e, path) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button > 0) return; e.preventDefault(); navigate(path); };
   // Guide paragraphs can link to other tools with [[id|label]] tokens
   // (used by the salary-tax guide). Unknown ids render as plain text.
   const renderGuideText = (text) => {
@@ -532,9 +532,13 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
     return out;
   };
   const query = q.trim().toLowerCase();
-  // Hyphens count as spaces when matching, so "pre order" finds "Pre-Order".
-  const norm = (s) => s.toLowerCase().replace(/-/g, ' ');
-  const searchResults = query ? TOOLS.filter((t) => norm(t.title + ' ' + t.cat).includes(norm(query))) : [];
+  const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const words = norm(query).split(' ').filter(Boolean);
+  const aliases = { gold: 'sona sone ka rate', petrolprice: 'petrol diesel oil rate qeemat', fuel: 'petrol diesel trip', jpgtopdf: 'jpeg photo image', salarytax: 'income tax salary', currency: 'dollar rupee exchange rate' };
+  const searchResults = words.length ? TOOLS.filter((t) => {
+    const terms = norm([t.title, t.display, t.slug, t.cat, ID_TO_CAT[t.id], aliases[t.id]].join(' '));
+    return words.every((word) => terms.includes(word));
+  }) : [];
 
   useEffect(() => {
     const onPop = () => { const p = parseRoute(window.location.pathname); setRoute(p); if (p.kind === 'home' && openCatRef.current) setTimeout(() => accordionRefs.current[openCatRef.current]?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); };
@@ -603,7 +607,7 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
       </Box>
       <Box>
         <Typography variant="subtitle2" fontWeight={500} gutterBottom>Categories</Typography>
-        {CATEGORIES.map((c) => (<Typography key={c.name} variant="body2" sx={{ mb: 0.5 }}><Link href="/" onClick={(e) => goCategory(e, c.name)} underline="hover" color="text.secondary">{c.name}</Link></Typography>))}
+        {CATEGORIES.map((c) => (<Typography key={c.name} aria-pressed={openCat === c.name} variant="body2" sx={{ mb: 0.5 }}><Link href="/" onClick={(e) => goCategory(e, c.name)} underline="hover" color="text.secondary">{c.name}</Link></Typography>))}
       </Box>
       <Box>
         <Typography variant="subtitle2" fontWeight={500} gutterBottom>Kalkio</Typography>
@@ -641,12 +645,12 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
   // Sticky header: logo, search, nav, dark-mode toggle. The search filters
   // every tool; typing shows the matches as cards in the main content below.
   const header = (<AppBar position="sticky" elevation={0} sx={{ bgcolor: 'background.paper', color: 'text.primary', borderBottom: '1px solid', borderColor: 'divider' }}>
-    <Toolbar sx={{ gap: 2, flexWrap: 'wrap', py: 0.5, minHeight: 56 }}>
+    <Toolbar sx={{ gap: { xs: 1, md: 2 }, flexWrap: 'wrap', py: 1, width: '100%', maxWidth: 1200, mx: 'auto', boxSizing: 'border-box', minHeight: 56 }}>
       <Box component="a" href="/" onClick={(e) => go(e, '/')} sx={{ display: 'flex', alignItems: 'center', gap: 1, textDecoration: 'none', color: 'inherit' }}>
         <Box component="img" src={mode === 'dark' ? '/logo-dark.svg' : '/logo.svg'} alt="Kalkio" sx={{ height: 32, width: 'auto', display: 'block' }} />
       </Box>
       <Box sx={{ flexGrow: 1, display: 'flex', justifyContent: 'center', order: { xs: 3, md: 2 }, flexBasis: { xs: '100%', md: 'auto' } }}>
-        <TextField size="small" fullWidth sx={{ maxWidth: 520 }} placeholder="Search a tool... e.g. JPG to PDF" value={q} onChange={(e) => setQ(e.target.value)} InputProps={{ startAdornment: (<InputAdornment position="start"><SearchIcon color="action" /></InputAdornment>), endAdornment: q ? (<InputAdornment position="end"><IconButton size="small" onClick={() => setQ('')} aria-label="Clear search"><CloseIcon fontSize="small" /></IconButton></InputAdornment>) : null }} />
+        <TextField size="small" fullWidth sx={{ maxWidth: 520, '& .MuiOutlinedInput-root': { borderRadius: '14px' } }} placeholder="Search tools, e.g. gold rate or PDF" inputProps={{ 'aria-label': 'Search all tools' }} value={q} onKeyDown={(e) => { if (e.key === 'Escape') setQ(''); }} onChange={(e) => { setQ(e.target.value); window.scrollTo(0, 0); }} InputProps={{ startAdornment: (<InputAdornment position="start"><SearchIcon color="action" /></InputAdornment>), endAdornment: q ? (<InputAdornment position="end"><IconButton size="small" onClick={() => setQ('')} aria-label="Clear search"><CloseIcon fontSize="small" /></IconButton></InputAdornment>) : null }} />
       </Box>
       <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 2.5, alignItems: 'center', order: 3 }}>
         <Link href="/" onClick={(e) => go(e, '/')} underline="hover" color="text.primary" fontWeight={500}>All tools</Link>
@@ -669,27 +673,36 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
   </Box>);
 
   const homeView = (<>
-    {/* Bankrate-style hero: one bright real photo, full width, dark gradient
-        with the headline overlaid in white. The H1 text is unchanged (SEO). */}
-    <Box sx={{ position: 'relative', width: '100vw', ml: 'calc(50% - 50vw)', mt: { xs: 2, md: 3 }, mb: 3 }}>
-      <Box component="img" src="/images/hero.webp" alt="A large calculator on a bright desk" fetchPriority="high" sx={{ width: '100%', height: { xs: 300, md: 380 }, objectFit: 'cover', objectPosition: 'center', display: 'block', filter: (theme) => (theme.palette.mode === 'dark' ? 'brightness(0.82)' : 'none') }} />
-      <Box sx={{ position: 'absolute', inset: 0, background: { xs: 'linear-gradient(180deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.42) 50%, rgba(0,0,0,0.72) 100%)', md: 'linear-gradient(90deg, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.38) 55%, rgba(0,0,0,0.08) 100%), linear-gradient(0deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 50%)' } }} />
-      <Box sx={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center' }}>
-        <Box sx={{ width: '100%', maxWidth: 1200, mx: 'auto', px: 3 }}>
-          <Typography variant="h3" component="h1" fontWeight={500} sx={{ color: '#fff', fontSize: { xs: '1.75rem', md: '2.25rem' }, lineHeight: 1.2, maxWidth: 640 }}>64 free calculators and converters</Typography>
-          <Typography variant="h6" sx={{ color: 'rgba(255,255,255,0.93)', fontWeight: 400, mt: 1, maxWidth: 640 }}>From loan EMI and age to JPG to PDF and GTA 6 prices. Everything runs in your browser. No sign-up.</Typography>
+    <Box sx={{ my: { xs: 2, md: 4 }, p: { xs: 2.5, sm: 4, md: 5 }, borderRadius: '24px',
+      color: '#fff', background: 'radial-gradient(ellipse at 100% 0%, #10796e, transparent 64%), linear-gradient(120deg,#092e36,#074a48)',
+      display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.4fr 1fr' }, gap: { xs: 2.5, md: 5 }, alignItems: 'center' }}>
+      <Box>
+        <Typography sx={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', color: '#98f5d9', mb: 1.5 }}>KALKIO / TOOLKIT</Typography>
+        <Typography component="h1" sx={{ fontSize: { xs: '1.9rem', sm: '2.6rem', md: '3.1rem' }, lineHeight: 1.08, letterSpacing: '-0.04em', fontWeight: 750, maxWidth: 510 }}>64 free calculators and converters</Typography>
+        <Typography sx={{ mt: 2, maxWidth: 460, color: '#dcf5ef', fontSize: { xs: 15, sm: 17 } }}>Estimate a monthly payment, check gold and fuel prices in Pakistan or convert a file. No sign-up needed.</Typography>
+      </Box>
+      <Box component="nav" aria-label="Quick links">
+        <Typography component="h2" sx={{ fontWeight: 600, mb: 1.5 }}>Quick links</Typography>
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 1.25 }}>
+          {[[ 'gold', 'Gold price' ], [ 'petrolprice', 'Petrol price' ], [ 'salarytax', 'Salary tax' ], [ 'jpgtopdf', 'JPG to PDF' ]].map(([id, label]) => {
+            const path = '/tools/' + BY_ID[id].slug + '/';
+            return <Box component="a" key={id} href={path} onClick={(e) => go(e, path)}
+              sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 0.5, minHeight: { xs: 52, md: 72 }, px: { xs: 1.25, sm: 2 }, borderRadius: '13px', bgcolor: '#f1fcf8', color: '#083d38', fontSize: { xs: 14, sm: 16 }, fontWeight: 650, textDecoration: 'none', '&:hover': { bgcolor: '#b9f6e4' }, '&:focus-visible': { outline: '3px solid #ffdf8a', outlineOffset: 2 } }}>
+              {label}<span aria-hidden="true">↗</span>
+            </Box>;
+          })}
         </Box>
       </Box>
     </Box>
     <Typography variant="body2" color="text.secondary" fontWeight={500} sx={{ mb: 1, textAlign: 'center' }}>Categories</Typography>
     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, pb: 1, mb: 1, justifyContent: 'center' }}>
-      {CATEGORIES.map((c) => (<Button key={c.name} variant={openCat === c.name ? 'contained' : 'outlined'} sx={{ borderRadius: 10, whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 500 }} onClick={() => { setOpenCat(openCat === c.name ? null : c.name); document.getElementById('categories')?.scrollIntoView({ behavior: 'smooth' }); }}>{c.name}</Button>))}
+      {CATEGORIES.map((c) => (<Button key={c.name} aria-pressed={openCat === c.name} variant={openCat === c.name ? 'contained' : 'outlined'} sx={{ borderRadius: 10, whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 500 }} onClick={() => { setOpenCat(openCat === c.name ? null : c.name); requestAnimationFrame(() => accordionRefs.current[c.name]?.scrollIntoView({ block: 'start' })); }}>{c.name}</Button>))}
     </Box>
-    <Typography variant="h5" component="h2" fontWeight={500} gutterBottom>Most popular</Typography>
+    <Typography variant="h5" component="h2" fontWeight={500} gutterBottom>Featured tools</Typography>
     <PopularGrid tools={POPULAR} go={go} />
-    <Box id="categories" sx={{ mt: 5, scrollMarginTop: '80px' }}>
+    <Box id="categories" sx={{ mt: 5, scrollMarginTop: { xs: '128px', md: '80px' } }}>
       <Typography variant="h5" component="h2" fontWeight={500} gutterBottom>Browse all tools</Typography>
-      {CATEGORIES.map((c) => (<Accordion key={c.name} ref={(el) => { if (el) { accordionRefs.current[c.name] = el; } }} expanded={openCat === c.name} onChange={() => { const next = openCat === c.name ? null : c.name; setOpenCat(next); if (next) setTimeout(() => accordionRefs.current[next]?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350); }} sx={{ mb: 1, scrollMarginTop: '80px' }}>
+      {CATEGORIES.map((c) => (<Accordion key={c.name} ref={(el) => { if (el) { accordionRefs.current[c.name] = el; } }} expanded={openCat === c.name} onChange={() => { const next = openCat === c.name ? null : c.name; setOpenCat(next); if (next) setTimeout(() => accordionRefs.current[next]?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350); }} sx={{ mb: 1, scrollMarginTop: { xs: '128px', md: '80px' } }}>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>{c.name} <Typography component="span" variant="body2" color="text.secondary" fontWeight={400}>({c.tools.length} tool{c.tools.length === 1 ? '' : 's'})</Typography></Typography></AccordionSummary>
         <AccordionDetails>
           {openCat === c.name && (<>
@@ -758,6 +771,7 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
   </>));
   const privacyView = staticPage('Privacy Policy', (<>
     <Typography variant="body1" paragraph>The tools on Kalkio run in your browser. They do not ask you to create an account, and they do not send your calculator inputs to a server.</Typography>
+    <Typography variant="body1" paragraph>Kalkio uses Google Analytics to measure site visits. IP lookup contacts an external service, and submitting feedback sends your message to the Kalkio team.</Typography>
     <Typography variant="body1" paragraph>Helpful votes: under each tool you can answer Yes or No to "Was this tool helpful?". Only the total Yes and No counts for each tool are stored on a server. No name, email, address, or location is stored with a vote, and a vote cannot be traced back to you.</Typography>
     <Typography variant="body1" paragraph>Feedback reminder: if you stay on the site for a few minutes without voting or sending feedback, a small reminder may appear once. It uses only your own browser's storage to remember that it was shown, for 30 days. It never appears again once you vote or send feedback, and you can dismiss it. It never blocks the page.</Typography>
     <Typography variant="body1" paragraph>File converters (HEIC, WebP, PNG, JPG and PDF) also run fully in the browser - your files are never uploaded to a server.</Typography>
