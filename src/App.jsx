@@ -712,7 +712,7 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
             const path = '/tools/' + BY_ID[id].slug + '/';
             return <Box component="a" key={id} href={path} onClick={(e) => go(e, path)}
               sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 0.5, minHeight: { xs: 52, md: 72 }, px: { xs: 1.25, sm: 2 }, borderRadius: '13px', bgcolor: '#f1fcf8', color: '#083d38', fontSize: { xs: 14, sm: 16 }, fontWeight: 650, textDecoration: 'none', '&:hover': { bgcolor: '#b9f6e4' }, '&:focus-visible': { outline: '3px solid #ffdf8a', outlineOffset: 2 } }}>
-              {label}<span aria-hidden="true">↗</span>
+              {label}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
             </Box>;
           })}
         </Box>
