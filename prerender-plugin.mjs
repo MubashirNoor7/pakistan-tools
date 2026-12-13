@@ -83,9 +83,9 @@ export async function prerender(root, dist) {
     const t = titles[id];
     if (!t?.title || !TOOL_CONTEXT[id]?.tip) throw new Error('Missing tool metadata: ' + id);
     const faqs = s.faqs || [];
-    const body = `<nav><a href="/">Kalkio</a> / ${esc(t.title)}</nav><p>${esc(s.desc)}</p>` + (DEFAULT_RESULT[id] || '') + `<aside><strong>Practical tip</strong><p>${esc(TOOL_CONTEXT[id].tip)}</p></aside><p>Guide updated ${['gold','petrolprice','age'].includes(id) ? '13 Dec 2026' : esc(CONTENT_UPDATED)}.</p>` + guide(id) + (faqs.length ? '<h2>Common questions</h2>' + faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('') : '') + linksFor(id);
+    const body = `<nav><a href="/">Kalkio</a> / ${esc(t.title)}</nav><p>${esc(s.desc)}</p>` + (DEFAULT_RESULT[id] || '') + `<details><summary>How to use this tool</summary><aside><strong>Practical tip</strong><p>${esc(TOOL_CONTEXT[id].tip)}</p></aside><p>Guide updated ${['gold','petrolprice','age','htmltovideo'].includes(id) ? '13 Dec 2026' : esc(CONTENT_UPDATED)}.</p>` + guide(id) + '</details>' + (faqs.length ? '<details><summary>Common questions</summary>' + faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('') + '</details>' : '') + linksFor(id);
     const jsonld = faqs.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) } : null;
-    write(`tools/${s.slug}`, page(tpl, { title: seoTitle(t.title), desc: s.desc, url: toolUrl(s.slug), h1: t.title.replace(' | ', ' · '), body, jsonld }));
+    write(`tools/${s.slug}`, page(tpl, { title: seoTitle(t.title), desc: s.desc, url: toolUrl(s.slug), h1: t.display.split(' | ')[0], body, jsonld }));
     n++;
   }
   const statics = [

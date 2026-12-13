@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Card, CardContent, Typography, TextField, Box, MenuItem, ToggleButton, ToggleButtonGroup, Alert, Button, Slider, LinearProgress, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Checkbox, FormControlLabel } from '@mui/material';
-import { fmt, Hero, Rows } from './shared.jsx';
+import { Typography, TextField, Box, MenuItem, ToggleButton, ToggleButtonGroup, Alert, Button, Slider, LinearProgress, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Checkbox, FormControlLabel } from '@mui/material';
+import { ToolPanel as Wrap, fmt, Hero, Rows } from './shared.jsx';
 
-function Wrap({ children, note }) {
-  return (<><Card elevation={2} sx={{ borderRadius: 3 }}><CardContent sx={{ p: 3 }}>{children}</CardContent></Card>{note && <Alert severity="info" sx={{ mt: 2 }}>{note}</Alert>}</>);
-}
+
 function emi(principal, annualPct, months) {
   const r = annualPct / 100 / 12;
   if (principal <= 0 || months <= 0) return 0;
@@ -60,15 +58,17 @@ export function LoanEmiTool() {
   const p = parseFloat(amt) || 0; const r = parseFloat(rate) || 0; const n = (parseFloat(years) || 0) * 12; const m = emi(p, r, n); const total = m * n;
   const reckoner = [100000, 250000, 500000, 1000000, 2500000, 5000000];
   return (<Wrap note="Monthly EMI = P × r × (1+r)^n ÷ ((1+r)^n − 1). Rates vary by bank and country - enter your bank's actual rate. No personal data is stored or sent anywhere.">
-    <TextField fullWidth label="Loan amount" type="number" value={amt} onChange={(e) => setAmt(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Interest rate (% per year)" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Loan duration (years)" type="number" value={years} onChange={(e) => setYears(e.target.value)} />
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 2, mb: 2, '& > .MuiTextField-root': { mb: 0 } }}>
+      <TextField fullWidth label="Loan amount" type="number" value={amt} onChange={(e) => setAmt(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Interest rate (% per year)" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Loan duration (years)" type="number" value={years} onChange={(e) => setYears(e.target.value)} />
+    </Box>
     {p > 0 && n > 0 && (<><Hero value={fmt(m) + ' / month'} unit="Monthly EMI" /><Rows rows={[['Total paid', fmt(total)], ['Total interest', fmt(total - p)], ['Principal', fmt(p)]]} />
-      <Typography variant="subtitle1" fontWeight={500} sx={{ mt: 3, mb: 1 }}>EMI ready reckoner, same rate and duration</Typography>
+      <details><summary>Compare loan amounts</summary>
       <TableContainer sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, mb: 2 }}><Table size="small"><TableHead><TableRow><TableCell>Loan amount</TableCell><TableCell align="right">EMI / month</TableCell></TableRow></TableHead>
         <TableBody>{reckoner.map((a) => (<TableRow key={a}><TableCell>{fmt(a)}</TableCell><TableCell align="right">{fmt(emi(a, r, n))}</TableCell></TableRow>))}</TableBody></Table></TableContainer>
-      <Typography variant="subtitle1" fontWeight={500} sx={{ mb: 1 }}>Amortisation schedule</Typography>
-      <AmortTable principal={p} rate={r} months={n} /></>)}
+      </details><details><summary>Repayment schedule</summary>
+      <AmortTable principal={p} rate={r} months={n} /></details></>)}
   </Wrap>);
 }
 
@@ -95,8 +95,8 @@ export function MortgageTool() {
       <TextField fullWidth label="Home insurance (per year)" type="number" value={ins} onChange={(e) => setIns(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="PMI (per month, 0 if none)" type="number" value={pmi} onChange={(e) => setPmi(e.target.value)} />
       {hp > 0 && n > 0 && (<><Hero value={fmt(totalM) + ' / month'} unit="Total monthly payment" /><Rows rows={[['Loan amount', fmt(loan)], ['Principal + interest', fmt(pi)], ['Property tax / month', fmt(taxM)], ['Insurance / month', fmt(insM)], ['PMI / month', fmt(pmiM)]]} />
-        <Typography variant="subtitle1" fontWeight={500} sx={{ mt: 3, mb: 1 }}>Amortisation schedule (principal + interest only)</Typography>
-        <AmortTable principal={loan} rate={parseFloat(rate) || 0} months={n} /></>)}
+        <details><summary>Principal and interest schedule</summary>
+        <AmortTable principal={loan} rate={parseFloat(rate) || 0} months={n} /></details></>)}
     </>) : (<>
       <TextField fullWidth label="Monthly income" type="number" value={income} onChange={(e) => setIncome(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Down payment saved" type="number" value={downA} onChange={(e) => setDownA(e.target.value)} sx={{ mb: 2 }} />
@@ -215,8 +215,10 @@ export function AgeTool() {
   };
   const a = calc();
   return (<Wrap note="Age is calculated from your date of birth to today (or to the date you choose). No date is stored or sent anywhere.">
-    <TextField fullWidth label="Date of birth" type="date" value={dob} onChange={(e) => setDob(e.target.value)} InputLabelProps={{ shrink: true }} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Calculate age on this date (optional, leave blank for today)" type="date" value={target} onChange={(e) => setTarget(e.target.value)} InputLabelProps={{ shrink: true }} />
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 2, mb: 2, '& > .MuiTextField-root': { mb: 0 } }}>
+      <TextField fullWidth label="Date of birth" type="date" value={dob} onChange={(e) => setDob(e.target.value)} InputLabelProps={{ shrink: true }} sx={{ mb: 2 }} />
+      <TextField fullWidth label="As of date (optional)" type="date" value={target} onChange={(e) => setTarget(e.target.value)} InputLabelProps={{ shrink: true }} />
+    </Box>
     {a && (<><Hero value={`${a.y} years, ${a.m} months, ${a.d} days`} unit="Your age" /><Rows rows={[['Total weeks', fmt(a.weeks)], ['Total hours', fmt(a.hours)], ['Total minutes', fmt(a.minutes)], ['Total seconds' + (target ? '' : ' (live)'), fmt(a.seconds)], ['Total days lived', fmt(a.days)], ['Age on last birthday', `${a.lastAge} years (${a.lastDate})`], ['Age on next birthday', `${a.lastAge + 1} years (${a.nextDate})`], ['Days until next birthday', fmt(a.nextDays)]]} /></>)}
     {!a && <Typography variant="body2" color="warning.main" sx={{ mt: 2 }}>Please enter a valid date of birth that is not in the future.</Typography>}
   </Wrap>);
@@ -242,8 +244,10 @@ export function PercentageTool() {
   const labelB = mode === 'change' ? 'Original value' : mode === 'of' ? 'Number' : mode === 'reverse' ? 'Discount (%)' : 'Second number';
   return (<Wrap note="Five common percentage questions in one tool: a % of a number, one number as a % of another, % increase/decrease, % difference (symmetric), and the price before a discount was applied.">
     <ToggleButtonGroup value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2, flexWrap: 'wrap' }}>{PCT_MODES.map(([v, l]) => (<ToggleButton key={v} value={v}>{l}</ToggleButton>))}</ToggleButtonGroup>
-    <TextField fullWidth label={labelA} type="number" value={a} onChange={(e) => setA(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label={labelB} type="number" value={b} onChange={(e) => setB(e.target.value)} />
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 2, mb: 2, '& > .MuiTextField-root': { mb: 0 } }}>
+      <TextField fullWidth label={labelA} type="number" value={a} onChange={(e) => setA(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label={labelB} type="number" value={b} onChange={(e) => setB(e.target.value)} />
+    </Box>
     {error ? <Alert severity="info" sx={{ mt: 2 }}>{error}</Alert> : <><Hero value={mode === 'is' || mode === 'change' || mode === 'diff' ? fmt(result) + '%' : fmt(result)} unit={label} />
     <Typography variant="body2" color="text.secondary" sx={{ mt: 1, textAlign: 'center' }}>Working: {working}</Typography></>}
   </Wrap>);
@@ -435,7 +439,7 @@ export function PngToJpgTool() {
   return (<Wrap note="Private by design - your files never leave your device. JPG has no transparency, so transparent areas become white.">
     <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>Quality: {quality}%</Typography>
     <Slider value={quality} min={0} max={100} onChange={(_, v) => setQuality(v)} aria-label="JPG quality" sx={{ mb: 2 }} />
-    <Button variant="contained" component="label" fullWidth sx={{ mb: 2 }}>{busy ? 'Converting…' : 'Choose PNG files (one or more)'}<input type="file" hidden multiple accept="image/png" onChange={(e) => onFiles(e.target.files)} /></Button>
+    <Button variant="contained" component="label" fullWidth disabled={busy} sx={{ mb: 2, minHeight: 58, boxShadow: 'none' }}>{busy ? 'Converting…' : 'Choose PNG files (one or more)'}<input type="file" hidden multiple accept="image/png" onChange={(e) => onFiles(e.target.files)} /></Button>
     {err && <Alert severity="warning" sx={{ mb: 2 }}>{err}</Alert>}
     {files.length > 0 && (<Box>
       {files.length > 1 && (<Button variant="contained" fullWidth onClick={downloadAll} sx={{ mb: 2 }}>Download all ({files.length} JPGs)</Button>)}
@@ -479,7 +483,7 @@ export function PdfToJpgTool() {
   };
   return (<Wrap note="Private by design - your PDF never leaves your device. Each page downloads as a JPG, or all pages together as one ZIP. Very large PDFs may be slow on a phone.">
     <TextField select fullWidth label="Quality / resolution" value={preset} onChange={(e) => setPreset(e.target.value)} sx={{ mb: 2 }}>{Object.entries(PDF_QUALITY).map(([k, v]) => (<MenuItem key={k} value={k}>{v.label}</MenuItem>))}</TextField>
-    <Button variant="contained" component="label" fullWidth sx={{ mb: 2 }}>{busy ? 'Rendering…' : 'Choose PDF file'}<input type="file" hidden accept="application/pdf" onChange={(e) => onFile(e.target.files[0])} /></Button>
+    <Button variant="contained" component="label" fullWidth disabled={busy} sx={{ mb: 2, minHeight: 58, boxShadow: 'none' }}>{busy ? 'Rendering…' : 'Choose PDF file'}<input type="file" hidden accept="application/pdf" onChange={(e) => onFile(e.target.files[0])} /></Button>
     {err && <Alert severity="warning" sx={{ mb: 2 }}>{err}</Alert>}
     {pages.length > 0 && (<Box>
       <Button variant="contained" fullWidth onClick={downloadZip} disabled={zipBusy} sx={{ mb: 2 }}>{zipBusy ? 'Making ZIP…' : `Download all ${pages.length} pages as ZIP`}</Button>

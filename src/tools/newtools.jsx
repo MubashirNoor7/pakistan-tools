@@ -1,12 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Card, CardContent, Typography, TextField, Box, MenuItem, ToggleButton, ToggleButtonGroup, Alert, Button } from '@mui/material';
-import { fmt, Hero, Rows } from './shared.jsx';
+import { Typography, TextField, Box, MenuItem, ToggleButton, ToggleButtonGroup, Alert, Button } from '@mui/material';
+import { ToolPanel as Wrap, fmt, Hero, Rows } from './shared.jsx';
 import { salaryTax } from './tax.jsx';
 import { RATES } from '../rates.js';
 
-function Wrap({ children, note }) {
-  return (<><Card elevation={2} sx={{ borderRadius: 3 }}><CardContent sx={{ p: 3 }}>{children}</CardContent></Card>{note && <Alert severity="info" sx={{ mt: 2 }}>{note}</Alert>}</>);
-}
+
 
 // Rent vs Buy - net-cost + net-worth comparison. Buying: down payment + loan
 // (EMI) + maintenance, minus ending equity (resale after selling costs, less
@@ -43,16 +41,18 @@ export function RentVsBuyTool() {
   const end = y > 0 ? simulate(y) : null;
   const verdict = end ? (end.buyerNet < end.renterNet ? 'Buying leaves you richer over this period' : 'Renting leaves you richer over this period') : '';
   return (<Wrap note="Estimate only. Home price rise (5%) and investment return (8%) are ASSUMPTIONS - example figures, change them. Loan rate 20% is an example rate - enter your bank's rate. The loan is spread over the years you enter. Selling costs come off the resale value.">
-    <TextField fullWidth label="Monthly rent (Rs)" type="number" value={rent} onChange={(e) => setRent(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Rent increase per year (%)" type="number" value={rentInc} onChange={(e) => setRentInc(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="House price (Rs)" type="number" value={price} onChange={(e) => setPrice(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Down payment (Rs)" type="number" value={down} onChange={(e) => setDown(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Loan interest rate (% per year) - example rate, enter your bank's rate" type="number" value={loanRate} onChange={(e) => setLoanRate(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Years to compare" type="number" value={years} onChange={(e) => setYears(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Maintenance per year (Rs)" type="number" value={maint} onChange={(e) => setMaint(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Home price rise per year (%) - assumption, example 5%" type="number" value={appr} onChange={(e) => setAppr(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Return if the renter invests the money (% per year) - assumption, example 8%" type="number" value={invRet} onChange={(e) => setInvRet(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Selling costs when you sell (% of home value)" type="number" value={sellCost} onChange={(e) => setSellCost(e.target.value)} />
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 2, mb: 2, '& > .MuiTextField-root': { mb: 0 } }}>
+      <TextField fullWidth label="Monthly rent (Rs)" type="number" value={rent} onChange={(e) => setRent(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Rent increase per year (%)" type="number" value={rentInc} onChange={(e) => setRentInc(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="House price (Rs)" type="number" value={price} onChange={(e) => setPrice(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Down payment (Rs)" type="number" value={down} onChange={(e) => setDown(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Annual loan rate (%)" type="number" value={loanRate} onChange={(e) => setLoanRate(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Years to compare" type="number" value={years} onChange={(e) => setYears(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Maintenance per year (Rs)" type="number" value={maint} onChange={(e) => setMaint(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Estimated annual price rise (%)" type="number" value={appr} onChange={(e) => setAppr(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Estimated renter return (%/year)" type="number" value={invRet} onChange={(e) => setInvRet(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Selling costs (% of home value)" type="number" value={sellCost} onChange={(e) => setSellCost(e.target.value)} />
+    </Box>
     {end && (<><Hero value={verdict} unit={`Buyer net cost Rs ${fmt(end.buyerNet)} vs Renter net cost Rs ${fmt(end.renterNet)}`} eq={breakEven ? 'Break-even year: Year ' + breakEven + ' - from then on, buying costs less overall' : 'No break-even within 30 years - renting costs less overall on these assumptions'} /><Rows rows={[['Total rent over ' + fmt(y) + ' years', 'Rs ' + fmt(end.rentTot)], ['Buyer cash paid (down + loan + maintenance)', 'Rs ' + fmt(end.cash)], ['Monthly loan payment', 'Rs ' + fmt(monthlyPay)], ['Home value after ' + fmt(y) + ' years', 'Rs ' + fmt(end.homeVal)], ['Resale value (after selling costs)', 'Rs ' + fmt(end.resale)], ['Remaining loan', 'Rs ' + fmt(end.rem)], ['Buyer ending wealth (resale - loan)', 'Rs ' + fmt(end.buyerWealth)], ['Renter ending wealth (invested money)', 'Rs ' + fmt(end.renterWealth)], ['Break-even year', breakEven ? 'Year ' + breakEven : 'None within 30 years']]} /></>)}
   </Wrap>);
 }
@@ -186,13 +186,12 @@ export function JpgToPdfTool() {
     setBusy(false);
   };
   return (<Wrap note="Private by design - your photos never leave your device. Conversion runs in your browser only, nothing is uploaded to a server.">
-    <Button variant="contained" component="label" fullWidth sx={{ mb: 2 }}>Add JPG / PNG images<input type="file" hidden multiple accept="image/*" onChange={(e) => addFiles(e.target.files)} /></Button>
-    <ToggleButtonGroup value={size} exclusive fullWidth onChange={(_, nv) => nv && setSize(nv)} sx={{ mb: 2 }}><ToggleButton value="A4">A4</ToggleButton><ToggleButton value="Letter">Letter</ToggleButton><ToggleButton value="Original">Original size</ToggleButton></ToggleButtonGroup>
+    <Button variant="contained" component="label" fullWidth disabled={busy} sx={{ mb: 2, minHeight: 58, boxShadow: 'none' }}>Add JPG / PNG images<input type="file" hidden multiple accept="image/*" onChange={(e) => addFiles(e.target.files)} /></Button>
+    <ToggleButtonGroup aria-label="Page size" value={size} exclusive fullWidth onChange={(_, nv) => nv && setSize(nv)} sx={{ mb: 2 }}><ToggleButton value="A4">A4</ToggleButton><ToggleButton value="Letter">Letter</ToggleButton><ToggleButton value="Original">Original size</ToggleButton></ToggleButtonGroup>
     {imgs.length > 0 && (<Box sx={{ mb: 2 }}>{imgs.map((im, i) => (<Box key={im.name + i} display="flex" alignItems="center" gap={1} sx={{ mb: 1 }}><Typography variant="body2" sx={{ flexGrow: 1 }}>{i + 1}. {im.name}</Typography><Button size="small" variant="outlined" disabled={i === 0} onClick={() => move(i, -1)}>↑</Button><Button size="small" variant="outlined" disabled={i === imgs.length - 1} onClick={() => move(i, 1)}>↓</Button><Button size="small" variant="outlined" color="error" onClick={() => remove(i)}>Remove</Button></Box>))}</Box>)}
     {err && <Alert severity="warning" sx={{ mb: 2 }}>{err}</Alert>}
     {imgs.length > 0 && (<Button variant="contained" color="success" fullWidth onClick={build} disabled={busy} sx={{ mb: 2 }}>{busy ? 'Making PDF…' : 'Make PDF (' + imgs.length + ' page' + (imgs.length > 1 ? 's' : '') + ')'}</Button>)}
     {url && (<Box textAlign="center"><Typography variant="body1" sx={{ mb: 1 }}>Ready: {name}</Typography><Button variant="outlined" href={url} download={name}>Download PDF</Button></Box>)}
-    {!imgs.length && !err && <Typography variant="body2" color="text.secondary">Add one or more images. They combine into one PDF, one image per page, in the order shown - use ↑ ↓ to reorder.</Typography>}
   </Wrap>);
 }
 
@@ -209,14 +208,15 @@ export function FuelAverageTool() {
   const kmpl = fu > 0 ? d / fu : 0; const l100 = d > 0 ? fu / d * 100 : 0; const costKm = d > 0 ? fu * pr / d : 0;
   const monthKm = dk * 30; const monthFuel = kmpl > 0 ? monthKm / kmpl : 0; const monthCost = monthFuel * pr;
   return (<Wrap note="Measure the distance between two full tanks. Enter the litres you added on your second fill and the price per litre from your receipt.">
-    <TextField fullWidth label="Distance travelled (km)" type="number" value={dist} onChange={(e) => setDist(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Fuel used (litres)" type="number" value={fuelUsed} onChange={(e) => setFuelUsed(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Fuel price (Rs per litre)" type="number" value={price} onChange={(e) => { manualFuel.current = true; setPrice(e.target.value); }} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Daily driving (km per day) - for the monthly budget" type="number" value={dailyKm} onChange={(e) => setDailyKm(e.target.value)} />
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 2, mb: 2, '& > .MuiTextField-root': { mb: 0 } }}>
+      <TextField fullWidth label="Distance travelled (km)" type="number" value={dist} onChange={(e) => setDist(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Fuel used (litres)" type="number" value={fuelUsed} onChange={(e) => setFuelUsed(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Fuel price (Rs per litre)" type="number" value={price} onChange={(e) => { manualFuel.current = true; setPrice(e.target.value); }} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Daily driving (km)" type="number" value={dailyKm} onChange={(e) => setDailyKm(e.target.value)} />
+    </Box>
     {d > 0 && fu > 0 && (<><Hero value={fmt(kmpl) + ' km/L'} unit="Your fuel average" /><Rows rows={[['Litres per 100 km', fmt(l100) + ' L'], ['Cost per km', 'Rs ' + fmt(costKm)], ['Total fuel cost for this trip', 'Rs ' + fmt(fu * pr)], ['Monthly distance (30 days)', fmt(monthKm) + ' km'], ['Monthly fuel needed', fmt(monthFuel) + ' litres'], ['Monthly fuel budget', 'Rs ' + fmt(monthCost)]]} /></>)}
-    <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>Typical fuel average by vehicle (Pakistan)</Typography>
-    <Rows rows={FUEL_BENCH} />
-    <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Typical ranges published by PlanDrivo. Compare your result above - if yours is far below the range, check tyre pressure, air filter and driving style.</Typography>
+    <details><summary>Compare vehicle averages</summary><Rows expanded rows={FUEL_BENCH} />
+    <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Typical ranges published by PlanDrivo. Compare your result above - if yours is far below the range, check tyre pressure, air filter and driving style.</Typography></details>
   </Wrap>);
 }
 
