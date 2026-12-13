@@ -63,8 +63,10 @@ export function PlotSizeTool() {
     <ToggleButtonGroup value={unit} exclusive fullWidth onChange={(_, nv) => nv && setUnit(nv)} sx={{ mb: 2 }}>
       <ToggleButton value="ft">Feet</ToggleButton><ToggleButton value="yd">Yards</ToggleButton><ToggleButton value="m">Metres</ToggleButton>
     </ToggleButtonGroup>
-    <TextField fullWidth label={`Length (${unitLabel})`} type="number" value={L} onChange={(e) => setL(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label={`Width (${unitLabel})`} type="number" value={W} onChange={(e) => setW(e.target.value)} />
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 2, mb: 2, '& > .MuiTextField-root': { mb: 0 } }}>
+      <TextField fullWidth label={`Length (${unitLabel})`} type="number" value={L} onChange={(e) => setL(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label={`Width (${unitLabel})`} type="number" value={W} onChange={(e) => setW(e.target.value)} />
+    </Box>
     {sqft > 0 && (<><Hero value={fmt(m)} unit="Marla" eq={`${fmt(parseFloat(L) || 0)} × ${fmt(parseFloat(W) || 0)} ${unitLabel}`} /><Rows rows={[['Square Feet', fmt(sqft)], ['Square Yards', fmt(sqft / 9)], ['Square Metres', fmt(sqft / 10.7639)], ['Kanal', fmt(m / 20)], ['Acre', fmt(m / 160)], ['Sarsahi', fmt(m * 9)], ['Kanal–Marla–Sarsahi', splitKMS(m)], ['Perimeter', `${fmt(perim)} ${unitLabel}`]]} /></>)}
   </CardContent></Card>);
 }
@@ -74,8 +76,10 @@ export function PlotPriceTool() {
   return (<Card elevation={2} sx={{ borderRadius: 3 }}><CardContent sx={{ p: 3 }}>
     <StdToggle std={std} setStd={setStd} />
     {std === 'custom' && <TextField fullWidth label="Custom sq ft per Marla" type="number" value={custom} onChange={(e) => setCustom(e.target.value)} sx={{ mb: 2 }} />}
-    <TextField fullWidth label="Total price (Rs)" type="number" value={price} onChange={(e) => setPrice(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Area (Marla)" type="number" value={area} onChange={(e) => setArea(e.target.value)} />
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 2, mb: 2, '& > .MuiTextField-root': { mb: 0 } }}>
+      <TextField fullWidth label="Total price (Rs)" type="number" value={price} onChange={(e) => setPrice(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Area (Marla)" type="number" value={area} onChange={(e) => setArea(e.target.value)} />
+    </Box>
     {a > 0 && p > 0 && (<><Hero value={'Rs ' + fmt(p / a)} unit="Price per Marla" /><Rows rows={[['Price per Kanal', 'Rs ' + fmt(p / (a / 20))], ['Price per Sq Ft', 'Rs ' + fmt(p / sqft)], ['Price per Sq Yard', 'Rs ' + fmt(p / (sqft / 9))], ['Total area (Sq Ft)', fmt(sqft)]]} /></>)}
   </CardContent></Card>);
 }

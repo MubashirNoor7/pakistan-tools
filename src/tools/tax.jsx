@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Card, CardContent, Typography, TextField, Box, List, ListItem, ListItemText, Divider, MenuItem, ToggleButton, ToggleButtonGroup, Alert, FormControlLabel, Checkbox, Button, Autocomplete } from '@mui/material';
-import { fmt, Hero, Rows, CommaInput } from './shared.jsx';
+import { Card, Typography, TextField, Box, MenuItem, ToggleButton, ToggleButtonGroup, Alert, FormControlLabel, Checkbox, Button, Autocomplete } from '@mui/material';
+import { ToolPanel as Wrap, fmt, Hero, Rows, CommaInput } from './shared.jsx';
 import { PTA_MODELS } from './pta-models.js';
 import { RATES } from '../rates.js';
 
@@ -29,9 +29,7 @@ export function slabFor(annual) {
   }
   return '';
 }
-function Wrap({ children, note }) {
-  return (<><Card elevation={2} sx={{ borderRadius: 3 }}><CardContent sx={{ p: 3 }}>{children}</CardContent></Card>{note && <Alert severity="info" sx={{ mt: 2 }}>{note}</Alert>}</>);
-}
+
 export function SalaryTaxTool() {
   // Default is Rs 150,000 a month, so the result is visible on first load:
   // monthly tax Rs 6,000, take-home Rs 144,000, yearly tax Rs 72,000.
@@ -78,11 +76,13 @@ export function BpsTool() {
     <TextField select fullWidth label="BPS Grade" value={grade} onChange={(e) => onGrade(e.target.value)} sx={{ mb: 2 }}>{Array.from({ length: 22 }, (_, i) => i + 1).map((gg) => (<MenuItem key={gg} value={String(gg)}>BPS {gg}</MenuItem>))}</TextField>
     <TextField select fullWidth label="Pay stage (0 = starting basic)" value={stage} onChange={(e) => onStage(e.target.value)} sx={{ mb: 2 }}><MenuItem value="">Custom, typed basic below</MenuItem>{Array.from({ length: stages + 1 }, (_, i) => i).map((s) => (<MenuItem key={s} value={String(s)}>Stage {s}, Rs {fmt(basicFor(grade, String(s)))}</MenuItem>))}</TextField>
     {minBasic ? (<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>BPS {grade} (2026): starting basic Rs {fmt(minBasic)} · annual increment Rs {fmt(inc)} · maximum Rs {fmt(maxBasic)} · {stages} increments. Finance Division OM F.1(2)IMP/2026, 1 July 2026. Your actual basic comes from your payslip.</Typography>) : (<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Is grade ka 2026 minimum is tool mein nahi hai - apna actual basic payslip se likhen. Grade alone does not fix allowances; they vary by city and department.</Typography>)}
-    <TextField fullWidth label="Basic pay (Rs/month)" type="number" value={basic} onChange={(e) => { setBasic(e.target.value); setStage(''); }} sx={{ mb: 2 }} />
-    <TextField fullWidth label="House Rent Allowance (Rs)" type="number" value={hra} onChange={(e) => setHra(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Conveyance Allowance (Rs)" type="number" value={conv} onChange={(e) => setConv(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Medical Allowance (Rs)" type="number" value={med} onChange={(e) => setMed(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Ad hoc / other allowances (Rs)" type="number" value={adhoc} onChange={(e) => setAdhoc(e.target.value)} />
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 2, mb: 2, '& > .MuiTextField-root': { mb: 0 } }}>
+      <TextField fullWidth label="Basic pay (Rs/month)" type="number" value={basic} onChange={(e) => { setBasic(e.target.value); setStage(''); }} sx={{ mb: 2 }} />
+      <TextField fullWidth label="House Rent Allowance (Rs)" type="number" value={hra} onChange={(e) => setHra(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Conveyance Allowance (Rs)" type="number" value={conv} onChange={(e) => setConv(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Medical Allowance (Rs)" type="number" value={med} onChange={(e) => setMed(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Ad hoc / other allowances (Rs)" type="number" value={adhoc} onChange={(e) => setAdhoc(e.target.value)} />
+    </Box>
     {gross > 0 && (<><Hero value={'Rs ' + fmt(gross - tax)} unit="Monthly take-home (estimate)" /><Rows rows={[['Gross monthly', 'Rs ' + fmt(gross)], ['Monthly tax (estimate)', 'Rs ' + fmt(tax)], ['Basic pay', 'Rs ' + fmt(b)], ['Pay stage', stage === '' ? 'Custom (typed)' : 'Stage ' + stage + ' of ' + stages]]} /></>)}
   </Wrap>);
 }
@@ -193,14 +193,18 @@ export function ZakatTool() {
   const belowNisab = nisab > 0 && total < nisab;
   const zakat = total > 0 && !belowNisab ? total * 0.025 : 0;
   return (<Wrap note="Zakat is 2.5% of zakatable wealth held for a lunar year, above nisab. Gold nisab is 87.48 grams, silver nisab is 612.36 grams. For religious rulings, confirm with a scholar.">
-    <TextField fullWidth label="Cash + bank (Rs)" type="number" value={cash} onChange={(e) => setCash(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Gold (grams)" type="number" value={goldG} onChange={(e) => setGoldG(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Gold rate (Rs per gram)" type="number" value={goldR} onChange={(e) => setGoldR(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Silver (grams)" type="number" value={silG} onChange={(e) => setSilG(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Silver rate (Rs per gram)" type="number" value={silR} onChange={(e) => setSilR(e.target.value)} sx={{ mb: 2 }} />
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 2, mb: 2, '& > .MuiTextField-root': { mb: 0 } }}>
+      <TextField fullWidth label="Cash + bank (Rs)" type="number" value={cash} onChange={(e) => setCash(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Gold (grams)" type="number" value={goldG} onChange={(e) => setGoldG(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Gold rate (Rs per gram)" type="number" value={goldR} onChange={(e) => setGoldR(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Silver (grams)" type="number" value={silG} onChange={(e) => setSilG(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Silver rate (Rs per gram)" type="number" value={silR} onChange={(e) => setSilR(e.target.value)} sx={{ mb: 2 }} />
+    </Box>
     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{'Default rates: gold ' + RATES.goldUpdated + ' APGJSA benchmark Rs ' + fmt(RATES.goldTola) + ' per tola (Rs ' + fmt(Math.round(RATES.goldTola / 11.664)) + ' per gram); silver 10 Nov 2026 Rs 5,960 per tola (Rs 511 per gram). Rates change daily - edit to the current rate.'}</Typography>
-    <TextField fullWidth label="Stocks / investments (Rs)" type="number" value={stocks} onChange={(e) => setStocks(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Debts to pay (Rs)" type="number" value={debts} onChange={(e) => setDebts(e.target.value)} />
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 2, mb: 2, '& > .MuiTextField-root': { mb: 0 } }}>
+      <TextField fullWidth label="Stocks / investments (Rs)" type="number" value={stocks} onChange={(e) => setStocks(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Debts to pay (Rs)" type="number" value={debts} onChange={(e) => setDebts(e.target.value)} />
+    </Box>
     {total > 0 && (<><Hero value={'Rs ' + fmt(zakat)} unit={belowNisab ? 'Zakat due - below nisab (Rs 0)' : 'Zakat due (2.5%)'} /><Rows rows={[['Total zakatable wealth', 'Rs ' + fmt(total)], ['Nisab threshold (lower of gold/silver)', nisab > 0 ? 'Rs ' + fmt(nisab) : '- (enter gold/silver rate)'], ['Gold nisab value (87.48g)', 'Rs ' + fmt(goldNisabVal)], ['Silver nisab value (612.36g)', 'Rs ' + fmt(silNisabVal)], ['Gold value', 'Rs ' + fmt((parseFloat(goldG) || 0) * (parseFloat(goldR) || 0))], ['Silver value', 'Rs ' + fmt((parseFloat(silG) || 0) * (parseFloat(silR) || 0))]]} /></>)}
     {belowNisab && <Alert severity="warning" sx={{ mt: 2 }}>Total wealth is below nisab (Rs {fmt(nisab)}), so no Zakat is due on this amount. Zakat is only due when wealth is at or above nisab and held for a lunar year.</Alert>}
   </Wrap>);

@@ -1,9 +1,8 @@
+import { ToolPanel as Wrap } from './shared.jsx';
 import React, { useState, useEffect, useCallback } from 'react';
-import { Card, CardContent, Typography, Box, Alert, Button, Stack } from '@mui/material';
+import { Typography, Box, Alert, Button, Stack } from '@mui/material';
 
-function Wrap({ children, note }) {
-  return (<><Card elevation={2} sx={{ borderRadius: 3 }}><CardContent sx={{ p: 3 }}>{children}</CardContent></Card>{note && <Alert severity="info" sx={{ mt: 2 }}>{note}</Alert>}</>);
-}
+
 
 // What's My IP - shows the visitor's public IP address, location and ISP.
 // The IP is fetched in the visitor's browser from a public IP service:

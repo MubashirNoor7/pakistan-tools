@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
-import { Card, CardContent, Typography, TextField, Box, MenuItem, Alert } from '@mui/material';
-import { fmt, Hero, Rows } from './shared.jsx';
+import { Typography, TextField, Box, MenuItem } from '@mui/material';
+import { ToolPanel as Wrap, fmt, Hero, Rows } from './shared.jsx';
 
-function Wrap({ children, note }) {
-  return (<><Card elevation={2} sx={{ borderRadius: 3 }}><CardContent sx={{ p: 3 }}>{children}</CardContent></Card>{note && <Alert severity="info" sx={{ mt: 2 }}>{note}</Alert>}</>);
-}
+
 const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a; };
 const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 const sup = (n) => String(n).split('').map((d) => SUP[d] || '').join('');

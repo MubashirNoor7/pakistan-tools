@@ -179,7 +179,7 @@ const TOOLS = [
   { id: 'love', title: 'Love Calculator (For Fun Only)', cat: 'Fun - global', Component: LoveTool },
   { id: 'attendance', title: 'Attendance Calculator | Classes Needed for Target', cat: 'Study - global', Component: AttendanceTool },
   { id: 'carloan', title: 'Car Loan Calculator (EMI + Total Interest)', cat: 'Finance - global', Component: CarLoanTool },
-  { id: 'htmltovideo', title: 'HTML to Video Converter | MP4 & WebM', cat: 'Files & converters', Component: HtmlToVideoTool },
+  { id: 'htmltovideo', title: 'HTML to Video Converter Online | MP4 & WebM', display: 'HTML to Video Converter', cat: 'Files & converters', Component: HtmlToVideoTool },
   { id: 'whatsmyip', title: 'What Is My IP Address? Location & ISP', cat: 'Everyday tools', Component: WhatsMyIpTool },
 ];
 // Attach SEO data (slug, description, FAQs) from the single source in seo-data.js.
@@ -293,6 +293,72 @@ function setFaqJsonLd(faqs) {
 }
 
 // Use compact display labels on tool cards.
+const TOOL_PROMPTS = {
+  "marla": "Enter a plot size and choose the Marla standard.",
+  "kanal": "Choose a direction and enter the land area.",
+  "plotsize": "Enter the length and width of your plot.",
+  "plotprice": "Enter the plot area and asking price.",
+  "salarytax": "Enter taxable pay or choose a sample salary.",
+  "bps": "Choose your grade and pay stage to estimate take-home pay.",
+  "pta": "Select a phone or enter its customs value.",
+  "freelancer": "Enter your annual export income to estimate tax.",
+  "zakat": "Enter your assets and debts to estimate Zakat.",
+  "tokentax": "Choose your registration region and vehicle details.",
+  "dailywage": "Enter a monthly wage to see daily and hourly pay.",
+  "eobi": "Use your contribution history to estimate your pension.",
+  "gratuity": "Enter your last wage and length of service.",
+  "providentfund": "Adjust your contributions to project your balance.",
+  "retirement": "Change the savings assumptions to compare projections.",
+  "fuel": "Enter distance, mileage and the price per litre.",
+  "petrolprice": "Choose litres to compare petrol and diesel costs.",
+  "electricity": "Use the units on your bill for an estimate.",
+  "gasbill": "Enter the billed volume to estimate gas charges.",
+  "gta6price": "Choose a country to compare editions.",
+  "gta6download": "Enter your connection speed to estimate download time.",
+  "gta6countdown": "Choose a region to check the local unlock time.",
+  "gta6pccheck": "Compare your hardware with estimated requirements.",
+  "gta6totalcost": "Choose a console and edition to estimate total cost.",
+  "gta6preorder": "Compare editions and their listed bonuses.",
+  "gta6storage": "Check available space against the estimated install size.",
+  "gta6nztick": "Compare local and New Zealand unlock times.",
+  "gta6pcdate": "Review the estimated timeline for PC.",
+  "heic": "Choose HEIC photos and save JPG copies.",
+  "webp": "Choose WebP images to convert to JPG.",
+  "jpgtowebp": "Choose images and adjust the output quality.",
+  "rentvsbuy": "Enter rent and property costs for the same period.",
+  "taxslab": "Enter taxable salary to find your estimated slab.",
+  "gold": "Choose purity and weight to estimate the metal value.",
+  "prizebond": "Estimate tax on a prize. This does not check winning numbers.",
+  "jpgtopdf": "Select photos in the order you want them in the PDF.",
+  "fuelavg": "Enter kilometres driven and litres used.",
+  "currency": "Choose two currencies and enter an amount.",
+  "loanemi": "Enter the loan amount, rate and term.",
+  "mortgage": "Choose a calculation and adjust the loan details.",
+  "qr": "Choose a content type and enter what the code should contain.",
+  "bmi": "Enter height and weight. BMI is a screening estimate, not a diagnosis.",
+  "age": "Enter your birthday. Leave the second date blank for today.",
+  "percentage": "Choose a calculation and enter two values.",
+  "wordcounter": "Paste your text to see the counts.",
+  "typingtest": "Start typing to start the timer.",
+  "fraction": "Enter two fractions and select an operation.",
+  "factor": "Enter a positive whole number.",
+  "lcm": "Enter two or three whole numbers.",
+  "password": "Choose the length and characters. Keep the result private.",
+  "cgpa": "Enter grades and credit hours for each course.",
+  "pngtojpg": "Choose PNG images and set the JPG quality.",
+  "pdftojpg": "Select a PDF to save its pages as images.",
+  "salarycalc": "Choose a tax method and enter your pay.",
+  "sip": "Adjust the monthly investment and expected return.",
+  "datecalc": "Choose a date calculation to begin.",
+  "areacalc": "Choose a shape and enter its dimensions.",
+  "homeloan": "Enter the price, down payment and loan terms.",
+  "unitconv": "Pick a category, then choose the two units.",
+  "love": "Enter two names for a just-for-fun score.",
+  "attendance": "Enter classes held, classes attended and your target.",
+  "carloan": "Enter the vehicle price and financing terms.",
+  "htmltovideo": "Create an MP4 or WebM from your HTML.",
+  "whatsmyip": "Check your public address and approximate network location."
+};
 const showTitle = (t) => (t?.display || t?.title || '').replace(' | ', ' · ');
 
 // "Was this tool helpful?" vote on tool pages. The total Yes/No counts for
@@ -745,56 +811,71 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
     {HOME_FAQS.map(([q, a]) => (<Accordion key={q} sx={{ mb: 1 }}><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>{q}</Typography></AccordionSummary><AccordionDetails><Typography variant="body2" color="text.secondary">{a}</Typography></AccordionDetails></Accordion>))}
   </>);
 
-  const toolView = cur && (<Box sx={{ maxWidth: 800, mx: 'auto', py: { xs: 2, md: 3 },
-    '& .MuiCard-root': { borderRadius: '18px', boxShadow: '0 6px 26px #092f3809' },
-    '& .MuiCardContent-root': { px: { xs: 2, sm: 3 } },
-    '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600 },
-    '& .MuiTableRow-root:first-of-type': { bgcolor: 'action.hover' },
-    '& section p': { lineHeight: 1.75 } }}>
-    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-      <Link href="/" onClick={(e) => go(e, '/')} underline="hover" color="inherit">Home</Link>{' / '}{ID_TO_CAT[cur.id] || cur.cat}
-    </Typography>
-    <Box sx={{ mb: 2.5, mt: 1.5, borderLeft: '4px solid', borderColor: 'primary.main', pl: 2 }}>
-      <Typography component="h1" sx={{ fontSize: { xs: '1.55rem', sm: '2rem' }, fontWeight: 720, lineHeight: 1.18, letterSpacing: '-0.03em', overflowWrap: 'anywhere' }}>{cur.title.replace(' | ', ' · ')}</Typography>
-      <Typography color="text.secondary" sx={{ mt: 1, lineHeight: 1.55 }}>{cur.desc}</Typography>
+  const toolView = cur && (<Box key={cur.id} sx={{
+    maxWidth: cur.id === 'htmltovideo' ? 1100 : 780, mx: 'auto', pt: { xs: 1.5, sm: 2.5 },
+    '& .MuiCard-root': { borderRadius: '18px', boxShadow: '0 4px 20px #0c403509', borderColor: 'divider' },
+    '& .MuiCardContent-root': { p: { xs: 2, sm: 3 }, '&:last-child': { pb: { xs: 2, sm: 3 } } },
+    '& .MuiToggleButtonGroup-root': { flexWrap: 'wrap', gap: 0.5, p: 0.5, borderRadius: '13px', bgcolor: 'action.hover', boxSizing: 'border-box' },
+    '& .MuiToggleButtonGroup-root .MuiToggleButton-root': { flex: '1 1 auto', border: 0, borderRadius: '10px', margin: 0, minHeight: 42, py: 1, px: 1.5, textTransform: 'none', fontWeight: 600, lineHeight: 1.3, color: 'text.secondary' },
+    '& .MuiToggleButtonGroup-root .MuiToggleButton-root.Mui-selected': { bgcolor: 'primary.main', color: 'primary.contrastText' },
+    '& .MuiButton-root': { textTransform: 'none', minHeight: 40, fontWeight: 600 },
+    '& .MuiTextField-root': { minWidth: 0 },
+    '& .MuiOutlinedInput-root': { borderRadius: '12px' },
+    '& .MuiButtonBase-root:focus-visible, & summary:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: 2 },
+    '& details': { my: 1, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: '13px', px: 2 },
+    '& details[open]': { pb: 1.75 },
+    '& summary': { cursor: 'pointer', fontSize: '0.94rem', fontWeight: 600, py: 1.6, color: 'text.primary' },
+    '& summary::marker': { color: 'primary.main' },
+    '& section p': { lineHeight: 1.65 },
+    '& .MuiTableRow-root:first-of-type': { bgcolor: 'action.hover' } }}>
+    <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mb: 1 }}>
+      <Link href="/" onClick={e=>go(e,'/')} underline="hover" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontWeight: 600, fontSize: 14, minHeight: 32 }}><ArrowBackIcon sx={{ fontSize: 16 }}/>All tools</Link>
+      <Typography variant="body2" color="text.secondary">/ {ID_TO_CAT[cur.id] || cur.cat}</Typography>
     </Box>
-    <Box component="nav" aria-label="Tool actions" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2 }}>
-      <Button variant={saved.includes(cur.id) ? 'contained' : 'outlined'} aria-pressed={saved.includes(cur.id)} onClick={() => toggleSave(cur.id)}>{saved.includes(cur.id) ? '★ Saved' : '☆ Save tool'}</Button>
-      <Button variant="outlined" onClick={async () => {
+    <Typography component="h1" sx={{ fontSize: { xs: '1.45rem', sm: '1.9rem' }, fontWeight: 740, letterSpacing: '-0.035em', lineHeight: 1.2 }}>{showTitle(cur).split(' · ')[0]}</Typography>
+    <Typography color="text.secondary" sx={{ mt: 0.6, mb: 2.25, fontSize: 15 }}>{TOOL_PROMPTS[cur.id]}</Typography>
+    <Suspense fallback={<Card elevation={2} sx={{ borderRadius: 3 }}><CardContent sx={{ py: 5, textAlign: 'center' }}><CircularProgress /><Typography color="text.secondary" sx={{ mt: 1 }}>Loading…</Typography></CardContent></Card>}><cur.Component key={cur.id} /></Suspense>
+    {['salarytax','pta','zakat','tokentax','taxslab','freelancer','retirement','loanemi','eobi','bps','electricity','gasbill','gratuity','providentfund','sip','homeloan','mortgage','carloan','salarycalc','prizebond','rentvsbuy'].includes(cur.id) && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>Estimate only. Check the assumptions in Notes and limits.</Typography>}
+    <Box component="nav" aria-label="Tool actions" sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, alignItems: 'center', my: 1 }}>
+      <Button variant={saved.includes(cur.id) ? 'outlined' : 'text'} aria-pressed={saved.includes(cur.id)} onClick={() => toggleSave(cur.id)}>{saved.includes(cur.id) ? '★ Saved' : '☆ Save tool'}</Button>
+      <Button onClick={async () => {
         const url = toolUrl(cur.slug);
         if (await copyText(url)) { setManualLink(''); setCopiedLink(cur.id); setTimeout(() => setCopiedLink(''), 1800); }
         else setManualLink(url);
       }}>{copiedLink === cur.id ? 'Link copied' : 'Copy link'}</Button>
-      {guide && <Button onClick={() => document.getElementById('tool-guide')?.focus()}>Read guide ↓</Button>}
+      <Button component="a" href={`https://wa.me/?text=${encodeURIComponent(showTitle(cur) + ' ' + toolUrl(cur.slug))}`} target="_blank" rel="noopener noreferrer" startIcon={<WhatsAppIcon />}>Share</Button>
     </Box>
     {temporary && <Typography role="status">Saved tools are available only until this page reloads.</Typography>}
     {manualLink === toolUrl(cur.slug) && <TextField label="Copy this link" fullWidth value={manualLink} inputProps={{ readOnly: true }} onFocus={e => e.target.select()} sx={{ mb: 2 }} />}
-    <Suspense fallback={<Card elevation={2} sx={{ borderRadius: 3 }}><CardContent sx={{ py: 5, textAlign: 'center' }}><CircularProgress /><Typography color="text.secondary" sx={{ mt: 1 }}>Loading calculator...</Typography></CardContent></Card>}><cur.Component key={cur.id} /></Suspense>
-    <Box component="aside" sx={{ mt: 2, p: 2.25, borderRadius: '14px', bgcolor: theme => alpha(theme.palette.primary.main, 0.08) }}>
-      <Typography fontWeight={650} color="primary.main" gutterBottom>Practical tip</Typography>
-      <Typography>{TOOL_CONTEXT[cur.id].tip}</Typography>
-    </Box>
+    <details>
+      <summary>How to use this tool</summary>
+      <Typography sx={{ mb: 1 }}>{cur.desc}</Typography>
+      <Typography color="text.secondary">{TOOL_CONTEXT[cur.id].tip}</Typography>
     {cur.id === 'marla' && (<>
       <Box sx={{ bgcolor: (theme) => alpha(theme.palette.secondary.main, 0.12), borderRadius: 2, p: 2, mt: 2 }}><Typography variant="body2">225 sq ft is common in housing societies like DHA and Bahria Town. 250 sq ft is the CDA Islamabad standard. 272.25 sq ft is the revenue-record Marla. Confirm from your plot documents which one applies to you.</Typography></Box>
       <Accordion sx={{ mt: 2 }}><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>How it works</Typography></AccordionSummary><AccordionDetails><Typography variant="body2" color="text.secondary">Square feet = Marla × sq ft per Marla. Square yards = square feet ÷ 9. Square metres = square feet ÷ 10.7639. Kanal = Marla ÷ 20. Acre = Marla ÷ 160.</Typography></AccordionDetails></Accordion>
       <Accordion><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>225 vs 250 vs 272.25 - quick table</Typography></AccordionSummary><AccordionDetails><Box sx={{ overflowX: 'auto' }}><Table size="small" sx={{ minWidth: 480 }}><TableBody>{[[1, 225, 250, 272.25], [5, 1125, 1250, 1361.25], [10, 2250, 2500, 2722.5], [20, 4500, 5000, 5445]].map(([m, a, b, c]) => (<TableRow key={m}><TableCell>{m === 20 ? '20 = 1 Kanal' : `${m} Marla`}</TableCell><TableCell>{fmt(a)}</TableCell><TableCell>{fmt(b)}</TableCell><TableCell>{fmt(c)}</TableCell></TableRow>))}</TableBody></Table></Box></AccordionDetails></Accordion>
-      <Accordion><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>Common questions</Typography></AccordionSummary><AccordionDetails><Typography variant="body2" color="text.secondary" paragraph><b>How many Marla in 1 Kanal?</b> 20 Marla, under both standards.</Typography><Typography variant="body2" color="text.secondary"><b>Which standard should I use?</b> The one written in your plot documents.</Typography></AccordionDetails></Accordion>
     </>)}
-    <Box sx={{ mt: 2 }}><Button variant="outlined" color="success" startIcon={<WhatsAppIcon />} component="a" href={`https://wa.me/?text=${encodeURIComponent(showTitle(cur) + ' - ' + toolUrl(cur.slug))}`} target="_blank" rel="noopener noreferrer">Share on WhatsApp</Button></Box>
-    <Typography variant="body2" sx={{ mt: 2 }}>Found a mistake? <Link href={`/feedback/?tool=${cur.id}`} onClick={(e) => go(e, `/feedback/?tool=${cur.id}`)} underline="hover">Report it by email</Link>.</Typography>
-    <Box sx={{ bgcolor: 'background.paper', mt: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', px: 2.5, pb: 2 }}>
-      <HelpfulVote key={cur.id} toolId={cur.id} go={go} />
-    </Box>
-    {guide && (<Box component="section" id="tool-guide" tabIndex={-1} sx={{ mt: 4, scrollMarginTop: 140 }} onFocus={e => { if (e.target === e.currentTarget) e.target.scrollIntoView({block: "start"}); }}>
-      <Typography variant="overline" color="text.secondary">Guide updated {['gold','petrolprice','age'].includes(cur.id) ? '13 Dec 2026' : CONTENT_UPDATED}</Typography>{guide.map((s) => (<Box key={s.h} sx={{ mb: 3 }}>
+    {guide && (<Box component="section" id="tool-guide" tabIndex={-1} sx={{ mt: 1, scrollMarginTop: 140 }} onFocus={e => { if (e.target === e.currentTarget) e.target.scrollIntoView({block: "start"}); }}>
+      <Typography variant="overline" color="text.secondary">Guide updated {['gold','petrolprice','age','htmltovideo'].includes(cur.id) ? '13 Dec 2026' : CONTENT_UPDATED}</Typography>{guide.map((s) => (<Box key={s.h} sx={{ mb: 3 }}>
       <Typography variant="h5" component="h2" fontWeight={500} gutterBottom>{s.h}</Typography>
       {s.p.map((para, i) => (<Typography key={i} variant="body1" color="text.secondary" paragraph>{renderGuideText(para)}</Typography>))}
       {s.table && (<Box sx={{ overflowX: 'auto' }}><Table size="small" sx={{ minWidth: Math.max(320, s.table.head.length * 130) }}><TableBody><TableRow>{s.table.head.map((c) => (<TableCell key={c} sx={{ fontWeight: 700 }}>{c}</TableCell>))}</TableRow>{s.table.rows.map((r, ri) => (<TableRow key={ri}>{r.map((c, ci) => (<TableCell key={ci}>{c}</TableCell>))}</TableRow>))}</TableBody></Table></Box>)}
     </Box>))}</Box>)}
-    {cur.id !== 'marla' && cur.faqs && cur.faqs.length > 0 && (<Accordion sx={{ mt: 2 }}><AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>Common questions</Typography></AccordionSummary><AccordionDetails>{cur.faqs.map(([fq, fa]) => (<Typography key={fq} variant="body2" color="text.secondary" paragraph><b>{fq}</b> {fa}</Typography>))}</AccordionDetails></Accordion>)}
-    <Box sx={{ mt: 4 }}>
-      <Typography variant="h6" component="h2" fontWeight={650} gutterBottom>Related tools</Typography>
-      <ToolGrid tools={TOOL_CONTEXT[cur.id].related.map(id => BY_ID[id])} go={go} mdCols={3} />
+    </details>
+    <details><summary>Common questions</summary>
+      {cur.faqs?.map(([question, answer]) => <Box key={question} sx={{ mb: 1.5 }}>
+        <Typography component="h3" fontSize="1rem" fontWeight={600}>{question}</Typography>
+        <Typography color="text.secondary">{answer}</Typography>
+      </Box>)}
+    </details>
+    <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 1, mb: 3 }}>
+      <HelpfulVote key={cur.id} toolId={cur.id} go={go} />
+      <Link variant="body2" href={`/feedback/?tool=${cur.id}`} onClick={(e) => go(e, `/feedback/?tool=${cur.id}`)}>Report a problem</Link>
+    </Box>
+    <Typography variant="subtitle1" component="h2" fontWeight={650} gutterBottom>Related tools</Typography>
+    <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: { xs: '1fr', sm: 'repeat(3,minmax(0,1fr))' } }}>
+      {TOOL_CONTEXT[cur.id].related.map(id => <Button variant="outlined" key={id} component="a" href={`/tools/${BY_ID[id].slug}/`} onClick={e=>go(e,`/tools/${BY_ID[id].slug}/`)} sx={{ fontSize: 14, p: 1.25, borderColor: 'divider', bgcolor: 'background.paper' }}>{showTitle(BY_ID[id]).split(' · ')[0]}</Button>)}
     </Box>
   </Box>);
 
@@ -858,13 +939,18 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
             : route.kind === 'privacy' ? privacyView
             : route.kind === 'feedback' ? feedbackView
             : notFound}
-          {footer}
+          {cur && !query ? <Box component="footer" sx={{ display: 'flex', justifyContent: 'center', gap: 2, flexWrap: 'wrap', mt: 4, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+            {['All tools','About','Contact','Privacy','Feedback'].map((label,i) => {
+              const path = i ? '/' + label.toLowerCase() + '/' : '/';
+              return <Link key={path} href={path} onClick={e => go(e,path)} variant="body2" color="text.secondary" underline="hover">{label}</Link>;
+            })}
+          </Box> : footer}
         </Box>
       </Container>
     </Box>
-    {route.kind !== 'feedback' && (<Fab variant="extended" color="primary" aria-label="Give feedback" onClick={() => navigate(route.kind === 'tool' && cur ? `/feedback/?tool=${cur.id}` : '/feedback/')} sx={{ position: 'fixed', bottom: 16, right: 16, zIndex: 1200, display: { xs: 'none', md: 'inline-flex' } }}>
+    {route.kind !== 'tool' && route.kind !== 'feedback' && (<Fab variant="extended" color="primary" aria-label="Give feedback" onClick={() => navigate(route.kind === 'tool' && cur ? `/feedback/?tool=${cur.id}` : '/feedback/')} sx={{ position: 'fixed', bottom: 16, right: 16, zIndex: 1200, display: { xs: 'none', md: 'inline-flex' } }}>
       <FeedbackIcon sx={{ mr: 1 }} /> Feedback
     </Fab>)}
-    <FeedbackReminder routeKind={route.kind} navigate={navigate} />
+    {route.kind !== 'tool' && <FeedbackReminder routeKind={route.kind} navigate={navigate} />}
   </>);
 }

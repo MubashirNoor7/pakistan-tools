@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
-import { Card, CardContent, Typography, TextField, Box, MenuItem, Alert, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, ToggleButton, ToggleButtonGroup, FormControlLabel, Checkbox } from '@mui/material';
-import { fmt, Hero, Rows } from './shared.jsx';
+import { Typography, TextField, Box, MenuItem, Alert, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, ToggleButton, ToggleButtonGroup, FormControlLabel, Checkbox } from '@mui/material';
+import { ToolPanel as Wrap, fmt, Hero, Rows } from './shared.jsx';
 import { salaryTax, slabFor } from './tax.jsx';
 
-function Wrap({ children, note }) {
-  return (<><Card elevation={2} sx={{ borderRadius: 3 }}><CardContent sx={{ p: 3 }}>{children}</CardContent></Card>{note && <Alert severity="info" sx={{ mt: 2 }}>{note}</Alert>}</>);
-}
+
 function emiAmt(p, annualPct, months) {
   const r = annualPct / 100 / 12;
   if (p <= 0 || months <= 0) return 0;
@@ -42,7 +40,7 @@ export function SalaryCalcTool() {
     <ToggleButtonGroup value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="pakistan">Pakistan (FBR slabs)</ToggleButton><ToggleButton value="generic">Generic (%)</ToggleButton></ToggleButtonGroup>
     <TextField fullWidth label="Gross monthly salary" type="number" value={gross} onChange={(e) => setGross(e.target.value)} sx={{ mb: 2 }} />
     {mode === 'generic' && (<><TextField fullWidth label="Income tax rate (%) - enter your own" type="number" value={tax} onChange={(e) => setTax(e.target.value)} sx={{ mb: 2 }} />
-      <TextField fullWidth label="Other deductions (%) - pension, insurance, etc." type="number" value={other} onChange={(e) => setOther(e.target.value)} /></>)}
+      <TextField fullWidth label="Other deductions (%)" type="number" value={other} onChange={(e) => setOther(e.target.value)} /></>)}
     {g > 0 && mode === 'pakistan' && (<><Hero value={fmt(pkNet) + ' / month'} unit="Estimated net salary (Pakistan)" /><Rows rows={[['Gross monthly', fmt(g)], ['Monthly tax', fmt(pkMonthlyTax)], ['Annual tax', fmt(pkTax)], ['Net annual', fmt(pkNet * 12)], ['Effective rate', fmt(annual > 0 ? (pkTax / annual) * 100 : 0) + '%'], ['Tax slab', slabFor(annual)]]} /></>)}
     {g > 0 && mode === 'generic' && (<><Hero value={fmt(genNet) + ' / month'} unit="Estimated net salary" /><Rows rows={[['Gross monthly', fmt(g)], ['Net annual', fmt(genNet * 12)], ['Tax amount', fmt(g * (parseFloat(tax) || 0) / 100)], ['Other deductions', fmt(g * (parseFloat(other) || 0) / 100)]]} /></>)}
   </Wrap>);
@@ -176,13 +174,13 @@ export function HomeLoanTool() {
     <ToggleButtonGroup value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="emi">EMI calculator</ToggleButton><ToggleButton value="elig">How much can I borrow?</ToggleButton></ToggleButtonGroup>
     {mode === 'emi' && (<><TextField fullWidth label="Property price" type="number" value={price} onChange={(e) => setPrice(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Down payment" type="number" value={down} onChange={(e) => setDown(e.target.value)} sx={{ mb: 2 }} />
-      <TextField fullWidth label="Interest rate (% per year) - example rate, enter your bank's rate" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Annual bank rate (%)" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Loan tenure (years)" type="number" value={years} onChange={(e) => setYears(e.target.value)} />
       {loan > 0 && (<><Hero value={fmt(emi) + ' / month'} unit="Home loan EMI" /><Rows rows={[['Loan amount', fmt(loan)], ['Total paid', fmt(total)], ['Total interest', fmt(total - loan)]]} />
         <Typography variant="subtitle2" sx={{ mt: 2 }}>Amortisation schedule (yearly)</Typography><SchedTable years={sched} /></>)}</>)}
     {mode === 'elig' && (<><TextField fullWidth label="Monthly income" type="number" value={income} onChange={(e) => setIncome(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Existing EMIs (per month)" type="number" value={existing} onChange={(e) => setExisting(e.target.value)} sx={{ mb: 2 }} />
-      <TextField fullWidth label="Interest rate (% per year) - example rate, enter your bank's rate" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Annual bank rate (%)" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Loan tenure (years)" type="number" value={years} onChange={(e) => setYears(e.target.value)} />
       <Typography variant="body2" color="text.secondary" sx={{ mt: 1, mb: 1 }}>Assumes banks allow up to 50% of monthly income for all EMIs combined (FOIR 50%) - check your bank's own limit.</Typography>
       {maxLoan > 0 && (<><Hero value={fmt(maxLoan)} unit="Maximum loan you could borrow" /><Rows rows={[['Monthly income', fmt(parseFloat(income) || 0)], ['Max EMI you can afford', fmt(maxEmi)], ['Existing EMIs', fmt(parseFloat(existing) || 0)]]} /></>)}
@@ -287,13 +285,15 @@ export function CarLoanTool() {
   const payoff = new Date(); payoff.setMonth(payoff.getMonth() + months);
   const terms = [36, 48, 60, 72, 84];
   return (<Wrap note="Estimate only - NOT a bank offer. On-road price includes taxes and registration where applicable; enter the dealer's actual figure. The 10% default is an EXAMPLE rate - enter your bank's rate.">
-    <TextField fullWidth label="Car on-road price" type="number" value={price} onChange={(e) => setPrice(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Down payment" type="number" value={down} onChange={(e) => setDown(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Trade-in value (0 if none)" type="number" value={trade} onChange={(e) => setTrade(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Sales tax (%) - 0 if already in the price" type="number" value={taxPct} onChange={(e) => setTaxPct(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Other fees (registration, etc.)" type="number" value={fees} onChange={(e) => setFees(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Interest rate (% per year) - example rate, enter your bank's rate" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Loan tenure (years)" type="number" value={years} onChange={(e) => setYears(e.target.value)} />
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 2, mb: 2, '& > .MuiTextField-root': { mb: 0 } }}>
+      <TextField fullWidth label="Car on-road price" type="number" value={price} onChange={(e) => setPrice(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Down payment" type="number" value={down} onChange={(e) => setDown(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Trade-in value (0 if none)" type="number" value={trade} onChange={(e) => setTrade(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Sales tax (%) - 0 if already in the price" type="number" value={taxPct} onChange={(e) => setTaxPct(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Other fees (registration, etc.)" type="number" value={fees} onChange={(e) => setFees(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Annual bank rate (%)" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Loan tenure (years)" type="number" value={years} onChange={(e) => setYears(e.target.value)} />
+    </Box>
     {loan > 0 && (<><Hero value={fmt(m) + ' / month'} unit="Car loan EMI" /><Rows rows={[['Loan amount', fmt(loan)], ['Total paid', fmt(total)], ['Total interest', fmt(total - loan)], ['Payoff date', payoff.toDateString()]]} />
       <Typography variant="subtitle2" sx={{ mt: 2 }}>Same car, different terms</Typography>
       <TableContainer><Table size="small"><TableHead><TableRow><TableCell>Term</TableCell><TableCell align="right">EMI / month</TableCell><TableCell align="right">Total interest</TableCell></TableRow></TableHead><TableBody>{terms.map((tm) => { const e = emiAmt(loan, parseFloat(rate) || 0, tm); return (<TableRow key={tm}><TableCell>{tm} months</TableCell><TableCell align="right">{fmt(e)}</TableCell><TableCell align="right">{fmt(e * tm - loan)}</TableCell></TableRow>); })}</TableBody></Table></TableContainer></>)}

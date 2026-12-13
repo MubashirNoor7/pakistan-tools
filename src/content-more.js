@@ -252,10 +252,14 @@ export const CONTENT_MORE = {
     { h: 'Temperature formulas', p: ['Fahrenheit = Celsius × 9 ÷ 5 + 32. Celsius = (Fahrenheit − 32) × 5 ÷ 9. Kelvin = Celsius + 273.15. Example: 25 °C is 77 °F.'] },
   ],
   htmltovideo: [
-    { h: 'How HTML to video works', p: [
-      'Paste HTML and CSS, preview it live, then press Record video. No code? Tap Birthday, Sale or Big title to load a ready animation that plays in its preview card, then press Record video. The tool works out what kind of animation it is: a CSS animation records smooth at 30 or 60 frames per second; a story that plays with JavaScript, for example one with a Play button, records live, and the tool presses Play for you. If your story makes sound with WebAudio, the sound is recorded in the video too. Pick a length under Settings: Auto records the full animation for CSS, 60 seconds for a JavaScript story, and 5 seconds for a still page, or pick 5, 10, 30 or 60 seconds, the full animation, or a custom length. A vertical story, for example a 9:16 phone story, is shown in a vertical preview and comes out as a vertical video. 3D scenes, for example Three.js, are captured too. The tool captures the preview at up to twice the preview size, so the video stays sharp. You can also record in 1080p instead of the default 720p - pick it in the options before you record. You can download the result as MP4 or WebM. Everything runs in your browser.',
+    { h: 'Start a recording', p: [
+      'Paste HTML you trust and select Preview HTML. To try the recorder without writing code, choose a sample instead.',
+      'Check the preview, then select Record video. Keep the tab open. When recording finishes, select Download MP4 or Download WebM.',
     ] },
-    { h: 'Format and browser support', p: ['The video downloads as MP4 in Chrome, Edge and Safari, which plays almost everywhere including WhatsApp and TikTok. Smooth 30 and 60 fps recording is for CSS animations and needs a browser with VideoEncoder, such as a recent Chrome, Edge or Safari. A story that plays with JavaScript records live at the frame rate you pick, with sound when the story makes sound with WebAudio; the picture updates as fast as the page allows. A CSS animation records picture only, with no sound. If your browser cannot make MP4, the tool saves WebM instead.'] },
+    { h: 'Adjust the output', p: [
+      'Open Video settings to change format, resolution, frame rate or duration. Auto uses one CSS animation cycle, 60 seconds for a JavaScript story or 5 seconds for a still page.',
+      'MP4 support varies by browser. Try WebM if MP4 is unavailable. External images, fonts and audio may not be captured. Check a short clip first.',
+    ] },
   ],
   petrolprice: [
     { h: 'How petrol prices work in Pakistan', p: [

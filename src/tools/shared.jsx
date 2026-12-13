@@ -1,7 +1,7 @@
 // Tiny shared helpers used by the tool modules (kept small on purpose: this file
 // is the only tool code the home page loads up front).
 import React, { useState, useRef } from 'react';
-import { Box, Typography, List, ListItem, ListItemText, Button, TextField } from '@mui/material';
+import { Card, CardContent, Box, Typography, List, ListItem, ListItemText, Button, TextField } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 export const fmt = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
 // Thousand separators for a digits-only string: '1000000' -> '1,000,000'.
@@ -36,11 +36,27 @@ export function CopyResultButton({ text }) {
   return (<><Button size="small" variant="outlined" onClick={onCopy} sx={{ mt: 1.5 }}>{copied ? 'Copied' : 'Copy result'}</Button>{failed && <Typography role="status" sx={{ userSelect: 'all' }}>Select and copy: {text}</Typography>}</>);
 }
 
+export function ToolPanel({ children, note }) {
+  return <Card elevation={0}><CardContent>
+    {children}
+    {note && <Box component="details" sx={{ '&:last-child': { mt: 2, mb: 0 } }}>
+      <summary>Notes and limits</summary>
+      <Typography component="div" variant="body2" color="text.secondary">{note}</Typography>
+    </Box>}
+  </CardContent></Card>;
+}
+
 export function Hero({ value, unit, eq }) {
   const text = value + (unit ? ' ' + unit : '') + (eq ? ' (' + eq + ')' : '');
   return (<Box textAlign="center" sx={{ py: 3, px: 2, my: 2, borderRadius: '16px', overflowWrap: 'anywhere', border: '1px solid', borderColor: theme => alpha(theme.palette.primary.main, 0.2), bgcolor: theme => alpha(theme.palette.primary.main, 0.075) }}><Typography component="p" variant="h3" fontWeight={720} color="primary.main" sx={{ fontVariantNumeric: 'tabular-nums', fontSize: { xs: '1.7rem', sm: '2.3rem' }, letterSpacing: '-0.035em', mb: 0.75 }}>{value}</Typography><Typography color="text.secondary">{unit}</Typography>{eq && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{eq}</Typography>}<CopyResultButton text={text} /></Box>);
 }
-export function Rows({ rows }) {
+export function Rows({ rows, expanded = false }) {
+  if (!expanded && rows.length > 4) {
+    return <><Rows rows={rows.slice(0, 3)} expanded />
+      <details><summary>More details ({rows.length - 3})</summary>
+        <Rows rows={rows.slice(3)} expanded />
+      </details></>;
+  }
   return (<List disablePadding>{rows.map(([k, v], i) => (<ListItem key={k + '-' + i} sx={{ gap: 2, overflowWrap: 'anywhere', '& > .MuiListItemText-root': { minWidth: '35%' } }} disableGutters divider={i < rows.length - 1}><ListItemText primary={k} primaryTypographyProps={{ color: 'text.secondary' }} /><Typography fontWeight={600} sx={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums', minWidth: 0 }}>{v}</Typography></ListItem>))}</List>);
 }
 

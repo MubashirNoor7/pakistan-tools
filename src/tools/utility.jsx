@@ -1,11 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { RATES, fuelAgeDays } from '../rates.js';
-import { Card, CardContent, Typography, TextField, Box, MenuItem, ToggleButton, ToggleButtonGroup, Alert, Button, Link, Slider } from '@mui/material';
-import { fmt, Hero, Rows } from './shared.jsx';
+import { Typography, TextField, Box, MenuItem, ToggleButton, ToggleButtonGroup, Alert, Button, Slider } from '@mui/material';
+import { ToolPanel as Wrap, fmt, Hero, Rows } from './shared.jsx';
 
-function Wrap({ children, note }) {
-  return (<><Card elevation={2} sx={{ borderRadius: 3 }}><CardContent sx={{ p: 3 }}>{children}</CardContent></Card>{note && <Alert severity="info" sx={{ mt: 2 }}>{note}</Alert>}</>);
-}
+
 // Electricity 2026 - NEPRA SRO 279(I)/2026, effective 12 Feb 2026. Key correction:
 // Protected = slab-by-slab (telescopic) up to 200 units. Unprotected = rate of the slab reached
 // applied to EVERY unit (not telescopic). Lifeline = up to 100 units, no fixed charge.
@@ -29,9 +27,11 @@ export function ElectricityTool() {
     <TextField select fullWidth label="DISCO" value={disco} onChange={(e) => setDisco(e.target.value)} sx={{ mb: 2 }}>{['LESCO', 'K-Electric', 'IESCO', 'GEPCO', 'FESCO', 'MEPCO', 'PESCO', 'HESCO', 'SEPCO', 'QESCO'].map((d) => (<MenuItem key={d} value={d}>{d}</MenuItem>))}</TextField>
     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>NEPRA's base tariff is uniform across DISCOs - changing DISCO does NOT change the rate, it only labels your bill. That is why the calculation stays the same.</Typography>
     <ToggleButtonGroup value={cat} exclusive fullWidth onChange={(_, nv) => nv && setCat(nv)} sx={{ mb: 2 }}><ToggleButton value="lifeline">Lifeline</ToggleButton><ToggleButton value="protected">Protected</ToggleButton><ToggleButton value="unprotected">Unprotected</ToggleButton></ToggleButtonGroup>
-    <TextField fullWidth label="Units used (kWh)" type="number" value={units} onChange={(e) => setUnits(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Sanctioned load (kW) - for fixed charge" type="number" value={load} onChange={(e) => setLoad(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Fuel Price Adjustment (Rs per unit, 0 if unknown)" type="number" value={fpa} onChange={(e) => setFpa(e.target.value)} />
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 2, mb: 2, '& > .MuiTextField-root': { mb: 0 } }}>
+      <TextField fullWidth label="Units used (kWh)" type="number" value={units} onChange={(e) => setUnits(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Sanctioned load (kW) - for fixed charge" type="number" value={load} onChange={(e) => setLoad(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Fuel adjustment (Rs/unit)" type="number" value={fpa} onChange={(e) => setFpa(e.target.value)} />
+    </Box>
     {u > 0 && (<><Hero value={'Rs ' + fmt(total)} unit="Estimated total bill (incl. 18% GST)" eq={`${fmt(u)} units · ${disco} · ${cat}`} /><Rows rows={[...parts, ['Fixed charge', 'Rs ' + fmt(fixed)], ['FPA', 'Rs ' + fmt(fpaAmt)], ['GST (18%)', 'Rs ' + fmt(gst)]]} /></>)}
     {note && <Typography variant="body2" color="warning.main" sx={{ mt: 2 }}>{note}</Typography>}
     <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Checks: Protected 150 units = 100×10.54 + 50×13.01 = Rs 1,704.50 energy. Unprotected 150 units = 150×28.91 = Rs 4,336.50 energy.</Typography>
@@ -67,8 +67,10 @@ export function GasTool() {
     <TextField select fullWidth label="Gas utility" value={utility} onChange={(e) => setUtility(e.target.value)} sx={{ mb: 2 }}>{['SNGPL', 'SSGC'].map((u) => (<MenuItem key={u} value={u}>{u}</MenuItem>))}</TextField>
     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>SNGPL and SSGC charge the same domestic slabs - changing the utility does not change the rate, it only labels your bill.</Typography>
     <ToggleButtonGroup value={cat} exclusive fullWidth onChange={(_, nv) => nv && setCat(nv)} sx={{ mb: 2 }}><ToggleButton value="protected">Protected</ToggleButton><ToggleButton value="nonprotected">Non-protected</ToggleButton></ToggleButtonGroup>
-    <TextField fullWidth label="Gas used this month (hm3)" type="number" value={hm3} onChange={(e) => setHm3(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="GCV factor (MMBTU per hm3, from your bill)" type="number" value={gcv} onChange={(e) => setGcv(e.target.value)} />
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 2, mb: 2, '& > .MuiTextField-root': { mb: 0 } }}>
+      <TextField fullWidth label="Gas used this month (hm3)" type="number" value={hm3} onChange={(e) => setHm3(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="GCV factor (MMBTU per hm3, from your bill)" type="number" value={gcv} onChange={(e) => setGcv(e.target.value)} />
+    </Box>
     {use > 0 && factor > 0 && (<><Hero value={'Rs ' + fmt(total)} unit="Estimated monthly gas bill (incl. 18% GST)" eq={`${fmt(use)} hm3 = ${fmt(mmbtu)} MMBTU · ${utility} · ${cat === 'protected' ? 'Protected' : 'Non-protected'}`} /><Rows rows={[...parts, ['Energy charge', 'Rs ' + fmt(energy)], ['Fixed charge', 'Rs ' + fmt(fixed)], ['Meter rent', 'Rs ' + fmt(meter)], ['GST (18%)', 'Rs ' + fmt(gst)]]} /></>)}
     {note && <Typography variant="body2" color="warning.main" sx={{ mt: 2 }}>{note}</Typography>}
     <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Check: non-protected 1.0 hm3 at 3.5 MMBTU per hm3 = energy Rs 3,535 + fixed Rs 1,500 + meter Rs 40 = Rs 5,075 + 18% GST Rs 913.50 = Rs 5,988.50.</Typography>
@@ -83,9 +85,11 @@ export function FuelTool() {
     <ToggleButtonGroup value={fuel} exclusive fullWidth onChange={(_, nv) => { if (nv) { edited.current = true; setFuel(nv); setRate(nv === 'petrol' ? String(fetched ? fetched.petrol : RATES.petrol) : String(fetched ? fetched.diesel : RATES.diesel)); } }} sx={{ mb: 2 }}><ToggleButton value="petrol">Petrol</ToggleButton><ToggleButton value="diesel">Diesel</ToggleButton></ToggleButtonGroup>
     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Default rate date: {rateDate} - {rateSrc}. {fuelAgeDays(rateDate) > 15 ? 'Warning: this rate is more than 15 days old and may be out of date - enter today\'s OGRA rate.' : 'You can adjust the price per litre below.'}</Typography>
     <ToggleButtonGroup value={roundTrip ? 'round' : 'one'} exclusive fullWidth onChange={(_, nv) => nv && setRoundTrip(nv === 'round')} sx={{ mb: 2 }}><ToggleButton value="one">One way</ToggleButton><ToggleButton value="round">Round trip (there and back)</ToggleButton></ToggleButtonGroup>
-    <TextField fullWidth label="Distance (km, one way)" type="number" value={dist} onChange={(e) => setDist(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Mileage (km per litre)" type="number" value={mile} onChange={(e) => setMile(e.target.value)} sx={{ mb: 2 }} />
-    <TextField fullWidth label="Fuel rate (Rs per litre)" type="number" value={rate} onChange={(e) => { edited.current = true; setRate(e.target.value); }} />
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 2, mb: 2, '& > .MuiTextField-root': { mb: 0 } }}>
+      <TextField fullWidth label="Distance (km, one way)" type="number" value={dist} onChange={(e) => setDist(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Mileage (km per litre)" type="number" value={mile} onChange={(e) => setMile(e.target.value)} sx={{ mb: 2 }} />
+      <TextField fullWidth label="Fuel rate (Rs per litre)" type="number" value={rate} onChange={(e) => { edited.current = true; setRate(e.target.value); }} />
+    </Box>
     {d > 0 && m > 0 && r > 0 && (<><Hero value={'Rs ' + fmt(cost)} unit="Trip fuel cost" /><Rows rows={[['Fuel needed', fmt(litres) + ' litres'], ['Rate', 'Rs ' + fmt(r) + ' / litre'], ['Distance', fmt(effD) + ' km' + (roundTrip ? ' (round trip: 2 × ' + fmt(d) + ' km)' : ' (one way)')]]} /></>)}
   </Wrap>);
 }
@@ -121,8 +125,9 @@ export function PetrolPriceTool() {
         <Typography sx={{ fontWeight: 700, fontSize: '1.35rem', overflowWrap: 'anywhere' }}>Rs {fmt(volume * rates[type])}</Typography>
       </Box>) : <Typography>Enter litres greater than zero.</Typography>}
     </Box>
-    <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>Historical rates · 2–7 November 2026</Typography>
-    <Rows rows={FUEL_WEEK.map(([d, p, ds]) => [d, 'Petrol ' + p + ' · Diesel ' + ds])} />
+    <details><summary>Historical prices · 2–7 Nov 2026</summary>
+      <Rows expanded rows={FUEL_WEEK.map(([d, p, ds]) => [d, 'Petrol ' + p + ' · Diesel ' + ds])} />
+    </details>
     <Box sx={{ mt: 2 }}><Button variant="outlined" component="a" href="/tools/fuel-trip-cost-calculator-pakistan-ogra/">Work out a trip's fuel cost</Button></Box>
   </Wrap>);
 }
@@ -161,11 +166,10 @@ function FileTool({ from, to, mime, ext, quality = 0.92, batch = false, controls
     setBusy(false);
   };
   return (<Wrap note="Private by design - your files never leave your device. Conversion runs in your browser only, nothing is uploaded to a server.">
-    {controls && <Box sx={{ mb: 2 }}>{controls}</Box>}
-    <Button variant="contained" component="label" fullWidth sx={{ mb: 2 }}>{busy ? 'Converting…' : `Choose ${from} file${batch ? 's (up to 50)' : ''}`}<input type="file" hidden multiple={batch} accept="image/*" onChange={(e) => onFiles(e.target.files)} /></Button>
+    {controls && <details><summary>Image quality</summary>{controls}</details>}
+    <Button variant="contained" component="label" fullWidth disabled={busy} sx={{ mb: 2, minHeight: 58, boxShadow: 'none' }}>{busy ? 'Converting…' : `Choose ${from} file${batch ? 's (up to 50)' : ''}`}<input type="file" hidden multiple={batch} accept="image/*" onChange={(e) => onFiles(e.target.files)} /></Button>
     {err && <Alert severity="warning" sx={{ mb: 2 }}>{err}</Alert>}
     {items.length > 0 && (<Box>{items.map((it, i) => (<Box key={it.name + i} display="flex" alignItems="center" gap={1} sx={{ mb: 1 }}><Typography variant="body2" sx={{ flexGrow: 1 }}>{it.name}</Typography>{it.url ? <Button size="small" variant="outlined" href={it.url} download={it.name}>Download {to.toUpperCase()}</Button> : <Typography variant="body2" color="warning.main">{it.error}</Typography>}</Box>))}</Box>)}
-    {!items.length && !err && <Typography variant="body2" color="text.secondary">Select {batch ? 'one or more' : 'a'} {from} file{batch ? 's' : ''}. {batch ? 'Each file converts and downloads separately.' : 'The converted file downloads to your device.'}</Typography>}
   </Wrap>);
 }
 export function HeicTool() { return <FileTool from="HEIC" to="jpg" mime="image/jpeg" ext="jpg" quality={0.92} batch />; }

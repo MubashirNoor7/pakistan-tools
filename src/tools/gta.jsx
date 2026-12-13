@@ -43,12 +43,10 @@
 // 12 months); GTA V console 17 Sep 2013 -> PC 14 Apr 2015 (about
 // 19 months). Pachter (Wedbush, via BBC) about 6-7 months.
 import React, { useState, useEffect } from 'react';
-import { Card, CardContent, Typography, TextField, Box, MenuItem, ToggleButton, ToggleButtonGroup, Alert, Button, Checkbox, FormControlLabel, Table, TableBody, TableRow, TableCell } from '@mui/material';
-import { fmt, Hero, Rows } from './shared.jsx';
+import { Typography, TextField, Box, MenuItem, ToggleButton, ToggleButtonGroup, Alert, Button, Checkbox, FormControlLabel, Table, TableBody, TableRow, TableCell } from '@mui/material';
+import { ToolPanel as Wrap, fmt, Hero, Rows } from './shared.jsx';
 
-function Wrap({ children, note }) {
-  return (<><Card elevation={2} sx={{ borderRadius: 3 }}><CardContent sx={{ p: 3 }}>{children}</CardContent></Card>{note && <Alert severity="info" sx={{ mt: 2 }}>{note}</Alert>}</>);
-}
+
 
 const USD_RATE = 277;
 const COUNTRIES = {

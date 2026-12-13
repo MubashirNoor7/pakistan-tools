@@ -3,9 +3,7 @@ import { Card, CardContent, Typography, TextField, Box, ToggleButton, ToggleButt
 import { alpha } from '@mui/material/styles';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
-function Wrap({ children, note }) {
-  return (<><Card elevation={2} sx={{ borderRadius: 3 }}><CardContent sx={{ p: 3 }}>{children}</CardContent></Card>{note && <Alert severity="info" sx={{ mt: 2 }}>{note}</Alert>}</>);
-}
+
 
 // HTML to Video (Code to Video) - everything runs in the browser, nothing is uploaded.
 // The preview runs in a sandboxed iframe. Recording snapshots the preview with
@@ -280,7 +278,13 @@ function detectPortrait(doc, iw, ih) {
 }
 
 export function HtmlToVideoTool() {
-  const [code, setCode] = useState(SAMPLE);
+  const [code, setCode] = useState('');
+  const [draft, setDraft] = useState('');
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [extension, setExtension] = useState('');
+  const outputRef = useRef(null);
+  const previewRef = useRef(null);
   const [duration, setDuration] = useState('auto'); // 'auto', 'full', 'custom', or seconds
   const [customSeconds, setCustomSeconds] = useState('10');
   const [fps, setFps] = useState('30');
@@ -337,7 +341,7 @@ export function HtmlToVideoTool() {
     try {
       const ar = detectPortrait(doc, iframe.clientWidth, iframe.clientHeight);
       if (ar > 0) {
-        const w = 360;
+        const w = Math.min(360, iframe.parentElement?.clientWidth || 360);
         const h = Math.min(resolution === '1080' ? 1080 : 720, Math.max(360, Math.round(w / ar)));
         setPreviewSize((prev) => (prev && prev.w === w && prev.h === h ? prev : { w, h }));
       } else {
@@ -346,6 +350,7 @@ export function HtmlToVideoTool() {
     } catch { /* ignore */ }
   };
   const onPreviewLoad = () => {
+    setReady(true);
     setPreviewTick((t) => t + 1);
     checkPortrait();
   };
@@ -406,9 +411,10 @@ export function HtmlToVideoTool() {
     } catch { snapFailedRef.current = true; }
     if (!first) return null;
     const canvas = canvasRef.current;
-    let cw = first.width, ch = first.height;
-    const longest = Math.max(cw, ch);
-    if (longest > 1920) { const k = 1920 / longest; cw = Math.round(cw * k); ch = Math.round(ch * k); }
+    // Keep the chosen output size independent of the responsive preview.
+    const k = (resolution === '1080' ? 1920 : 1280) / Math.max(first.width, first.height);
+    const cw = Math.max(2, 2 * Math.round(first.width * k / 2));
+    const ch = Math.max(2, 2 * Math.round(first.height * k / 2));
     canvas.width = cw; canvas.height = ch;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = 'white'; ctx.fillRect(0, 0, cw, ch);
@@ -581,7 +587,7 @@ export function HtmlToVideoTool() {
 
   const startRecording = async () => {
     setError('');
-    if (videoUrl) { URL.revokeObjectURL(videoUrl); setVideoUrl(''); }
+    if (videoUrl) setVideoUrl('');
     setResultInfo('');
     setProgress('');
     if (!code.trim()) { setError('Paste some HTML code first.'); return; }
@@ -667,95 +673,87 @@ export function HtmlToVideoTool() {
     setRecording(false);
     setProgress('');
     if (!result) return;
+    setExtension(result.blob.type.includes('mp4') ? 'mp4' : 'webm');
     setVideoUrl(URL.createObjectURL(result.blob));
     setResultInfo(result.info);
     if (snapFailedRef.current) setError('Some frames could not be captured. External images and fonts may not appear in the video.');
     else if (usedClassic && d.kind === 'css' && VIDEO_ENCODER_SUPPORTED && format === 'mp4') setError('Smooth recording did not work here, so this video was recorded in real time at ' + fpsNum + ' fps. Try Chrome or Edge for smooth recording.');
   };
 
-  // One plain line saying what will happen when Record is pressed. No jargon.
-  const summary = (() => {
-    const doc = previewDoc();
-    if (!doc || !doc.body) return '';
-    const total = resolveDuration(doc);
-    const smoothOn = det.kind === 'css' && VIDEO_ENCODER_SUPPORTED && format === 'mp4';
-    if (det.kind === 'css' && smoothOn) {
-      const frames = Math.round(total * (parseInt(fps, 10) || 30));
-      const est = frames * 0.12;
-      return 'Your video: about ' + total + ' seconds, smooth ' + fps + ' fps, ' + resolution + 'p. Recording takes about ' + (est >= 60 ? Math.round(est / 60) + ' minutes' : Math.max(5, Math.round(est)) + ' seconds') + '.';
-    }
-    if (det.kind === 'css') return 'Your video: ' + total + ' seconds, recorded live at ' + fps + ' fps, ' + resolution + 'p. Recording takes ' + total + ' seconds.';
-    if (det.kind === 'js') {
-      return 'Your story plays live: ' + total + ' seconds at ' + fps + ' fps, ' + resolution + 'p. Recording takes ' + total + ' seconds.'
-        + (/AudioContext/i.test(code) ? ' With sound.' : '')
-        + (det.playButton && startFrom === 'start' ? ' It presses Play for you.' : '')
-        + (det.playButton && startFrom === 'current' ? ' Press Play in the preview first if the story has not started.' : '');
-    }
-    return 'No animation in your code: ' + total + ' seconds of still video, ' + resolution + 'p.';
-  })();
   const mp4Disabled = det.kind === 'css' ? !CAN_MAKE_MP4 : !MP4_SUPPORTED;
-
-  // Layout follows the professional video-maker pattern (VEED / Kapwing /
-  // Clipchamp, checked 17 Nov 2026): one big preview in the centre, a
-  // numbered 3-step strip on top, visual template cards instead of text
-  // buttons, one big Record button, and everything else behind a single
-  // Settings disclosure. The code box sits below the preview, compact.
-  const templateCards = [{ name: 'Birthday wish', code: TEMPLATES.birthday }, { name: 'Sale - 50% off', code: TEMPLATES.sale }, { name: 'Big title', code: TEMPLATES.title }];
-  return (<Wrap>
-    <Box sx={{ display: 'flex', gap: 1, mb: 1, flexWrap: 'wrap' }}>
-      {['Paste your code or pick a template', 'Preview it live', 'Record and download'].map((s, i) => (
-        <Box key={s} sx={{ flex: '1 1 140px', display: 'flex', alignItems: 'center', gap: 1, bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08), borderRadius: 2, px: 1.5, py: 1 }}>
-          <Typography fontWeight={500} color="primary.main">{i + 1}</Typography>
-          <Typography variant="body2" fontWeight={600}>{s}</Typography>
+  const locked = busy || recording;
+  const dirty = code !== draft;
+  const invalidTime = duration === 'custom' && (!Number.isInteger(Number(customSeconds)) || Number(customSeconds) < 1 || Number(customSeconds) > 120);
+  useEffect(() => {
+    if (ready && !locked && mp4Disabled && format === 'mp4') setFormat('webm');
+  }, [ready, locked, mp4Disabled, format]);
+  useEffect(() => () => { if (videoUrl) URL.revokeObjectURL(videoUrl); }, [videoUrl]);
+  useEffect(() => () => { stopRef.current = true; }, []);
+  useEffect(() => { if (videoUrl) outputRef.current?.focus(); }, [videoUrl]);
+  const preview = (source) => {
+    if (locked || !source.trim()) return;
+    if (duration === 'full' && code !== source) setDuration('auto');
+    setError(''); setPaused(false); setReady(false);
+    if (source === code) restartPreview();
+    else { setPreviewSize(null); setCode(source); }
+    if (window.innerWidth < 900) previewRef.current?.scrollIntoView({ block: 'start' });
+  };
+  const example = (source) => {
+    if (draft.trim() && draft !== source && ![SAMPLE, ...Object.values(TEMPLATES)].includes(draft)
+      && !window.confirm('Replace your current HTML with this example?')) return;
+    setDraft(source); preview(source);
+  };
+  const record = async () => {
+    if (locked || dirty || !ready || !code.trim() || invalidTime) return;
+    setBusy(true);
+    try { await startRecording(); }
+    catch { setError('Recording failed. Try a shorter clip or choose WebM.'); setRecording(false); }
+    finally { setBusy(false); }
+  };
+  const action = { minHeight: 48, fontSize: 16, borderRadius: '12px', boxShadow: 'none' };
+  const heading = { display: 'flex', alignItems: 'center', gap: 1, fontWeight: 700, fontSize: '1.1rem' };
+  const step = { display: 'inline-grid', placeItems: 'center', bgcolor: 'primary.main', color: 'primary.contrastText', fontSize: 14, width: 26, height: 26, borderRadius: '50%' };
+  return (<Card elevation={0}><CardContent>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,0.9fr) minmax(0,1.1fr)' }, gap: { xs: 3, md: 3.5 } }}>
+      <Box>
+        <Typography component="h2" sx={{ ...heading, mb: 1.75 }}><Box component="span" sx={step}>1</Box>Paste HTML</Typography>
+        <Box component="textarea" aria-label="HTML code" placeholder="Paste your HTML and CSS here…" spellCheck={false} value={draft} disabled={locked}
+          onChange={e => { setDraft(e.target.value); setError(''); }}
+          sx={{ display: 'block', width: '100%', height: { xs: 167, md: 248 }, resize: 'vertical', borderRadius: '13px', border: '1px solid', borderColor: 'divider', bgcolor: 'background.default', color: 'text.primary', font: '14px/1.55 ui-monospace, monospace', p: 2, boxSizing: 'border-box', '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' } }} />
+        <Typography variant="body2" color="text.secondary" sx={{ my: 1 }}>Only preview code you trust. Scripts can run.</Typography>
+        <Button fullWidth variant={dirty || !code ? 'contained' : 'outlined'} disabled={locked || !draft.trim()} onClick={() => preview(draft)} sx={action}>{code ? (dirty ? 'Update preview' : 'Replay preview') : 'Preview HTML'}</Button>
+        <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75 }}>
+          <Typography variant="body2" color="text.secondary">Try a sample</Typography>
+          {[[TEMPLATES.birthday,'Birthday'],[TEMPLATES.sale,'Sale'],[TEMPLATES.title,'Title'],[SAMPLE,'Motion']].map(([source,label]) => <Button key={label} disabled={locked} variant="outlined" size="small" onClick={() => example(source)} sx={{ minWidth: 0, px: 1.25 }}>{label}</Button>)}
         </Box>
-      ))}
-    </Box>
-    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>Free · No sign-up · Nothing leaves your browser · MP4 video</Typography>
-    <Typography variant="body2" color="text.secondary" gutterBottom>Start from a template - tap one to load it</Typography>
-    <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' }, mb: 2 }}>
-      {templateCards.map((t) => (
-        <Card key={t.name} elevation={code === t.code ? 2 : 0} sx={{ cursor: 'pointer', border: '2px solid', borderColor: code === t.code ? 'primary.main' : 'divider', borderRadius: 2, overflow: 'hidden' }} onClick={() => setCode(t.code)}>
-          <Box sx={{ height: 120, overflow: 'hidden' }}>
-            <iframe title={t.name + ' preview'} sandbox="allow-scripts" srcDoc={t.code} style={{ width: 400, height: 240, border: 0, display: 'block', background: 'white', transform: 'scale(0.5)', transformOrigin: '0 0', pointerEvents: 'none' }} />
-          </Box>
-          <Typography variant="body2" fontWeight={500} sx={{ p: 1.5 }}>{t.name}</Typography>
-        </Card>
-      ))}
-    </Box>
-    <Typography variant="subtitle1" fontWeight={500} gutterBottom>Live preview</Typography>
-    <Box sx={{ mb: 1, border: '1px solid', borderColor: 'divider', borderRadius: 2, overflow: 'hidden' }}>
-      <iframe ref={iframeRef} title="HTML preview" sandbox="allow-scripts allow-same-origin" srcDoc={previewCode} onLoad={onPreviewLoad} style={{ width: previewSize ? previewSize.w : '100%', height: previewSize ? previewSize.h : 400, border: 0, display: 'block', background: 'white', margin: previewSize ? '0 auto' : undefined }} />
-    </Box>
-    <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
-      {paused
-        ? <Button size="small" variant="outlined" onClick={playPreview}>Play preview</Button>
-        : <Button size="small" variant="outlined" onClick={pausePreview}>Pause preview</Button>}
-      <Button size="small" variant="outlined" onClick={restartPreview}>Restart from beginning</Button>
-    </Box>
-    {recording
-      ? (<><Button fullWidth variant="contained" color="error" size="large" sx={{ mb: 1, py: 1.5, fontSize: 17 }} onClick={() => { stopRef.current = true; }}>Stop recording</Button>
-        <Typography variant="body2" color="text.secondary" align="center" sx={{ mb: 2 }}>{progress || ('Recording... ' + secondsLeft + 's left. Keep this tab open.')}</Typography></>)
-      : (<Button fullWidth variant="contained" size="large" sx={{ mb: 1, py: 1.5, fontSize: 17 }} onClick={startRecording}>Record video</Button>)}
-    {summary && <Typography variant="body1" sx={{ mb: 2 }}>{summary}</Typography>}
-    {error && <Alert severity="warning" sx={{ mb: 2 }}>{error}</Alert>}
-    <Accordion defaultExpanded sx={{ mb: 2 }}>
-      <AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>Your code - paste or edit</Typography></AccordionSummary>
-      <AccordionDetails><TextField fullWidth multiline rows={6} label="Your HTML code (inline CSS allowed)" value={code} onChange={(e) => setCode(e.target.value)} sx={{ '& textarea': { fontFamily: 'monospace', fontSize: 13 } }} /></AccordionDetails>
-    </Accordion>
-    <Accordion sx={{ mb: 2 }}>
-      <AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={500}>Settings - smoothness, length, quality</Typography></AccordionSummary>
+      </Box>
+      <Box ref={previewRef} sx={{ scrollMarginTop: '138px' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.75 }}>
+          <Typography component="h2" sx={heading}><Box component="span" sx={step}>2</Box>Preview &amp; record</Typography>
+          {ready && !dirty && det.kind === 'css' && <Button disabled={locked} sx={{ my: -1 }} onClick={paused ? playPreview : pausePreview}>{paused ? 'Play' : 'Pause'}</Button>}
+        </Box>
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', placeItems: 'center', mb: 1.5, bgcolor: '#102931', color: '#e0f5f0', borderRadius: '14px', overflow: 'hidden', minHeight: { xs: 165, md: 248 } }}>
+          {code ? <iframe ref={iframeRef} title="HTML preview" sandbox="allow-scripts allow-same-origin" srcDoc={previewCode} onLoad={onPreviewLoad} style={{ width: previewSize ? previewSize.w : '100%', maxWidth: '100%', height: previewSize ? previewSize.h : 'auto', aspectRatio: previewSize ? undefined : '16 / 9', border: 0, display: 'block', background: 'white' }} /> :
+            <Box sx={{ textAlign: 'center', p: 2 }}>
+              <svg aria-hidden="true" width="50" height="50" viewBox="0 0 48 48" fill="none"><rect x="3" y="8" width="42" height="32" rx="7" stroke="#84cfc1" strokeWidth="2"/><path d="M20 17v14l12-7z" fill="#84cfc1"/></svg>
+              <Typography variant="body2" sx={{ mt: 1 }}>Your preview will appear here</Typography>
+            </Box>}
+        </Box>
+        {dirty && code && <Typography role="status" variant="body2" sx={{ mb: 1 }}>Code changed. Update the preview before recording.</Typography>}
+    <Accordion elevation={0} disabled={locked} disableGutters sx={{ mb: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider', '&:before': { display: 'none' } }}>
+      <AccordionSummary expandIcon={<ExpandMoreIcon />}><Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', width: '100%', pr: 1, gap: 0.5 }}><Typography fontWeight={600}>Video settings</Typography><Typography variant="body2" color="text.secondary">{format.toUpperCase()} · {resolution}p · {fps} fps · {duration === 'auto' && !ready ? 'Auto' : resolveDuration(previewDoc()) + 's'}</Typography></Box></AccordionSummary>
       <AccordionDetails>
-        <Typography variant="body2" color="text.secondary" gutterBottom>Video smoothness (frames per second)</Typography>
+        <Typography variant="body2" color="text.secondary" gutterBottom>Frame rate</Typography>
         <ToggleButtonGroup value={fps} exclusive fullWidth onChange={(_, nv) => nv && setFps(nv)} sx={{ mb: 2 }}>
-          <ToggleButton value="10">10 fps</ToggleButton><ToggleButton value="30">30 fps - smooth</ToggleButton><ToggleButton value="60">60 fps - smoothest</ToggleButton>
+          <ToggleButton value="10">10 fps</ToggleButton><ToggleButton value="30">30 fps</ToggleButton><ToggleButton value="60">60 fps</ToggleButton>
         </ToggleButtonGroup>
         <Typography variant="body2" color="text.secondary" gutterBottom>Video quality</Typography>
         <ToggleButtonGroup value={resolution} exclusive fullWidth onChange={(_, nv) => nv && setResolution(nv)} sx={{ mb: 2 }}>
-          <ToggleButton value="720">720p</ToggleButton><ToggleButton value="1080">1080p - sharper</ToggleButton>
+          <ToggleButton value="720">720p</ToggleButton><ToggleButton value="1080">1080p</ToggleButton>
         </ToggleButtonGroup>
-        <Typography variant="body2" color="text.secondary" gutterBottom>Video length</Typography>
+        <Typography variant="body2" color="text.secondary" gutterBottom>Duration</Typography>
         <ToggleButtonGroup value={duration} exclusive fullWidth onChange={(_, nv) => nv && setDuration(nv)} sx={{ mb: 1, flexWrap: 'wrap' }}>
-          <ToggleButton value="auto">Auto - recommended</ToggleButton><ToggleButton value="5">5 seconds</ToggleButton><ToggleButton value="10">10 seconds</ToggleButton><ToggleButton value="30">30 seconds</ToggleButton><ToggleButton value="60">60 seconds</ToggleButton>
+          <ToggleButton value="auto">Auto</ToggleButton><ToggleButton value="5">5 seconds</ToggleButton><ToggleButton value="10">10 seconds</ToggleButton><ToggleButton value="30">30 seconds</ToggleButton><ToggleButton value="60">60 seconds</ToggleButton>
           {det.kind === 'css' && <ToggleButton value="full">Full animation</ToggleButton>}<ToggleButton value="custom">Custom</ToggleButton>
         </ToggleButtonGroup>
         {duration === 'custom' && (<TextField label="Seconds (1 to 120)" type="number" value={customSeconds} onChange={(e) => setCustomSeconds(e.target.value)} inputProps={{ min: 1, max: 120 }} size="small" sx={{ mb: 1, width: 220 }} />)}
@@ -763,25 +761,30 @@ export function HtmlToVideoTool() {
         {duration === 'auto' && <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Auto picks the length: full animation for CSS, 60 seconds for a JavaScript story, 5 seconds for a still page.</Typography>}
         <Typography variant="body2" color="text.secondary" gutterBottom>Start recording</Typography>
         <ToggleButtonGroup value={startFrom} exclusive fullWidth onChange={(_, nv) => nv && setStartFrom(nv)} sx={{ mb: 1 }}>
-          <ToggleButton value="start">From the beginning</ToggleButton><ToggleButton value="current">From where it is now</ToggleButton>
+          <ToggleButton value="start">Beginning</ToggleButton><ToggleButton value="current">Current frame</ToggleButton>
         </ToggleButtonGroup>
         <Typography variant="body2" color="text.secondary" gutterBottom>Video format</Typography>
         <ToggleButtonGroup value={format} exclusive fullWidth onChange={(_, nv) => nv && setFormat(nv)} sx={{ mb: 2 }}>
-          <ToggleButton value="mp4" disabled={mp4Disabled}>MP4 - plays everywhere</ToggleButton><ToggleButton value="webm">WebM</ToggleButton>
+          <ToggleButton value="mp4" disabled={mp4Disabled}>MP4</ToggleButton><ToggleButton value="webm">WebM</ToggleButton>
         </ToggleButtonGroup>
         {!CAN_MAKE_MP4 && <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Your browser cannot make MP4, so WebM is used.</Typography>}
         {det.kind !== 'css' && !MP4_SUPPORTED && CAN_MAKE_MP4 && <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Your browser records WebM for live stories. MP4 needs Chrome, Edge or Safari.</Typography>}
         {format === 'webm' && VIDEO_ENCODER_SUPPORTED && det.kind === 'css' && <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>WebM records live at the frame rate you pick. For smooth 30 or 60 fps recording of a CSS animation, choose MP4.</Typography>}
       </AccordionDetails>
     </Accordion>
-    <canvas ref={canvasRef} style={{ display: 'none' }} />
-    {videoUrl && (<>
-      <Typography variant="subtitle1" fontWeight={500} gutterBottom>Your video</Typography>
-      <Box sx={{ mb: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2, overflow: 'hidden' }}>
-        <video src={videoUrl} controls style={{ width: '100%', display: 'block', background: 'black' }} />
+        {invalidTime && <Alert severity="warning">Enter 1 to 120 whole seconds.</Alert>}
+        {recording ? <Button fullWidth color="error" variant="contained" sx={action} onClick={() => { stopRef.current = true; }}>Stop recording</Button> :
+          <Button fullWidth variant="contained" onClick={record} sx={action} disabled={locked || dirty || !ready || !code.trim() || invalidTime || (format === 'mp4' && mp4Disabled)}>{busy ? 'Preparing…' : videoUrl ? 'Record again' : 'Record video'}</Button>}
+        <Box role="status">{locked && <Typography variant="body2" sx={{ mt: 1 }}>{progress || (recording ? 'Recording · ' + secondsLeft + 's left' : 'Preparing video…')}</Typography>}</Box>
+        {error && <Alert severity="warning" sx={{ mt: 1 }}>{error}</Alert>}
       </Box>
-      {resultInfo && <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Your video: {resultInfo}</Typography>}
-      <Button fullWidth variant="outlined" component="a" href={videoUrl} download={format === 'mp4' ? 'kalkio-html-video.mp4' : 'kalkio-html-video.webm'}>Download video ({format === 'mp4' ? '.MP4' : '.WEBM'})</Button>
-    </>)}
-  </Wrap>);
+    </Box>
+    <canvas ref={canvasRef} style={{ display: 'none' }} />
+    {videoUrl && <Box ref={outputRef} tabIndex={-1} sx={{ mt: 3, scrollMarginTop: 140 }}>
+      <Typography component="h2" sx={{ ...heading, mb: 1.5 }}><Box component="span" sx={step}>3</Box>Download your recording</Typography>
+      <Button variant="contained" component="a" href={videoUrl} download={'kalkio-html-video.' + extension} sx={action}>Download {extension.toUpperCase()}</Button>
+      <Typography variant="body2" color="text.secondary" sx={{ my: 1 }}>{resultInfo}</Typography>
+      <video src={videoUrl} controls style={{ width: '100%', maxHeight: 420, background: '#102931', borderRadius: 12 }} />
+    </Box>}
+  </CardContent></Card>);
 }
