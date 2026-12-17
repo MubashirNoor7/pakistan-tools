@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Typography, TextField, Box, MenuItem, ToggleButton, ToggleButtonGroup, Alert, Button } from '@mui/material';
-import { ToolPanel as Wrap, fmt, Hero, Rows } from './shared.jsx';
+import { ToolPanel as Wrap, Sample, useDownloads, fmt, Hero, Rows } from './shared.jsx';
 import { salaryTax } from './tax.jsx';
 import { RATES } from '../rates.js';
 
@@ -17,8 +17,8 @@ import { RATES } from '../rates.js';
 // Rs 7,649,964; EMI Rs 154,606/mo; break-even year 19.
 export function RentVsBuyTool() {
   const [rent, setRent] = useState('40000'); const [rentInc, setRentInc] = useState('10'); const [price, setPrice] = useState('10000000'); const [down, setDown] = useState('2000000'); const [loanRate, setLoanRate] = useState('20'); const [years, setYears] = useState('10'); const [maint, setMaint] = useState('50000'); const [appr, setAppr] = useState('5'); const [invRet, setInvRet] = useState('8'); const [sellCost, setSellCost] = useState('2');
-  const r = parseFloat(rent) || 0; const ri = (parseFloat(rentInc) || 0) / 100; const p = parseFloat(price) || 0; const d = parseFloat(down) || 0; const lr = (parseFloat(loanRate) || 0) / 100 / 12; const y = parseFloat(years) || 0; const m = parseFloat(maint) || 0; const ap = (parseFloat(appr) || 0) / 100; const ir = (parseFloat(invRet) || 0) / 100; const sc = (parseFloat(sellCost) || 0) / 100;
-  const loan = p - d; const n = y * 12; const monthlyPay = loan > 0 && lr > 0 ? loan * lr / (1 - Math.pow(1 + lr, -n)) : (loan > 0 ? loan / n : 0);
+  const r = parseFloat(rent) || 0; const ri = (parseFloat(rentInc) || 0) / 100; const p = parseFloat(price) || 0; const d = parseFloat(down) || 0; const lr = (parseFloat(loanRate) || 0) / 100 / 12; const y = Number.isInteger(+years) && +years > 0 && +years <= 100 && p > 0 && r >= 0 && d >= 0 && d <= p && lr >= 0 ? +years : 0; const m = parseFloat(maint) || 0; const ap = (parseFloat(appr) || 0) / 100; const ir = (parseFloat(invRet) || 0) / 100; const sc = (parseFloat(sellCost) || 0) / 100;
+  const loan = p - d; const n = y * 12; const monthlyPay = !n ? 0 : loan > 0 && lr > 0 ? loan * lr / (1 - Math.pow(1 + lr, -n)) : (loan > 0 ? loan / n : 0);
   const loanBal = (k) => { if (loan <= 0) return 0; const kk = Math.min(k, n); if (lr === 0) return Math.max(0, loan - monthlyPay * kk); return Math.max(0, loan * Math.pow(1 + lr, kk) - monthlyPay * (Math.pow(1 + lr, kk) - 1) / lr); };
   // Monthly simulation: the renter invests the down payment, then each month
   // the difference between what the buyer pays and the rent that month
@@ -34,12 +34,12 @@ export function RentVsBuyTool() {
     }
     const homeVal = p * Math.pow(1 + ap, horizonY); const resale = homeVal * (1 - sc); const rem = loanBal(horizonY * 12);
     const buyerWealth = resale - rem; const renterWealth = port;
-    return { rentTot, cash, homeVal, resale, rem, buyerWealth, renterWealth, buyerNet: cash - buyerWealth, renterNet: rentTot - renterWealth };
+    return { rentTot, cash, homeVal, resale, rem, buyerWealth, renterWealth };
   };
   let breakEven = null;
-  if (y > 0) { for (let t = 1; t <= 30; t++) { if (simulate(t).buyerNet < simulate(t).renterNet) { breakEven = t; break; } } }
+  if (y > 0) { for (let t = 1; t <= 30; t++) { if (simulate(t).buyerWealth >= simulate(t).renterWealth) { breakEven = t; break; } } }
   const end = y > 0 ? simulate(y) : null;
-  const verdict = end ? (end.buyerNet < end.renterNet ? 'Buying leaves you richer over this period' : 'Renting leaves you richer over this period') : '';
+  const verdict = !end ? '' : Math.abs(end.buyerWealth - end.renterWealth) < 0.005 ? 'Both options are equal' : (end.buyerWealth > end.renterWealth ? 'Buying' : 'Renting') + ' leads by Rs ' + fmt(Math.abs(end.buyerWealth - end.renterWealth));
   return (<Wrap note="Estimate only. Home price rise (5%) and investment return (8%) are ASSUMPTIONS - example figures, change them. Loan rate 20% is an example rate - enter your bank's rate. The loan is spread over the years you enter. Selling costs come off the resale value.">
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 2, mb: 2, '& > .MuiTextField-root': { mb: 0 } }}>
       <TextField fullWidth label="Monthly rent (Rs)" type="number" value={rent} onChange={(e) => setRent(e.target.value)} sx={{ mb: 2 }} />
@@ -53,7 +53,8 @@ export function RentVsBuyTool() {
       <TextField fullWidth label="Estimated renter return (%/year)" type="number" value={invRet} onChange={(e) => setInvRet(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Selling costs (% of home value)" type="number" value={sellCost} onChange={(e) => setSellCost(e.target.value)} />
     </Box>
-    {end && (<><Hero value={verdict} unit={`Buyer net cost Rs ${fmt(end.buyerNet)} vs Renter net cost Rs ${fmt(end.renterNet)}`} eq={breakEven ? 'Break-even year: Year ' + breakEven + ' - from then on, buying costs less overall' : 'No break-even within 30 years - renting costs less overall on these assumptions'} /><Rows rows={[['Total rent over ' + fmt(y) + ' years', 'Rs ' + fmt(end.rentTot)], ['Buyer cash paid (down + loan + maintenance)', 'Rs ' + fmt(end.cash)], ['Monthly loan payment', 'Rs ' + fmt(monthlyPay)], ['Home value after ' + fmt(y) + ' years', 'Rs ' + fmt(end.homeVal)], ['Resale value (after selling costs)', 'Rs ' + fmt(end.resale)], ['Remaining loan', 'Rs ' + fmt(end.rem)], ['Buyer ending wealth (resale - loan)', 'Rs ' + fmt(end.buyerWealth)], ['Renter ending wealth (invested money)', 'Rs ' + fmt(end.renterWealth)], ['Break-even year', breakEven ? 'Year ' + breakEven : 'None within 30 years']]} /></>)}
+    {!end && <Alert severity="info">Use 1–100 whole years, non-negative rent and loan rate, and a deposit within the home price.</Alert>}
+    {end && (<><Hero value={verdict} unit={`Projected wealth after ${y} years`} eq={`Owner Rs ${fmt(end.buyerWealth)} · Renter Rs ${fmt(end.renterWealth)}`} /><Rows rows={[['Total rent over ' + fmt(y) + ' years', 'Rs ' + fmt(end.rentTot)], ['Buyer cash paid (down + loan + maintenance)', 'Rs ' + fmt(end.cash)], ['Monthly loan payment', 'Rs ' + fmt(monthlyPay)], ['Home value after ' + fmt(y) + ' years', 'Rs ' + fmt(end.homeVal)], ['Resale value (after selling costs)', 'Rs ' + fmt(end.resale)], ['Remaining loan', 'Rs ' + fmt(end.rem)], ['Buyer ending wealth (resale - loan)', 'Rs ' + fmt(end.buyerWealth)], ['Renter ending wealth (invested money)', 'Rs ' + fmt(end.renterWealth)], ['First year owner catches up', breakEven ? 'Year ' + breakEven : 'None within 30 years']]} /></>)}
   </Wrap>);
 }
 
@@ -87,11 +88,12 @@ export function TaxSlabTool() {
   return (<Wrap note="Salaried income only, Finance Act 2026 (2026-27). Surcharge abolished for salaried income. This is the slab table people search as 'tax slab 2026-27 pakistan' - enter your annual salary to find your slab and tax.">
     <TextField fullWidth label="Annual salary (Rs)" type="number" value={annual} onChange={(e) => setAnnual(e.target.value)} sx={{ mb: 2 }} />
     {a > 0 && (<><Hero value={slab[1]} unit={'Your slab: ' + slab[0]} eq={'Annual tax Rs ' + fmt(tax) + ' · Monthly Rs ' + fmt(tax / 12)} /><Rows rows={SLABS.map(([label, rate]) => [label, rate])} /></>)}
-    <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>2025-26 vs 2026-27 - same salary, how much less tax?</Typography>
+    <details><summary>Compare with 2025–26</summary>
     <Rows rows={COMPARE_MO.map((mo) => { const an = mo * 12; const oldT = tax2526(an); const newT = salaryTax(an); return ['Rs ' + fmt(mo) + ' / month (Rs ' + fmt(an) + ' / year)', '2025-26: Rs ' + fmt(oldT) + '/yr (Rs ' + fmt(oldT / 12) + '/mo) → 2026-27: Rs ' + fmt(newT) + '/yr (Rs ' + fmt(newT / 12) + '/mo) · Save Rs ' + fmt(oldT - newT) + '/yr']; })} />
     <Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>2025-26 slabs (last year)</Typography>
     <Rows rows={SLABS_2526.map(([label, rate]) => [label, rate])} />
     <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>2025-26 had a 9% surcharge on tax for annual income above Rs 10,000,000 - included in the comparison above. In 2026-27 the surcharge is abolished for salaried income, and the 23% / 30% / 35% rates fell to 20% / 25% / 29% / 32%.</Typography>
+    </details>
   </Wrap>);
 }
 
@@ -111,7 +113,7 @@ export function GoldTool() {
     <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>{rate > 0 && 'Rs ' + fmt(rate / 11.664) + ' per gram · Rs ' + fmt(rate * 10 / 11.664) + ' per 10 g'}</Typography>
     <TextField fullWidth label="24K price per tola (Rs)" type="number" value={tolaRate} onChange={(e) => { manualGold.current = true; setTolaRate(e.target.value); }} sx={{ mb: 2 }} />
     <TextField select fullWidth label="Purity" value={purity} onChange={(e) => setPurity(e.target.value)} sx={{ mb: 2 }}>{['24', '22', '21', '18'].map((k) => (<MenuItem key={k} value={k}>{k} Karat</MenuItem>))}</TextField>
-    <ToggleButtonGroup value={unit} exclusive fullWidth onChange={(_, nv) => nv && setUnit(nv)} sx={{ mb: 2 }}><ToggleButton value="tola">Tola</ToggleButton><ToggleButton value="gram">Gram</ToggleButton><ToggleButton value="10g">10 gram</ToggleButton></ToggleButtonGroup>
+    <ToggleButtonGroup aria-label="Measurement unit" value={unit} exclusive fullWidth onChange={(_, nv) => nv && setUnit(nv)} sx={{ mb: 2 }}><ToggleButton value="tola">Tola</ToggleButton><ToggleButton value="gram">Gram</ToggleButton><ToggleButton value="10g">10 gram</ToggleButton></ToggleButtonGroup>
     <TextField fullWidth label={'Quantity (' + unit + ')'} type="number" value={qty} onChange={(e) => setQty(e.target.value)} />
     {q > 0 && rate > 0 ? <Hero value={'Rs ' + fmt(value)} unit={'Estimated value · ' + purity + 'K'} /> : <Alert sx={{ mt: 2 }} severity="info">Enter a positive price and quantity.</Alert>}
     {rate > 0 && <Box sx={{ overflowX: 'auto', mt: 3 }}>
@@ -145,8 +147,8 @@ export function PrizeBondTool() {
   const b = BONDS[denom]; const gross = b[tier]; const taxRate = filer === 'filer' ? 0.15 : 0.30; const tax = gross * taxRate; const net = gross - tax;
   return (<Wrap note="IMPORTANT: this tool does NOT check if your bond won. It only calculates how much you keep IF you win. Winning numbers are published in official draw lists (National Savings / State Bank) - check your number there, then use this tool for the after-tax amount. Tax: 15% filer, 30% non-filer (National Savings).">
     <TextField select fullWidth label="Prize Bond denomination (Rs)" value={denom} onChange={(e) => setDenom(e.target.value)} sx={{ mb: 2 }}>{Object.keys(BONDS).map((d) => (<MenuItem key={d} value={d}>Rs {fmt(parseInt(d, 10))}{d === '25000' || d === '40000' ? ' (Premium)' : ''}</MenuItem>))}</TextField>
-    <ToggleButtonGroup value={tier} exclusive fullWidth onChange={(_, nv) => nv && setTier(nv)} sx={{ mb: 2 }}><ToggleButton value="first">1st Prize</ToggleButton><ToggleButton value="second">2nd Prize</ToggleButton><ToggleButton value="third">3rd Prize</ToggleButton></ToggleButtonGroup>
-    <ToggleButtonGroup value={filer} exclusive fullWidth onChange={(_, nv) => nv && setFiler(nv)} sx={{ mb: 2 }}><ToggleButton value="filer">Filer (15% tax)</ToggleButton><ToggleButton value="nonfiler">Non-filer (30% tax)</ToggleButton></ToggleButtonGroup>
+    <ToggleButtonGroup aria-label="Tier" value={tier} exclusive fullWidth onChange={(_, nv) => nv && setTier(nv)} sx={{ mb: 2 }}><ToggleButton value="first">1st Prize</ToggleButton><ToggleButton value="second">2nd Prize</ToggleButton><ToggleButton value="third">3rd Prize</ToggleButton></ToggleButtonGroup>
+    <ToggleButtonGroup aria-label="Filing status" value={filer} exclusive fullWidth onChange={(_, nv) => nv && setFiler(nv)} sx={{ mb: 2 }}><ToggleButton value="filer">Filer (15% tax)</ToggleButton><ToggleButton value="nonfiler">Non-filer (30% tax)</ToggleButton></ToggleButtonGroup>
     <Hero value={'Rs ' + fmt(net)} unit="You keep after tax" />
     <Rows rows={[['Gross prize', 'Rs ' + fmt(gross)], ['Withholding tax (' + fmt(taxRate * 100) + '%)', 'Rs ' + fmt(tax)], ['1st prize (this bond)', 'Rs ' + fmt(b.first)], ['2nd prize (×' + b.sCount + ')', 'Rs ' + fmt(b.second)], ['3rd prize (×' + b.tCount + ')', 'Rs ' + fmt(b.third)]]} />
   </Wrap>);
@@ -159,7 +161,7 @@ const PDF_SIZES = { A4: [595.28, 841.89], Letter: [612, 792] };
 export function JpgToPdfTool() {
   const [imgs, setImgs] = useState([]); const [url, setUrl] = useState(''); const [name, setName] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false); const [size, setSize] = useState('A4');
   const addFiles = async (files) => {
-    setErr(''); const list = Array.from(files || []);
+    setErr(''); setUrl(''); setBusy(true); const list = Array.from(files || []);
     for (const f of list) {
       try {
         const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
@@ -167,8 +169,9 @@ export function JpgToPdfTool() {
         setImgs((prev) => [...prev, { dataUrl, name: f.name, w: dims[0], h: dims[1] }]);
       } catch (e) { setErr('One image could not be read and was skipped.'); }
     }
+    setBusy(false);
   };
-  const move = (i, dir) => { setImgs((prev) => { const a = [...prev]; const j = i + dir; if (j < 0 || j >= a.length) return prev; const t = a[i]; a[i] = a[j]; a[j] = t; return a; }); };
+  const move = (i, dir) => { setUrl(''); setImgs((prev) => { const a = [...prev]; const j = i + dir; if (j < 0 || j >= a.length) return prev; const t = a[i]; a[i] = a[j]; a[j] = t; return a; }); };
   const remove = (i) => { setImgs((prev) => prev.filter((_, k) => k !== i)); setUrl(''); };
   const build = async () => {
     if (!imgs.length) return; setErr(''); setUrl(''); setBusy(true);
@@ -176,7 +179,7 @@ export function JpgToPdfTool() {
       const { jsPDF } = await import('jspdf'); let pdf = null;
       imgs.forEach((im, idx) => {
         const [pw, ph] = size === 'Original' ? [im.w, im.h] : PDF_SIZES[size];
-        if (idx === 0) pdf = new jsPDF({ unit: 'pt', format: [pw, ph] }); else pdf.addPage([pw, ph]);
+        if (idx === 0) pdf = new jsPDF({ unit: 'pt', format: [pw, ph], orientation: pw>ph?'landscape':'portrait' }); else pdf.addPage([pw, ph],pw>ph?'landscape':'portrait');
         const margin = size === 'Original' ? 0 : 36; const scale = Math.min((pw - margin * 2) / im.w, (ph - margin * 2) / im.h);
         const dw = im.w * scale; const dh = im.h * scale;
         pdf.addImage(im.dataUrl, im.dataUrl.startsWith('data:image/png') ? 'PNG' : 'JPEG', (pw - dw) / 2, (ph - dh) / 2, dw, dh);
@@ -185,10 +188,12 @@ export function JpgToPdfTool() {
     } catch (e) { setErr('PDF conversion failed in this browser. (' + (e && e.message ? e.message : 'unknown error') + ')'); }
     setBusy(false);
   };
+  useDownloads([{url}]);
   return (<Wrap note="Private by design - your photos never leave your device. Conversion runs in your browser only, nothing is uploaded to a server.">
-    <Button variant="contained" component="label" fullWidth disabled={busy} sx={{ mb: 2, minHeight: 58, boxShadow: 'none' }}>Add JPG / PNG images<input type="file" hidden multiple accept="image/*" onChange={(e) => addFiles(e.target.files)} /></Button>
-    <ToggleButtonGroup aria-label="Page size" value={size} exclusive fullWidth onChange={(_, nv) => nv && setSize(nv)} sx={{ mb: 2 }}><ToggleButton value="A4">A4</ToggleButton><ToggleButton value="Letter">Letter</ToggleButton><ToggleButton value="Original">Original size</ToggleButton></ToggleButtonGroup>
-    {imgs.length > 0 && (<Box sx={{ mb: 2 }}>{imgs.map((im, i) => (<Box key={im.name + i} display="flex" alignItems="center" gap={1} sx={{ mb: 1 }}><Typography variant="body2" sx={{ flexGrow: 1 }}>{i + 1}. {im.name}</Typography><Button size="small" variant="outlined" disabled={i === 0} onClick={() => move(i, -1)}>↑</Button><Button size="small" variant="outlined" disabled={i === imgs.length - 1} onClick={() => move(i, 1)}>↓</Button><Button size="small" variant="outlined" color="error" onClick={() => remove(i)}>Remove</Button></Box>))}</Box>)}
+    <Button variant="contained" component="label" fullWidth disabled={busy} sx={{ mb: 2, minHeight: 58, boxShadow: 'none' }}>Add JPG / PNG images<input type="file" hidden multiple accept="image/jpeg,image/png" onChange={e=>{const list=Array.from(e.target.files);e.target.value="";if(list.length) addFiles(list);}} /></Button>
+    <Sample kind={'JPG'} busy={busy} load={f=>addFiles([f])} />
+    <ToggleButtonGroup disabled={busy} aria-label="Page size" value={size} exclusive fullWidth onChange={(_, nv) => nv && (setUrl(""),setSize(nv))} sx={{ mb: 2 }}><ToggleButton value="A4">A4</ToggleButton><ToggleButton value="Letter">Letter</ToggleButton><ToggleButton value="Original">Original size</ToggleButton></ToggleButtonGroup>
+    {imgs.length > 0 && (<Box sx={{ mb: 2 }}>{imgs.map((im, i) => (<Box key={im.name + i} display="flex" flexWrap="wrap" alignItems="center" gap={1} sx={{ mb: 1 }}><Typography variant="body2" sx={{ flexGrow: 1 }}>{i + 1}. {im.name}</Typography><Button size="small" variant="outlined" aria-label={`Move image ${i+1} up`} disabled={busy || i === 0} onClick={() => move(i, -1)}>↑</Button><Button size="small" variant="outlined" aria-label={`Move image ${i+1} down`} disabled={busy || i === imgs.length - 1} onClick={() => move(i, 1)}>↓</Button><Button size="small" variant="outlined" color="error" disabled={busy} aria-label={`Remove image ${i+1}`} onClick={() => remove(i)}>Remove</Button></Box>))}</Box>)}
     {err && <Alert severity="warning" sx={{ mb: 2 }}>{err}</Alert>}
     {imgs.length > 0 && (<Button variant="contained" color="success" fullWidth onClick={build} disabled={busy} sx={{ mb: 2 }}>{busy ? 'Making PDF…' : 'Make PDF (' + imgs.length + ' page' + (imgs.length > 1 ? 's' : '') + ')'}</Button>)}
     {url && (<Box textAlign="center"><Typography variant="body1" sx={{ mb: 1 }}>Ready: {name}</Typography><Button variant="outlined" href={url} download={name}>Download PDF</Button></Box>)}
@@ -224,20 +229,24 @@ export function FuelAverageTool() {
 const CURS = ['USD', 'EUR', 'GBP', 'AED', 'SAR', 'PKR', 'INR'];
 export function CurrencyTool() {
   const [amt, setAmt] = useState('100'); const [from, setFrom] = useState('USD'); const [to, setTo] = useState('PKR'); const [rates, setRates] = useState(null); const [manual, setManual] = useState('277'); const [updated, setUpdated] = useState('');
-  useEffect(() => { fetch('https://api.exchangerate-api.com/v4/latest/USD').then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.rates) { setRates(j.rates); setUpdated(new Date().toLocaleString('en-GB', { timeZone: 'Asia/Karachi', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' PKT'); } }).catch(() => {}); }, []);
+  useEffect(() => { fetch('https://api.exchangerate-api.com/v4/latest/USD').then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.rates) { setRates(j.rates); setUpdated(j.date || ""); } }).catch(() => {}); }, []);
   const a = parseFloat(amt) || 0; let out = null;
-  if (rates && rates[from] && rates[to]) out = a / rates[from] * rates[to];
-  else if (from === 'USD' && to === 'PKR') out = a * (parseFloat(manual) || 0);
-  else if (from === 'PKR' && to === 'USD') out = a / (parseFloat(manual) || 1);
-  const unitRate = rates && rates[from] && rates[to] ? rates[to] / rates[from] : (from === 'USD' && to === 'PKR' ? (parseFloat(manual) || 0) : (from === 'PKR' && to === 'USD' ? 1 / (parseFloat(manual) || 1) : null));
+  if (from === to) out = a;
+  else if (rates && rates[from] && rates[to]) out = a / rates[from] * rates[to];
+  else if (Number(manual) > 0 && from === 'USD' && to === 'PKR') out = a * (parseFloat(manual) || 0);
+  else if (Number(manual) > 0 && from === 'PKR' && to === 'USD') out = a / (parseFloat(manual) || 1);
+  const unitRate = from === to ? 1 : rates?.[from] && rates?.[to] ? rates[to] / rates[from] : out === null ? null : from === 'USD' ? +manual : 1 / +manual;
   return (<Wrap note={rates ? 'Live rates from exchangerate-api (USD base, updated by the provider). Rates change during the day - banks and exchangers add their own margin, so this is a guide, not a dealing rate.' : 'Live rates could not be fetched - enter the USD to PKR rate manually below. Other currency pairs need live rates.'}>
     <TextField fullWidth label="Amount" type="number" value={amt} onChange={(e) => setAmt(e.target.value)} sx={{ mb: 2 }} />
+    <Box sx={{display:'grid',alignItems:'center',gap:1,gridTemplateColumns:{xs:'1fr auto 1fr',sm:'1fr auto 1fr'},mb:2,'& .MuiTextField-root':{mb:0}}}>
     <TextField select fullWidth label="From" value={from} onChange={(e) => setFrom(e.target.value)} sx={{ mb: 2 }}>{CURS.map((c) => (<MenuItem key={c} value={c}>{c}</MenuItem>))}</TextField>
+    <Button variant="outlined" aria-label="Swap currencies" onClick={()=>{setFrom(to);setTo(from)}}>Swap</Button>
     <TextField select fullWidth label="To" value={to} onChange={(e) => setTo(e.target.value)} sx={{ mb: 2 }}>{CURS.map((c) => (<MenuItem key={c} value={c}>{c}</MenuItem>))}</TextField>
-    {!rates && <TextField fullWidth label="Manual USD to PKR rate" type="number" value={manual} onChange={(e) => setManual(e.target.value)} sx={{ mb: 2 }} />}
-    {out !== null && (<><Hero value={fmt(out) + ' ' + to} unit={fmt(a) + ' ' + from + ' = '} /></>)}
-    {unitRate !== null && (<Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>1 {from} = {fmt(unitRate)} {to} · {rates ? 'live rate, updated ' + updated : 'manual rate (live rate not available)'}</Typography>)}
+    </Box>
+    {!rates && from !== to && [from,to].includes("PKR") && [from,to].includes("USD") && <TextField fullWidth label="Manual USD to PKR rate" type="number" value={manual} onChange={(e) => setManual(e.target.value)} sx={{ mb: 2 }} />}
+    {out !== null && (<><Hero value={(Math.abs(out) < 0.01 && out !== 0 ? out.toPrecision(4) : fmt(out)) + ' ' + to} unit={'Value of ' + fmt(a) + ' ' + from} /></>)}
+    {unitRate !== null && (<Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>1 {from} = {unitRate.toLocaleString('en-US',{maximumSignificantDigits:6})} {to} {from !== to && (rates ? '· ExchangeRate-API ' + updated : '· manual rate')}</Typography>)}
     {from === 'USD' && to === 'PKR' && unitRate !== null && (<><Typography variant="h6" component="h2" fontWeight={500} sx={{ mt: 3, mb: 1 }}>Common amounts (USD → PKR)</Typography><Rows rows={[1, 5, 10, 50, 100, 1000].map((v) => ['$' + fmt(v), 'Rs ' + fmt(v * unitRate)])} /></>)}
-    {out === null && <Typography variant="body2" color="warning.main" sx={{ mt: 2 }}>This pair needs live rates - check your internet connection and try again.</Typography>}
+    {out === null && <Typography variant="body2" color="warning.main" sx={{ mt: 2 }}>{[from,to].includes('USD') && [from,to].includes('PKR') ? 'Enter a rate above zero.' : 'This pair needs online rates. Check your connection.'}</Typography>}
   </Wrap>);
 }

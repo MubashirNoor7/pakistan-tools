@@ -59,6 +59,19 @@ export async function prerender(root, dist) {
   // tax Rs 72,000 a year (Rs 6,000 a month), take-home Rs 144,000 a month,
   // effective rate 4%, Slab 3 at 11%.
   const rates = JSON.parse(fs.readFileSync(path.join(root, 'public/rates.json'), 'utf8'));
+  // Vercel copies public assets before closeBundle. Never backdate an editorial change.
+  const sitemapPath = path.join(dist,'sitemap.xml');
+  const rateDates = new Map(
+    ['gold','zakat','fuel','fuelavg','petrolprice'].map(id => [
+      toolUrl(SEO_BY_ID[id].slug), ['gold','zakat'].includes(id) ? rates.goldUpdated : rates.fuelUpdated
+    ])
+  );
+  const sitemap = fs.readFileSync(path.join(root,'public/sitemap.xml'),'utf8');
+  const today = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Karachi'}).format(new Date());
+  fs.writeFileSync(sitemapPath,sitemap.replace(/(<loc>([^<]+)<\/loc>\s*<lastmod>)([0-9-]+)/g, (_,prefix,url,previous) => {
+    const next = rateDates.get(url);
+    return prefix + (next && next > previous && next <= today && /^\d{4}-\d{2}-\d{2}$/.test(next) ? next : previous);
+  }));
   const money = n => Number(n).toLocaleString('en-US', {maximumFractionDigits: 2});
   const goldRows = [24,22,21,18].map(k => {
     const price = rates.goldTola * (k / 24);

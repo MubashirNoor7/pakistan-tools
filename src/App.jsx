@@ -117,70 +117,70 @@ import { CONTENT_UPDATED, loadGuide } from './content.js';
 import { SEO_BY_ID, BASE_URL, HOME_TITLE, HOME_DESC, seoTitle, toolUrl, pageUrl } from './seo-data.js';
 
 const TOOLS = [
-  { id: 'marla', title: 'Marla to Square Feet Converter Pakistan', cat: 'Property', Component: MarlaTool },
-  { id: 'kanal', title: 'Kanal to Marla Converter Pakistan', display: 'Kanal to Marla Converter', cat: 'Property', Component: KanalTool },
-  { id: 'plotsize', title: 'Plot Size Calculator: Length × Width to Marla', cat: 'Property', Component: PlotSizeTool },
-  { id: 'plotprice', title: 'Plot Price Calculator: Price per Marla, Kanal & Sq Ft', cat: 'Property', Component: PlotPriceTool },
-  { id: 'salarytax', title: 'Salary Tax Calculator Pakistan 2026-27 | FBR Slabs', cat: 'Tax & salary', Component: SalaryTaxTool },
-  { id: 'bps', title: 'BPS Salary Calculator Pakistan 2026-27', display: 'BPS Salary Calculator 2026-27', cat: 'Tax & salary', Component: BpsTool },
-  { id: 'pta', title: 'PTA Tax Calculator Pakistan by Phone Model', display: 'PTA Tax Calculator by Phone Model', cat: 'Tax & salary', Component: PtaTool },
-  { id: 'freelancer', title: 'Freelancer Tax Calculator Pakistan (154A, PSEB 0.25%)', display: 'Freelancer Tax Calculator (154A)', cat: 'Tax & salary', Component: FreelancerTool },
-  { id: 'zakat', title: 'Zakat Calculator Pakistan 2026: Cash, Gold', display: 'Zakat Calculator 2026: Cash, Gold', cat: 'Tax & salary', Component: ZakatTool },
-  { id: 'tokentax', title: 'Car Token Tax Calculator Pakistan 2026-27', display: 'Car Token Tax Calculator 2026-27', cat: 'Money & Tax', Component: TokenTool },
-  { id: 'dailywage', title: 'Daily Wage Calculator Pakistan (2026)', display: 'Daily Wage Calculator (2026)', cat: 'Money & Tax', Component: DailyWageTool },
-  { id: 'eobi', title: 'EOBI Pension Calculator Pakistan', display: 'EOBI Pension Calculator', cat: 'Money & Tax', Component: EobiTool },
-  { id: 'gratuity', title: 'Gratuity Calculator Pakistan', display: 'Gratuity Calculator', cat: 'Money & Tax', Component: GratuityTool },
-  { id: 'providentfund', title: 'Provident Fund Calculator Pakistan', display: 'Provident Fund Calculator', cat: 'Money & Tax', Component: ProvidentFundTool },
-  { id: 'retirement', title: 'Retirement Calculator: How Much Will I Have?', cat: 'Money & Tax', Component: RetirementTool },
-  { id: 'fuel', title: 'Trip Fuel Cost Calculator Pakistan', cat: 'Utility', Component: FuelTool },
-  { id: 'petrolprice', title: 'Petrol & Diesel Prices in Pakistan per Litre', cat: 'Prices', Component: PetrolPriceTool },
-  { id: 'electricity', title: 'Electricity Bill Calculator Pakistan (2026)', display: 'Electricity Bill Calculator (2026)', cat: 'Prices & Fuel', Component: ElectricityTool },
-  { id: 'gasbill', title: 'Sui Gas Bill Calculator Pakistan (2026)', display: 'Sui Gas Bill Calculator (2026)', cat: 'Prices & Fuel', Component: GasTool },
-  { id: 'gta6price', title: 'How Much Is GTA 6? Price in USA & Canada', display: 'How Much Is GTA 6?', cat: 'Gaming', Component: Gta6PriceTool },
-  { id: 'gta6download', title: 'GTA 6 Download Time Calculator', cat: 'Gaming', Component: Gta6DownloadTool },
-  { id: 'gta6countdown', title: 'GTA 6 Release Date & Regional Unlock Times', cat: 'Gaming', Component: Gta6CountdownTool },
-  { id: 'gta6pccheck', title: 'Can My PC Run GTA 6? System Requirements Checker', display: 'Can My PC Run GTA 6?', cat: 'Gaming', Component: Gta6PcCheckTool },
-  { id: 'gta6totalcost', title: 'GTA 6 Total Cost: Console + Game Price', display: 'GTA 6 Total Cost', cat: 'Gaming', Component: Gta6TotalCostTool },
-  { id: 'gta6preorder', title: 'GTA 6 Pre-Order: Editions, Price & Dates', display: 'GTA 6 Pre-Order: Editions & Dates', cat: 'Gaming', Component: Gta6PreorderTool },
-  { id: 'gta6storage', title: 'Will GTA 6 Fit on My Console? Storage Checker', display: 'Will GTA 6 Fit on My Console?', cat: 'Gaming', Component: Gta6StorageTool },
-  { id: 'gta6nztick', title: 'GTA 6 New Zealand Unlock Time Comparison', cat: 'Gaming', Component: Gta6NzTrickTool },
-  { id: 'gta6pcdate', title: 'GTA 6 PC Release Date | Reports & Timeline', cat: 'Gaming', Component: Gta6PcDateTool },
-  { id: 'heic', title: 'HEIC to JPG Converter for iPhone Photos', cat: 'Files - private', Component: HeicTool },
-  { id: 'webp', title: 'WebP to JPG Converter Online', cat: 'Files - private', Component: WebpTool },
-  { id: 'jpgtowebp', title: 'JPG to WebP Converter with Quality Control', cat: 'Files - private', Component: JpgToWebpTool },
-  { id: 'rentvsbuy', title: 'Rent vs Buy Calculator Pakistan', display: 'Rent vs Buy Calculator', cat: 'Property', Component: RentVsBuyTool },
-  { id: 'taxslab', title: 'FBR Salary Tax Slabs in Pakistan 2026-27', cat: 'Tax & salary', Component: TaxSlabTool },
-  { id: 'gold', title: 'Gold Rate in Pakistan | 24K & 22K Tola Calculator', cat: 'Prices', Component: GoldTool },
-  { id: 'prizebond', title: 'Prize Bond Tax Calculator Pakistan', display: 'Prize Bond: Prize After Tax Calculator', cat: 'Prices', Component: PrizeBondTool },
-  { id: 'jpgtopdf', title: 'JPG to PDF Converter | Combine Images into One PDF', cat: 'Files - private', Component: JpgToPdfTool },
-  { id: 'fuelavg', title: 'Fuel Average Calculator | km/L & Cost per km', cat: 'Utility', Component: FuelAverageTool },
-  { id: 'currency', title: 'Currency Converter: USD to PKR & More', cat: 'Prices', Component: CurrencyTool },
-  { id: 'loanemi', title: 'Loan EMI Calculator for Monthly Payments', cat: 'Finance - global', Component: LoanEmiTool },
-  { id: 'mortgage', title: 'Mortgage Calculator: How Much House Can I Afford?', cat: 'Finance - global', Component: MortgageTool },
-  { id: 'qr', title: 'QR Code Generator | Download PNG or SVG', cat: 'Tools - global', Component: QrTool },
-  { id: 'bmi', title: 'BMI Calculator | Body Mass Index', cat: 'Health - global', Component: BmiTool },
-  { id: 'age', title: 'Age Calculator by Date of Birth', cat: 'Tools - global', Component: AgeTool },
-  { id: 'percentage', title: 'Percentage Calculator | Change & Difference', cat: 'Tools - global', Component: PercentageTool },
-  { id: 'wordcounter', title: 'Word & Character Counter with Reading Time', cat: 'Tools - global', Component: WordCounterTool },
-  { id: 'typingtest', title: 'Typing Test: Check Your Typing Speed (WPM)', cat: 'Tools - global', Component: TypingTestTool },
-  { id: 'fraction', title: 'Fraction Calculator: Add, Subtract, Multiply & Divide', cat: 'Everyday tools', Component: FractionTool },
-  { id: 'factor', title: 'Factor Calculator: Find Factors & Prime Factors', cat: 'Everyday tools', Component: FactorTool },
-  { id: 'lcm', title: 'LCM Calculator: Lowest Common Multiple', cat: 'Everyday tools', Component: LcmTool },
-  { id: 'password', title: 'Random Password Generator', cat: 'Tools - global', Component: PasswordTool },
-  { id: 'cgpa', title: 'CGPA Calculator | Credit Hours & GPA Scales', cat: 'Study - global', Component: CgpaTool },
-  { id: 'pngtojpg', title: 'PNG to JPG Converter with Quality Control', cat: 'Files - global', Component: PngToJpgTool },
-  { id: 'pdftojpg', title: 'PDF to JPG Converter | Save Pages as Images', cat: 'Files - global', Component: PdfToJpgTool },
-  { id: 'salarycalc', title: 'Salary Calculator (Net Salary After Tax)', cat: 'Finance - global', Component: SalaryCalcTool },
-  { id: 'sip', title: 'SIP Calculator (Monthly Investment + Step-up)', cat: 'Finance - India/global', Component: SipTool },
-  { id: 'datecalc', title: 'Date Calculator: Days Between Dates & Weekday', cat: 'Tools - global', Component: DateCalcTool },
-  { id: 'areacalc', title: 'Area & Perimeter Calculator for 8 Shapes', cat: 'Tools - global', Component: AreaCalcTool },
-  { id: 'homeloan', title: 'Home Loan Calculator (EMI + Total Interest)', cat: 'Finance - global', Component: HomeLoanTool },
-  { id: 'unitconv', title: 'Unit Converter: Length, Weight & Temperature', cat: 'Tools - global', Component: UnitConverterTool },
-  { id: 'love', title: 'Love Calculator (For Fun Only)', cat: 'Fun - global', Component: LoveTool },
-  { id: 'attendance', title: 'Attendance Calculator | Classes Needed for Target', cat: 'Study - global', Component: AttendanceTool },
-  { id: 'carloan', title: 'Car Loan Calculator (EMI + Total Interest)', cat: 'Finance - global', Component: CarLoanTool },
-  { id: 'htmltovideo', title: 'HTML to Video Converter Online | MP4 & WebM', display: 'HTML to Video Converter', cat: 'Files & converters', Component: HtmlToVideoTool },
-  { id: 'whatsmyip', title: 'What Is My IP Address? Location & ISP', cat: 'Everyday tools', Component: WhatsMyIpTool },
+  { id: 'marla', title: 'Marla to Square Feet Converter – 225, 250 & 272.25', display: 'Marla to Square Feet', cat: 'Property', Component: MarlaTool },
+  { id: 'kanal', title: 'Kanal to Marla & Square Feet Converter Pakistan', display: 'Kanal to Marla', cat: 'Property', Component: KanalTool },
+  { id: 'plotsize', title: 'Plot Size Calculator – Length & Width to Marla', display: 'Plot Size Calculator', cat: 'Property', Component: PlotSizeTool },
+  { id: 'plotprice', title: 'Price per Marla Calculator – Plot & Land Value', display: 'Price per Marla Calculator', cat: 'Property', Component: PlotPriceTool },
+  { id: 'salarytax', title: 'Salary Tax Calculator Pakistan 2026–27 – FBR Slabs', display: 'Salary Tax Calculator Pakistan 2026–27', cat: 'Tax & salary', Component: SalaryTaxTool },
+  { id: 'bps', title: 'BPS Salary Calculator 2026–27 Pakistan – Basic Pay', display: 'BPS Salary Calculator 2026–27', cat: 'Tax & salary', Component: BpsTool },
+  { id: 'pta', title: 'PTA Tax Calculator Pakistan – CNIC & Passport', display: 'PTA Tax Calculator', cat: 'Tax & salary', Component: PtaTool },
+  { id: 'freelancer', title: 'Freelancer Tax Calculator Pakistan – PSEB & 154A', display: 'Freelancer Tax Calculator', cat: 'Tax & salary', Component: FreelancerTool },
+  { id: 'zakat', title: 'Zakat Calculator Pakistan – Gold, Cash & Silver', display: 'Zakat Calculator', cat: 'Tax & salary', Component: ZakatTool },
+  { id: 'tokentax', title: 'Vehicle Token Tax Calculator Pakistan 2026–27', display: 'Vehicle Token Tax Calculator', cat: 'Money & Tax', Component: TokenTool },
+  { id: 'dailywage', title: 'Daily Wage Calculator – Monthly to Hourly Pay', display: 'Daily Wage Calculator', cat: 'Money & Tax', Component: DailyWageTool },
+  { id: 'eobi', title: 'EOBI Pension Calculator Pakistan – Monthly Estimate', display: 'EOBI Pension Calculator', cat: 'Money & Tax', Component: EobiTool },
+  { id: 'gratuity', title: 'Gratuity Calculator Pakistan – Pay & Service Years', display: 'Gratuity Calculator', cat: 'Money & Tax', Component: GratuityTool },
+  { id: 'providentfund', title: 'Provident Fund Calculator Pakistan – PF Balance', display: 'Provident Fund Calculator', cat: 'Money & Tax', Component: ProvidentFundTool },
+  { id: 'retirement', title: 'Retirement Savings Calculator – Monthly Investment', display: 'Retirement Savings Calculator', cat: 'Money & Tax', Component: RetirementTool },
+  { id: 'fuel', title: 'Fuel Cost Calculator Pakistan – Trip Cost', display: 'Trip Fuel Cost Calculator', cat: 'Utility', Component: FuelTool },
+  { id: 'petrolprice', title: 'Petrol Price in Pakistan – Diesel Rate & Fuel Cost', display: 'Petrol & Diesel Prices in Pakistan', cat: 'Prices', Component: PetrolPriceTool },
+  { id: 'electricity', title: 'Electricity Bill Calculator Pakistan – Cost by Unit', display: 'Electricity Bill Calculator', cat: 'Prices & Fuel', Component: ElectricityTool },
+  { id: 'gasbill', title: 'Sui Gas Bill Calculator Pakistan – Usage in hm³', display: 'Sui Gas Bill Calculator', cat: 'Prices & Fuel', Component: GasTool },
+  { id: 'gta6price', title: 'GTA 6 Price by Country – Standard & Ultimate', display: 'GTA 6 Price by Country', cat: 'Gaming', Component: Gta6PriceTool },
+  { id: 'gta6download', title: 'GTA 6 Download Time Calculator – GB & Mbps', display: 'GTA 6 Download Time', cat: 'Gaming', Component: Gta6DownloadTool },
+  { id: 'gta6countdown', title: 'GTA 6 Release Date & Unlock Times by Region', display: 'GTA 6 Release Times', cat: 'Gaming', Component: Gta6CountdownTool },
+  { id: 'gta6pccheck', title: 'Can My PC Run GTA 6? Estimated Specs Checker', display: 'Can My PC Run GTA 6?', cat: 'Gaming', Component: Gta6PcCheckTool },
+  { id: 'gta6totalcost', title: 'GTA 6 Cost Calculator – Console, Game & Extras', display: 'GTA 6 Total Cost Calculator', cat: 'Gaming', Component: Gta6TotalCostTool },
+  { id: 'gta6preorder', title: 'GTA 6 Editions – Price & Pre-Order Bonuses', display: 'GTA 6 Edition Comparison', cat: 'Gaming', Component: Gta6PreorderTool },
+  { id: 'gta6storage', title: 'GTA 6 Storage Checker – PS5 & Xbox Free Space', display: 'GTA 6 Storage Checker', cat: 'Gaming', Component: Gta6StorageTool },
+  { id: 'gta6nztick', title: 'GTA 6 New Zealand Trick – Unlock Time Comparison', display: 'GTA 6 New Zealand Unlock Times', cat: 'Gaming', Component: Gta6NzTrickTool },
+  { id: 'gta6pcdate', title: 'GTA 6 PC Release Date – Reports & Past Launches', display: 'GTA 6 PC Release Timeline', cat: 'Gaming', Component: Gta6PcDateTool },
+  { id: 'heic', title: 'HEIC to JPG Converter – Free iPhone Photo Converter', display: 'HEIC to JPG Converter', cat: 'Files - private', Component: HeicTool },
+  { id: 'webp', title: 'WebP to JPG Converter Online – Batch Images', display: 'WebP to JPG Converter', cat: 'Files - private', Component: WebpTool },
+  { id: 'jpgtowebp', title: 'JPG to WebP Converter Online – Adjust Quality', display: 'JPG to WebP Converter', cat: 'Files - private', Component: JpgToWebpTool },
+  { id: 'rentvsbuy', title: 'Rent vs Buy Calculator Pakistan – Compare Costs', display: 'Rent vs Buy Calculator', cat: 'Property', Component: RentVsBuyTool },
+  { id: 'taxslab', title: 'FBR Salary Tax Slabs 2026–27 Pakistan – Check Rate', display: 'FBR Salary Tax Slabs 2026–27', cat: 'Tax & salary', Component: TaxSlabTool },
+  { id: 'gold', title: 'Gold Rate in Pakistan – 24K & 22K per Tola or Gram', display: 'Gold Rate in Pakistan', cat: 'Prices', Component: GoldTool },
+  { id: 'prizebond', title: 'Prize Bond Tax Calculator Pakistan – Net Winnings', display: 'Prize Bond Tax Calculator', cat: 'Prices', Component: PrizeBondTool },
+  { id: 'jpgtopdf', title: 'JPG to PDF Converter – Combine Images into One PDF', display: 'JPG to PDF Converter', cat: 'Files - private', Component: JpgToPdfTool },
+  { id: 'fuelavg', title: 'Fuel Average Calculator – km per Litre & Cost', display: 'Fuel Average Calculator', cat: 'Utility', Component: FuelAverageTool },
+  { id: 'currency', title: 'USD to PKR Currency Converter – Exchange Rates', display: 'Currency Converter', cat: 'Prices', Component: CurrencyTool },
+  { id: 'loanemi', title: 'Loan EMI Calculator – Monthly Payment & Interest', display: 'Loan EMI Calculator', cat: 'Finance - global', Component: LoanEmiTool },
+  { id: 'mortgage', title: 'Mortgage Calculator – Payments & Affordability', display: 'Mortgage Calculator', cat: 'Finance - global', Component: MortgageTool },
+  { id: 'qr', title: 'Free QR Code Generator – Wi-Fi, Links, PNG & SVG', display: 'QR Code Generator', cat: 'Tools - global', Component: QrTool },
+  { id: 'bmi', title: 'Adult BMI Calculator – Body Mass Index & Weight', display: 'Adult BMI Calculator', cat: 'Health - global', Component: BmiTool },
+  { id: 'age', title: 'Age Calculator by Date of Birth – Years & Months', display: 'Age Calculator', cat: 'Tools - global', Component: AgeTool },
+  { id: 'percentage', title: 'Percentage Calculator – Change & Difference', display: 'Percentage Calculator', cat: 'Tools - global', Component: PercentageTool },
+  { id: 'wordcounter', title: 'Word Counter – Characters, Sentences & Reading Time', display: 'Word & Character Counter', cat: 'Tools - global', Component: WordCounterTool },
+  { id: 'typingtest', title: 'Typing Speed Test – WPM & Accuracy in 30 or 60 Sec', display: 'Typing Speed Test', cat: 'Tools - global', Component: TypingTestTool },
+  { id: 'fraction', title: 'Fraction Calculator – Simplify & Show Steps', display: 'Fraction Calculator', cat: 'Everyday tools', Component: FractionTool },
+  { id: 'factor', title: 'Factor Calculator – All Factors & Prime Factors', display: 'Factor Calculator', cat: 'Everyday tools', Component: FactorTool },
+  { id: 'lcm', title: 'LCM Calculator – Least Common Multiple with Steps', display: 'LCM Calculator', cat: 'Everyday tools', Component: LcmTool },
+  { id: 'password', title: 'Strong Password Generator – Random & Private', display: 'Password Generator', cat: 'Tools - global', Component: PasswordTool },
+  { id: 'cgpa', title: 'CGPA Calculator – GPA, Grades & Credit Hours', display: 'CGPA Calculator', cat: 'Study - global', Component: CgpaTool },
+  { id: 'pngtojpg', title: 'PNG to JPG Converter Online – Batch Images', display: 'PNG to JPG Converter', cat: 'Files - global', Component: PngToJpgTool },
+  { id: 'pdftojpg', title: 'PDF to JPG Converter – Save Pages as Images or ZIP', display: 'PDF to JPG Converter', cat: 'Files - global', Component: PdfToJpgTool },
+  { id: 'salarycalc', title: 'Net Salary Calculator Pakistan – Take-Home Pay', display: 'Take-Home Salary Calculator', cat: 'Finance - global', Component: SalaryCalcTool },
+  { id: 'sip', title: 'SIP Calculator – Monthly, Step-Up & Lump Sum', display: 'SIP Calculator', cat: 'Finance - India/global', Component: SipTool },
+  { id: 'datecalc', title: 'Days Between Dates Calculator – Add or Subtract Days', display: 'Date Calculator', cat: 'Tools - global', Component: DateCalcTool },
+  { id: 'areacalc', title: 'Area & Perimeter Calculator – 8 Shapes', display: 'Area & Perimeter Calculator', cat: 'Tools - global', Component: AreaCalcTool },
+  { id: 'homeloan', title: 'Home Loan EMI Calculator – Payments & Borrowing', display: 'Home Loan Calculator', cat: 'Finance - global', Component: HomeLoanTool },
+  { id: 'unitconv', title: 'Unit Converter – Length, Weight & Temperature', display: 'Unit Converter', cat: 'Tools - global', Component: UnitConverterTool },
+  { id: 'love', title: 'Love Calculator by Name – Fun Match Percentage', display: 'Love Calculator', cat: 'Fun - global', Component: LoveTool },
+  { id: 'attendance', title: 'Attendance Calculator – Classes Needed for 75%', display: 'Attendance Calculator', cat: 'Study - global', Component: AttendanceTool },
+  { id: 'carloan', title: 'Car Loan EMI Calculator – Monthly Payment & Fees', display: 'Car Loan Calculator', cat: 'Finance - global', Component: CarLoanTool },
+  { id: 'htmltovideo', title: 'HTML to Video Converter – HTML to MP4 or WebM', display: 'HTML to Video Converter', cat: 'Files & converters', Component: HtmlToVideoTool },
+  { id: 'whatsmyip', title: 'What Is My IP Address? Public IP, Location & ISP', display: 'What Is My IP Address?', cat: 'Everyday tools', Component: WhatsMyIpTool },
 ];
 // Attach SEO data (slug, description, FAQs) from the single source in seo-data.js.
 // No tool component, formula or rate is changed here.
@@ -294,7 +294,7 @@ function setFaqJsonLd(faqs) {
 
 // Use compact display labels on tool cards.
 const TOOL_PROMPTS = {
-  "marla": "Enter a plot size and choose the Marla standard.",
+  "marla": "Choose the square feet per Marla shown on your deed.",
   "kanal": "Choose a direction and enter the land area.",
   "plotsize": "Enter the length and width of your plot.",
   "plotprice": "Enter the plot area and asking price.",
@@ -324,7 +324,7 @@ const TOOL_PROMPTS = {
   "gta6pcdate": "Review the estimated timeline for PC.",
   "heic": "Choose HEIC photos and save JPG copies.",
   "webp": "Choose WebP images to convert to JPG.",
-  "jpgtowebp": "Choose images and adjust the output quality.",
+  "jpgtowebp": "Set the quality, then choose JPG or PNG images.",
   "rentvsbuy": "Enter rent and property costs for the same period.",
   "taxslab": "Enter taxable salary to find your estimated slab.",
   "gold": "Choose purity and weight to estimate the metal value.",
@@ -339,13 +339,13 @@ const TOOL_PROMPTS = {
   "age": "Enter your birthday. Leave the second date blank for today.",
   "percentage": "Choose a calculation and enter two values.",
   "wordcounter": "Paste your text to see the counts.",
-  "typingtest": "Start typing to start the timer.",
+  "typingtest": "Type the passage below. The timer starts with your first key.",
   "fraction": "Enter two fractions and select an operation.",
   "factor": "Enter a positive whole number.",
   "lcm": "Enter two or three whole numbers.",
   "password": "Choose the length and characters. Keep the result private.",
   "cgpa": "Enter grades and credit hours for each course.",
-  "pngtojpg": "Choose PNG images and set the JPG quality.",
+  "pngtojpg": "Set the quality, then choose your PNG images.",
   "pdftojpg": "Select a PDF to save its pages as images.",
   "salarycalc": "Choose a tax method and enter your pay.",
   "sip": "Adjust the monthly investment and expected return.",
@@ -578,6 +578,7 @@ function PopularGrid({ tools, go }) {
 export default function App({ mode = 'light', onToggleMode = () => {} }) {
   const theme = useTheme();
   const [route, setRoute] = useState(() => parseRoute(window.location.pathname));
+  const [revision, resetTool] = useState(0);
   const [q, setQ] = useState('');
   const [openCat, setOpenCat] = useState(null);
   const [saved, setSaved] = useState(() => {
@@ -620,7 +621,72 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
   const query = q.trim().toLowerCase();
   const norm = (s) => s.toLowerCase().replace(/%/g, ' percentage ').replace(/[^a-z0-9]+/g, ' ').trim();
   const words = norm(query).split(' ').filter(Boolean);
-  const aliases = { electricity: 'bijli bill units', age: 'umar date of birth dob', gasbill: 'sui gas', plotsize: 'zameen plot area', marla: 'marley sqft sq ft', fuelavg: 'mileage kmpl', bps: 'government pay scale', cgpa: 'gpa grades', percentage: 'percent marks', loanemi: 'qist installment', gold: 'sona sone ka rate', petrolprice: 'petrol diesel oil rate qeemat', fuel: 'petrol diesel trip', jpgtopdf: 'jpeg photo image', salarytax: 'income tax salary', currency: 'dollar rupee exchange rate' };
+  const aliases = {
+  "marla": "marley sqft sq ft zameen gaj",
+  "kanal": "kanal marlay sqft land",
+  "plotsize": "zameen plot area feet dimensions",
+  "plotprice": "zameen qeemat plot cost sqft",
+  "salarytax": "income tax salary monthly annual deduction 2026 27",
+  "bps": "government pay scale grade allowance",
+  "pta": "mobile phone model iphone samsung duty registration",
+  "freelancer": "export it receipts filer withholding",
+  "zakat": "zakaat nisab sona chandi",
+  "tokentax": "car bike motorcycle engine cc",
+  "dailywage": "salary per day mazdoori dihadi pakistan",
+  "eobi": "old age benefits retirement service",
+  "gratuity": "end service benefit last salary",
+  "providentfund": "pf employee employer contribution",
+  "retirement": "pension future balance age",
+  "fuel": "petrol diesel trip mileage distance",
+  "petrolprice": "petrol diesel oil rate today qeemat litre",
+  "electricity": "bijli bill units power wapda",
+  "gasbill": "sui gas meter units hm3",
+  "gta6price": "grand theft auto vi gta6 pakistan price usd",
+  "gta6download": "gta6 speed internet hours",
+  "gta6countdown": "gta6 countdown launch timezone",
+  "gta6pccheck": "gta6 system requirements ram cpu gpu",
+  "gta6totalcost": "gta6 game bundle budget ps5 xbox",
+  "gta6preorder": "gta6 standard ultimate preorder",
+  "gta6storage": "gta6 install size gb disk space",
+  "gta6nztick": "gta6 nz time zones",
+  "gta6pcdate": "gta6 windows launch date news",
+  "heic": "heif jpeg apple image",
+  "webp": "webp jpeg photo convert",
+  "jpgtowebp": "jpeg png compress photo",
+  "rentvsbuy": "house home rent mortgage property",
+  "taxslab": "income tax bracket yearly",
+  "gold": "sona sone ka rate today price 10 gram",
+  "prizebond": "filer non filer prize deduction",
+  "jpgtopdf": "jpeg photo image png merge",
+  "fuelavg": "mileage kmpl petrol diesel car bike",
+  "currency": "dollar rupee exchange rate riyal dirham pound euro",
+  "loanemi": "qist installment instalment bank loan",
+  "mortgage": "house home monthly payment",
+  "qr": "qrcode wifi url contact vcard",
+  "bmi": "kg height weight pounds feet",
+  "age": "umar date of birth dob birthday days",
+  "percentage": "percent marks increase decrease",
+  "wordcounter": "letters count text spaces",
+  "typingtest": "words per minute keyboard",
+  "fraction": "mixed number add divide multiply subtract",
+  "factor": "factorization factorisation divisors",
+  "lcm": "lowest common multiple gcd",
+  "password": "secure random symbols",
+  "cgpa": "gpa marks semester grade points 4 5 10",
+  "pngtojpg": "png jpeg photo",
+  "pdftojpg": "pdf jpeg image pages",
+  "salarycalc": "net pay gross salary after tax",
+  "sip": "investment mutual fund goal returns",
+  "datecalc": "date difference days weekday duration",
+  "areacalc": "room length width circle rectangle triangle",
+  "homeloan": "house installment mortgage interest",
+  "unitconv": "kg lb feet cm inches celsius fahrenheit miles km",
+  "love": "compatibility couple names",
+  "attendance": "class bunk lecture target percentage",
+  "carloan": "auto vehicle financing installment interest",
+  "htmltovideo": "html css animation record export",
+  "whatsmyip": "ip lookup network internet provider"
+};
   const searchResults = words.length ? TOOLS.filter((t) => {
     const terms = norm([t.title, t.display, t.slug, t.cat, ID_TO_CAT[t.id], aliases[t.id]].join(' '));
     return words.every((word) => terms.includes(word));
@@ -740,7 +806,7 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
         <Box component="img" src={mode === 'dark' ? '/logo-dark.svg' : '/logo.svg'} alt="Kalkio" sx={{ height: 32, width: 'auto', display: 'block' }} />
       </Box>
       <Box sx={{ flexGrow: 1, display: 'flex', justifyContent: 'center', order: { xs: 3, md: 2 }, flexBasis: { xs: '100%', md: 'auto' } }}>
-        <TextField size="small" fullWidth sx={{ maxWidth: 520, '& .MuiOutlinedInput-root': { borderRadius: '14px' } }} placeholder="Search tools, e.g. gold rate or PDF" inputProps={{ 'aria-label': 'Search all tools' }} value={q} onKeyDown={(e) => { if (e.key === 'Escape') setQ(''); }} onChange={(e) => { setQ(e.target.value); window.scrollTo(0, 0); }} InputProps={{ startAdornment: (<InputAdornment position="start"><SearchIcon color="action" /></InputAdornment>), endAdornment: q ? (<InputAdornment position="end"><IconButton size="small" onClick={() => setQ('')} aria-label="Clear search"><CloseIcon fontSize="small" /></IconButton></InputAdornment>) : null }} />
+        <TextField size="small" fullWidth sx={{ maxWidth: 520, '& .MuiOutlinedInput-root': { borderRadius: '14px' } }} placeholder="Search tools, e.g. gold rate or PDF" inputProps={{ 'aria-label': 'Search all tools' }} value={q} onKeyDown={(e) => { if (e.key === 'Escape') setQ(''); if (e.key === 'Enter' && !e.nativeEvent.isComposing && searchResults.length === 1) navigate('/tools/' + searchResults[0].slug + '/'); }} onChange={(e) => { setQ(e.target.value); window.scrollTo(0, 0); }} InputProps={{ startAdornment: (<InputAdornment position="start"><SearchIcon color="action" /></InputAdornment>), endAdornment: q ? (<InputAdornment position="end"><IconButton size="small" onClick={() => setQ('')} aria-label="Clear search"><CloseIcon fontSize="small" /></IconButton></InputAdornment>) : null }} />
       </Box>
       <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 2.5, alignItems: 'center', order: 3 }}>
         <Link href="/" onClick={(e) => go(e, '/')} underline="hover" color="text.primary" fontWeight={500}>All tools</Link>
@@ -814,12 +880,17 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
   const toolView = cur && (<Box key={cur.id} sx={{
     maxWidth: cur.id === 'htmltovideo' ? 1100 : 780, mx: 'auto', pt: { xs: 1.5, sm: 2.5 },
     '& .MuiCard-root': { borderRadius: '18px', boxShadow: '0 4px 20px #0c403509', borderColor: 'divider' },
-    '& .MuiCardContent-root': { p: { xs: 2, sm: 3 }, '&:last-child': { pb: { xs: 2, sm: 3 } } },
     '& .MuiToggleButtonGroup-root': { flexWrap: 'wrap', gap: 0.5, p: 0.5, borderRadius: '13px', bgcolor: 'action.hover', boxSizing: 'border-box' },
     '& .MuiToggleButtonGroup-root .MuiToggleButton-root': { flex: '1 1 auto', border: 0, borderRadius: '10px', margin: 0, minHeight: 42, py: 1, px: 1.5, textTransform: 'none', fontWeight: 600, lineHeight: 1.3, color: 'text.secondary' },
     '& .MuiToggleButtonGroup-root .MuiToggleButton-root.Mui-selected': { bgcolor: 'primary.main', color: 'primary.contrastText' },
-    '& .MuiButton-root': { textTransform: 'none', minHeight: 40, fontWeight: 600 },
     '& .MuiTextField-root': { minWidth: 0 },
+    '& input, & textarea, & button, & summary': { scrollMarginTop: 156 },
+    '& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'primary.main' },
+    '& .MuiCardContent-root': { p: { xs: 2, sm: 3 }, overflowWrap: 'anywhere', '&:last-child': { pb: { xs: 2, sm: 3 } } },
+    '& .MuiCardContent-root > :first-child': { mt: 0 },
+    '& .MuiButton-root': { textTransform: 'none', minHeight: 44, fontWeight: 600, borderRadius:'12px' },
+    '& .MuiOutlinedInput-input': {fontSize:'1rem', fontVariantNumeric:'tabular-nums'},
+    '& .MuiOutlinedInput-root:not(.Mui-error):not(.Mui-focused) .MuiOutlinedInput-notchedOutline': {borderColor: theme=>alpha(theme.palette.text.primary,0.46)},
     '& .MuiOutlinedInput-root': { borderRadius: '12px' },
     '& .MuiButtonBase-root:focus-visible, & summary:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: 2 },
     '& details': { my: 1, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: '13px', px: 2 },
@@ -830,12 +901,16 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
     '& .MuiTableRow-root:first-of-type': { bgcolor: 'action.hover' } }}>
     <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mb: 1 }}>
       <Link href="/" onClick={e=>go(e,'/')} underline="hover" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontWeight: 600, fontSize: 14, minHeight: 32 }}><ArrowBackIcon sx={{ fontSize: 16 }}/>All tools</Link>
-      <Typography variant="body2" color="text.secondary">/ {ID_TO_CAT[cur.id] || cur.cat}</Typography>
+      <span aria-hidden="true">/</span><Link href="/#categories" onClick={e=>goCategory(e,ID_TO_CAT[cur.id])} underline="hover" variant="body2" color="text.secondary">{ID_TO_CAT[cur.id] || cur.cat}</Link>
     </Box>
     <Typography component="h1" sx={{ fontSize: { xs: '1.45rem', sm: '1.9rem' }, fontWeight: 740, letterSpacing: '-0.035em', lineHeight: 1.2 }}>{showTitle(cur).split(' · ')[0]}</Typography>
-    <Typography color="text.secondary" sx={{ mt: 0.6, mb: 2.25, fontSize: 15 }}>{TOOL_PROMPTS[cur.id]}</Typography>
-    <Suspense fallback={<Card elevation={2} sx={{ borderRadius: 3 }}><CardContent sx={{ py: 5, textAlign: 'center' }}><CircularProgress /><Typography color="text.secondary" sx={{ mt: 1 }}>Loading…</Typography></CardContent></Card>}><cur.Component key={cur.id} /></Suspense>
-    {['salarytax','pta','zakat','tokentax','taxslab','freelancer','retirement','loanemi','eobi','bps','electricity','gasbill','gratuity','providentfund','sip','homeloan','mortgage','carloan','salarycalc','prizebond','rentvsbuy'].includes(cur.id) && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>Estimate only. Check the assumptions in Notes and limits.</Typography>}
+    <Box sx={{display:'flex', alignItems:'center', justifyContent:'space-between', gap:1, mb:1.5, mt:0.5}}>
+      <Typography color="text.secondary" sx={{fontSize:15}}>{TOOL_PROMPTS[cur.id]}</Typography>
+      {!['htmltovideo','jpgtopdf','heic','webp','jpgtowebp','pdftojpg','pngtojpg','whatsmyip','wordcounter','password','typingtest','qr','gta6pcdate'].includes(cur.id) &&
+        <Button size="small" title="Restore starting values" onClick={()=>resetTool(v=>v+1)}>Reset</Button>}
+    </Box>
+    <Suspense fallback={<Card elevation={2} sx={{ borderRadius: 3 }}><CardContent sx={{ py: 5, textAlign: 'center' }}><CircularProgress /><Typography color="text.secondary" sx={{ mt: 1 }}>Loading…</Typography></CardContent></Card>}><cur.Component key={cur.id + revision} /></Suspense>
+    {['salarytax','pta','zakat','tokentax','taxslab','freelancer','retirement','loanemi','eobi','bps','electricity','gasbill','gratuity','providentfund','sip','homeloan','mortgage','carloan','salarycalc','prizebond','rentvsbuy'].includes(cur.id) && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>Estimate only. Confirm rates and assumptions before you act.</Typography>}
     <Box component="nav" aria-label="Tool actions" sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, alignItems: 'center', my: 1 }}>
       <Button variant={saved.includes(cur.id) ? 'outlined' : 'text'} aria-pressed={saved.includes(cur.id)} onClick={() => toggleSave(cur.id)}>{saved.includes(cur.id) ? '★ Saved' : '☆ Save tool'}</Button>
       <Button onClick={async () => {
@@ -928,9 +1003,10 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
     {header}
     <Box sx={{ bgcolor: 'background.default', minHeight: '100vh', pb: 4, overflowX: 'clip' }}>
       <Container maxWidth="lg">
-        <Box component="main" id="main-content">
-          {query ? searchView
-            : route.kind === 'home' ? homeView
+        <Box component="main" id="main-content" tabIndex={-1} sx={{scrollMarginTop:150}}>
+          {query && searchView}
+          <Box hidden={!!query}>
+          {route.kind === 'home' ? homeView
             : route.kind === 'tool' && cur ? toolView
             : route.kind === 'tool' && !cur ? notFound
             : route.kind === 'notfound' ? notFound
@@ -939,6 +1015,7 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
             : route.kind === 'privacy' ? privacyView
             : route.kind === 'feedback' ? feedbackView
             : notFound}
+          </Box>
           {cur && !query ? <Box component="footer" sx={{ display: 'flex', justifyContent: 'center', gap: 2, flexWrap: 'wrap', mt: 4, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
             {['All tools','About','Contact','Privacy','Feedback'].map((label,i) => {
               const path = i ? '/' + label.toLowerCase() + '/' : '/';

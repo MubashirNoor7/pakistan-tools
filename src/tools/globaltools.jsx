@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Typography, TextField, Box, MenuItem, ToggleButton, ToggleButtonGroup, Alert, Button, Slider, LinearProgress, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Checkbox, FormControlLabel } from '@mui/material';
-import { ToolPanel as Wrap, fmt, Hero, Rows } from './shared.jsx';
+import { ToolPanel as Wrap, Sample, useDownloads, copyText, termMonths, fmt, Hero, Rows } from './shared.jsx';
 
 
 function emi(principal, annualPct, months) {
@@ -42,7 +42,7 @@ function AmortTable({ principal, rate, months }) {
   const rows = view === 'yearly' ? yearlyRows(monthly) : monthly;
   const label = view === 'yearly' ? 'Year' : 'Month';
   return (<Box sx={{ mt: 2 }}>
-    <ToggleButtonGroup value={view} exclusive size="small" onChange={(_, nv) => nv && setView(nv)} sx={{ mb: 1 }}><ToggleButton value="monthly">Monthly</ToggleButton><ToggleButton value="yearly">Yearly</ToggleButton></ToggleButtonGroup>
+    <ToggleButtonGroup aria-label="Schedule" value={view} exclusive size="small" onChange={(_, nv) => nv && setView(nv)} sx={{ mb: 1 }}><ToggleButton value="monthly">Monthly</ToggleButton><ToggleButton value="yearly">Yearly</ToggleButton></ToggleButtonGroup>
     <TableContainer sx={{ maxHeight: 320, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
       <Table size="small" stickyHeader>
         <TableHead><TableRow><TableCell>{label}</TableCell><TableCell align="right">Payment</TableCell><TableCell align="right">Interest</TableCell><TableCell align="right">Principal</TableCell><TableCell align="right">Balance</TableCell></TableRow></TableHead>
@@ -55,7 +55,7 @@ function AmortTable({ principal, rate, months }) {
 // Loan / EMI calculator - global, pure arithmetic.
 export function LoanEmiTool() {
   const [amt, setAmt] = useState('1000000'); const [rate, setRate] = useState('12'); const [years, setYears] = useState('5');
-  const p = parseFloat(amt) || 0; const r = parseFloat(rate) || 0; const n = (parseFloat(years) || 0) * 12; const m = emi(p, r, n); const total = m * n;
+  const p = parseFloat(amt) || 0; const r = parseFloat(rate) || 0; const n = termMonths(years); const m = emi(p, r, n); const total = m * n;
   const reckoner = [100000, 250000, 500000, 1000000, 2500000, 5000000];
   return (<Wrap note="Monthly EMI = P × r × (1+r)^n ÷ ((1+r)^n − 1). Rates vary by bank and country - enter your bank's actual rate. No personal data is stored or sent anywhere.">
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 2, mb: 2, '& > .MuiTextField-root': { mb: 0 } }}>
@@ -63,7 +63,8 @@ export function LoanEmiTool() {
       <TextField fullWidth label="Interest rate (% per year)" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Loan duration (years)" type="number" value={years} onChange={(e) => setYears(e.target.value)} />
     </Box>
-    {p > 0 && n > 0 && (<><Hero value={fmt(m) + ' / month'} unit="Monthly EMI" /><Rows rows={[['Total paid', fmt(total)], ['Total interest', fmt(total - p)], ['Principal', fmt(p)]]} />
+    {(!n || p <= 0 || r < 0) && <Typography role="status">Enter a positive loan, a non-negative rate and a term of 1 month to 100 years.</Typography>}
+    {p > 0 && n > 0 && r >= 0 && (<><Hero value={fmt(m) + ' / month'} unit="Monthly EMI" /><Rows rows={[['Total paid', fmt(total)], ['Total interest', fmt(total - p)], ['Principal', fmt(p)]]} />
       <details><summary>Compare loan amounts</summary>
       <TableContainer sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, mb: 2 }}><Table size="small"><TableHead><TableRow><TableCell>Loan amount</TableCell><TableCell align="right">EMI / month</TableCell></TableRow></TableHead>
         <TableBody>{reckoner.map((a) => (<TableRow key={a}><TableCell>{fmt(a)}</TableCell><TableCell align="right">{fmt(emi(a, r, n))}</TableCell></TableRow>))}</TableBody></Table></TableContainer>
@@ -78,14 +79,14 @@ export function MortgageTool() {
   // Monthly payment mode
   const [price, setPrice] = useState('10000000'); const [down, setDown] = useState('2000000'); const [rate, setRate] = useState('12'); const [years, setYears] = useState('20');
   const [tax, setTax] = useState('50000'); const [ins, setIns] = useState('30000'); const [pmi, setPmi] = useState('0');
-  const hp = parseFloat(price) || 0; const d = parseFloat(down) || 0; const loan = Math.max(0, hp - d); const n = (parseFloat(years) || 0) * 12; const pi = emi(loan, parseFloat(rate) || 0, n);
+  const hp = parseFloat(price) || 0; const d = parseFloat(down) || 0; const loan = Math.max(0, hp - d); const n = termMonths(years); const pi = emi(loan, parseFloat(rate) || 0, n);
   const taxM = (parseFloat(tax) || 0) / 12; const insM = (parseFloat(ins) || 0) / 12; const pmiM = parseFloat(pmi) || 0; const totalM = pi + taxM + insM + pmiM;
   // Affordability mode
   const [income, setIncome] = useState('100000'); const [downA, setDownA] = useState('2000000'); const [rateA, setRateA] = useState('12'); const [yearsA, setYearsA] = useState('20'); const [share, setShare] = useState('30');
-  const inc = parseFloat(income) || 0; const dA = parseFloat(downA) || 0; const rA = (parseFloat(rateA) || 0) / 100 / 12; const nA = (parseFloat(yearsA) || 0) * 12; const budget = inc * (parseFloat(share) || 0) / 100;
+  const inc = parseFloat(income) || 0; const dA = parseFloat(downA) || 0; const rA = (parseFloat(rateA) || 0) / 100 / 12; const nA = termMonths(yearsA); const budget = inc * (parseFloat(share) || 0) / 100;
   const loanA = budget > 0 && nA > 0 ? (rA === 0 ? budget * nA : budget * (1 - Math.pow(1 + rA, -nA)) / rA) : 0;
   return (<Wrap note="Monthly payment = principal + interest, plus property tax, home insurance and PMI (if any) each month. Affordability mode uses the rule of thumb: keep the monthly payment at or below the % of income you choose. Both are estimates, not a bank approval - banks also check credit, debts and property value.">
-    <ToggleButtonGroup value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="payment">Monthly payment</ToggleButton><ToggleButton value="afford">How much can I afford?</ToggleButton></ToggleButtonGroup>
+    <ToggleButtonGroup aria-label="Calculation method" value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="payment">Monthly payment</ToggleButton><ToggleButton value="afford">How much can I afford?</ToggleButton></ToggleButtonGroup>
     {mode === 'payment' ? (<>
       <TextField fullWidth label="Home price" type="number" value={price} onChange={(e) => setPrice(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Down payment" type="number" value={down} onChange={(e) => setDown(e.target.value)} sx={{ mb: 2 }} />
@@ -94,7 +95,8 @@ export function MortgageTool() {
       <TextField fullWidth label="Property tax (per year)" type="number" value={tax} onChange={(e) => setTax(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Home insurance (per year)" type="number" value={ins} onChange={(e) => setIns(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="PMI (per month, 0 if none)" type="number" value={pmi} onChange={(e) => setPmi(e.target.value)} />
-      {hp > 0 && n > 0 && (<><Hero value={fmt(totalM) + ' / month'} unit="Total monthly payment" /><Rows rows={[['Loan amount', fmt(loan)], ['Principal + interest', fmt(pi)], ['Property tax / month', fmt(taxM)], ['Insurance / month', fmt(insM)], ['PMI / month', fmt(pmiM)]]} />
+      {(!n || d > hp) && <Typography role="status">Check the deposit and use a term of 1 month to 100 years.</Typography>}
+      {hp > 0 && d <= hp && n > 0 && (<><Hero value={fmt(totalM) + ' / month'} unit="Total monthly payment" /><Rows rows={[['Loan amount', fmt(loan)], ['Principal + interest', fmt(pi)], ['Property tax / month', fmt(taxM)], ['Insurance / month', fmt(insM)], ['PMI / month', fmt(pmiM)]]} />
         <details><summary>Principal and interest schedule</summary>
         <AmortTable principal={loan} rate={parseFloat(rate) || 0} months={n} /></details></>)}
     </>) : (<>
@@ -103,7 +105,8 @@ export function MortgageTool() {
       <TextField fullWidth label="Mortgage rate (% per year)" type="number" value={rateA} onChange={(e) => setRateA(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Mortgage duration (years)" type="number" value={yearsA} onChange={(e) => setYearsA(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Max payment as % of income" type="number" value={share} onChange={(e) => setShare(e.target.value)} />
-      {inc > 0 && (<><Hero value={fmt(loanA + dA)} unit="House price you can afford" /><Rows rows={[['Affordable loan', fmt(loanA)], ['Down payment', fmt(dA)], ['Monthly payment budget', fmt(budget)]]} /></>)}
+      {!nA && <Typography role="status">Enter a term of 1 month to 100 years.</Typography>}
+      {inc > 0 && nA > 0 && (<><Hero value={fmt(loanA + dA)} unit="House price you can afford" /><Rows rows={[['Affordable loan', fmt(loanA)], ['Down payment', fmt(dA)], ['Monthly payment budget', fmt(budget)]]} /></>)}
     </>)}
   </Wrap>);
 }
@@ -123,23 +126,28 @@ export function QrTool() {
     : type === 'sms' ? `SMSTO:${smsPhone}:${smsMsg}`
     : type === 'email' ? `mailto:${emAddr}` + ((emSubject || emBody) ? '?' + [emSubject ? 'subject=' + encodeURIComponent(emSubject) : '', emBody ? 'body=' + encodeURIComponent(emBody) : ''].filter(Boolean).join('&') : '')
     : (text || ' ');
-  const gen = async () => {
-    try {
-      const QRCode = (await import('qrcode')).default;
-      setUrl(await QRCode.toDataURL(payload, { width: 512, margin: 2 }));
-      const svg = await QRCode.toString(payload, { type: 'svg' });
-      setSvgUrl(URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })));
-      setErr('');
-    } catch (e) { setErr('QR generation failed in this browser.'); }
-  };
-  useEffect(() => { gen(); }, [payload]); // live update as you type
+  const ready = {url:text,wifi:ssid,vcard:vName,sms:smsPhone,email:emAddr}[type]?.trim() && (type!=='wifi' || enc==='nopass' || wifiPass.length>0);
+  useDownloads([{url:svgUrl}]);
+  useEffect(() => {
+    let active=true;
+    setUrl(''); setSvgUrl(''); setErr('');
+    if(!ready) return;
+    const timer=setTimeout(async()=>{
+      try {
+        const QRCode=(await import('qrcode')).default;
+        const [png,svg]=await Promise.all([QRCode.toDataURL(payload,{width:512,margin:4}),QRCode.toString(payload,{type:'svg'})]);
+        if(active){setUrl(png); setSvgUrl(URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})));}
+      } catch { if(active)setErr('Could not create this QR code. Try shorter text.'); }
+    },180);
+    return ()=>{active=false;clearTimeout(timer);};
+  },[payload,ready]);
   return (<Wrap note="Your text never leaves your device - the QR code is drawn in your browser only. Use it for links, Wi-Fi details, a contact card, SMS or email.">
-    <ToggleButtonGroup value={type} exclusive fullWidth onChange={(_, nv) => nv && setType(nv)} sx={{ mb: 2, flexWrap: 'wrap' }}><ToggleButton value="url">Link / text</ToggleButton><ToggleButton value="wifi">Wi-Fi</ToggleButton><ToggleButton value="vcard">Contact</ToggleButton><ToggleButton value="sms">SMS</ToggleButton><ToggleButton value="email">Email</ToggleButton></ToggleButtonGroup>
+    <ToggleButtonGroup aria-label="Content type" value={type} exclusive fullWidth onChange={(_, nv) => nv && setType(nv)} sx={{ mb: 2, flexWrap: 'wrap' }}><ToggleButton value="url">Link / text</ToggleButton><ToggleButton value="wifi">Wi-Fi</ToggleButton><ToggleButton value="vcard">Contact</ToggleButton><ToggleButton value="sms">SMS</ToggleButton><ToggleButton value="email">Email</ToggleButton></ToggleButtonGroup>
     {type === 'url' && (<TextField fullWidth label="Text or link for the QR code" value={text} onChange={(e) => setText(e.target.value)} sx={{ mb: 2 }} />)}
     {type === 'wifi' && (<>
       <TextField fullWidth label="Wi-Fi network name (SSID)" value={ssid} onChange={(e) => setSsid(e.target.value)} sx={{ mb: 2 }} />
       <TextField select fullWidth label="Security" value={enc} onChange={(e) => setEnc(e.target.value)} sx={{ mb: 2 }}>{['WPA', 'WEP', 'nopass'].map((o) => (<MenuItem key={o} value={o}>{o === 'nopass' ? 'Open (no password)' : o}</MenuItem>))}</TextField>
-      {enc !== 'nopass' && (<TextField fullWidth label="Wi-Fi password" value={wifiPass} onChange={(e) => setWifiPass(e.target.value)} sx={{ mb: 2 }} />)}
+      {enc !== 'nopass' && (<TextField fullWidth label="Wi-Fi password" type="password" autoComplete="new-password" value={wifiPass} onChange={(e) => setWifiPass(e.target.value)} sx={{ mb: 2 }} />)}
       <FormControlLabel control={<Checkbox checked={hidden} onChange={(e) => setHidden(e.target.checked)} />} label="Hidden network" sx={{ mb: 1 }} />
     </>)}
     {type === 'vcard' && (<>
@@ -157,9 +165,9 @@ export function QrTool() {
       <TextField fullWidth label="Subject (optional)" value={emSubject} onChange={(e) => setEmSubject(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth multiline rows={2} label="Message (optional)" value={emBody} onChange={(e) => setEmBody(e.target.value)} sx={{ mb: 2 }} />
     </>)}
-    <Button variant="contained" fullWidth onClick={gen} sx={{ mb: 2 }}>Generate QR Code</Button>
+    {!ready && <Typography role="status" color="text.secondary">Fill in the required fields to see your QR code.</Typography>}
     {err && <Alert severity="warning" sx={{ mb: 2 }}>{err}</Alert>}
-    {url && (<Box textAlign="center"><img src={url} alt="Generated QR code" style={{ width: 256, height: 256 }} /><Box sx={{ mt: 1, display: 'flex', gap: 1, justifyContent: 'center' }}><Button variant="outlined" href={url} download="qr-code.png">Download PNG</Button><Button variant="outlined" href={svgUrl} download="qr-code.svg">Download SVG</Button></Box></Box>)}
+    {url && (<Box textAlign="center"><img src={url} alt="Generated QR code" style={{ width: 256, maxWidth: "100%", height: "auto" }} /><Box sx={{ mt: 1, display: 'flex', flexWrap:'wrap', gap: 1, justifyContent: 'center' }}><Button variant="outlined" href={url} download="qr-code.png">Download PNG</Button><Button variant="outlined" href={svgUrl} download="qr-code.svg">Download SVG</Button></Box></Box>)}
   </Wrap>);
 }
 
@@ -175,7 +183,7 @@ export function BmiTool() {
   const lowKg = 18.5 * hm * hm; const highKg = 24.9 * hm * hm;
   const healthy = hm > 0 ? `${fmt(lowKg)} - ${fmt(highKg)} kg (${fmt(lowKg * 2.20462)} - ${fmt(highKg * 2.20462)} lb)` : '';
   return (<Wrap note="BMI = weight (kg) ÷ height (m)². Categories follow WHO ranges. BMI does not distinguish muscle from fat - athletes and children need a different assessment.">
-    <ToggleButtonGroup value={unit} exclusive fullWidth onChange={(_, nv) => nv && setUnit(nv)} sx={{ mb: 2 }}><ToggleButton value="metric">Metric (cm / kg)</ToggleButton><ToggleButton value="imperial">Imperial (ft / lb)</ToggleButton></ToggleButtonGroup>
+    <ToggleButtonGroup aria-label="Measurement unit" value={unit} exclusive fullWidth onChange={(_, nv) => nv && setUnit(nv)} sx={{ mb: 2 }}><ToggleButton value="metric">Metric (cm / kg)</ToggleButton><ToggleButton value="imperial">Imperial (ft / lb)</ToggleButton></ToggleButtonGroup>
     {unit === 'metric' ? (<>
       <TextField fullWidth label="Height (cm)" type="number" value={h} onChange={(e) => setH(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Weight (kg)" type="number" value={w} onChange={(e) => setW(e.target.value)} />
@@ -219,7 +227,7 @@ export function AgeTool() {
       <TextField fullWidth label="Date of birth" type="date" value={dob} onChange={(e) => setDob(e.target.value)} InputLabelProps={{ shrink: true }} sx={{ mb: 2 }} />
       <TextField fullWidth label="As of date (optional)" type="date" value={target} onChange={(e) => setTarget(e.target.value)} InputLabelProps={{ shrink: true }} />
     </Box>
-    {a && (<><Hero value={`${a.y} years, ${a.m} months, ${a.d} days`} unit="Your age" /><Rows rows={[['Total weeks', fmt(a.weeks)], ['Total hours', fmt(a.hours)], ['Total minutes', fmt(a.minutes)], ['Total seconds' + (target ? '' : ' (live)'), fmt(a.seconds)], ['Total days lived', fmt(a.days)], ['Age on last birthday', `${a.lastAge} years (${a.lastDate})`], ['Age on next birthday', `${a.lastAge + 1} years (${a.nextDate})`], ['Days until next birthday', fmt(a.nextDays)]]} /></>)}
+    {a && (<><Hero value={`${a.y} year${a.y===1?'':'s'}, ${a.m} month${a.m===1?'':'s'}, ${a.d} day${a.d===1?'':'s'}`} unit="Your age" /><Rows rows={[['Total weeks', fmt(a.weeks)], ['Total hours', fmt(a.hours)], ['Total minutes', fmt(a.minutes)], ['Total seconds' + (target ? '' : ' (live)'), fmt(a.seconds)], ['Total days lived', fmt(a.days)], ['Age on last birthday', `${a.lastAge} years (${a.lastDate})`], ['Age on next birthday', `${a.lastAge + 1} years (${a.nextDate})`], ['Days until next birthday', fmt(a.nextDays)]]} /></>)}
     {!a && <Typography variant="body2" color="warning.main" sx={{ mt: 2 }}>Please enter a valid date of birth that is not in the future.</Typography>}
   </Wrap>);
 }
@@ -243,7 +251,7 @@ export function PercentageTool() {
   const labelA = mode === 'change' ? 'New value' : mode === 'of' ? 'Percentage (%)' : mode === 'reverse' ? 'Price after discount' : 'First number';
   const labelB = mode === 'change' ? 'Original value' : mode === 'of' ? 'Number' : mode === 'reverse' ? 'Discount (%)' : 'Second number';
   return (<Wrap note="Five common percentage questions in one tool: a % of a number, one number as a % of another, % increase/decrease, % difference (symmetric), and the price before a discount was applied.">
-    <ToggleButtonGroup value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2, flexWrap: 'wrap' }}>{PCT_MODES.map(([v, l]) => (<ToggleButton key={v} value={v}>{l}</ToggleButton>))}</ToggleButtonGroup>
+    <ToggleButtonGroup aria-label="Calculation method" value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2, flexWrap: 'wrap' }}>{PCT_MODES.map(([v, l]) => (<ToggleButton key={v} value={v}>{l}</ToggleButton>))}</ToggleButtonGroup>
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 2, mb: 2, '& > .MuiTextField-root': { mb: 0 } }}>
       <TextField fullWidth label={labelA} type="number" value={a} onChange={(e) => setA(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label={labelB} type="number" value={b} onChange={(e) => setB(e.target.value)} />
@@ -257,18 +265,19 @@ export function PercentageTool() {
 const PLATFORM_LIMITS = [['X post', 280], ['Instagram bio', 150], ['LinkedIn post', 3000], ['TikTok caption', 4000], ['SMS', 160], ['Google Ads headline', 30], ['Meta description', 160]];
 export function WordCounterTool() {
   const [text, setText] = useState('');
-  const words = text.trim() ? text.trim().split(/\s+/).length : 0; const chars = text.length; const charsNoSpace = text.replace(/\s/g, '').length; const sentences = text.split(/[.!?]+/).filter((s) => s.trim()).length; const paras = text.split(/\n\s*\n/).filter((s) => s.trim()).length;
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0; const chars = Array.from(text).length; const charsNoSpace = Array.from(text.replace(/\s/g, '')).length; const sentences = text.split(/[.!?۔؟]+/).filter((s) => s.trim()).length; const paras = text.split(/\n\s*\n/).filter((s) => s.trim()).length;
   return (<Wrap note="Your text is counted in your browser only - nothing is uploaded or stored. Reading time assumes about 200 words per minute. Platform limits are checked against characters (with spaces).">
     <TextField fullWidth multiline rows={6} label="Paste or type your text" value={text} onChange={(e) => setText(e.target.value)} />
-    <Rows rows={[['Words', fmt(words)], ['Characters (with spaces)', fmt(chars)], ['Characters (no spaces)', fmt(charsNoSpace)], ['Sentences', fmt(sentences)], ['Paragraphs', fmt(paras)], ['Reading time', words === 0 ? '0 min' : (words / 200 < 1 ? 'Under 1 min' : fmt(words / 200) + ' min')]]} />
-    <Typography variant="subtitle1" fontWeight={500} sx={{ mt: 3, mb: 1 }}>Platform limits</Typography>
+    <Box aria-live="polite"><Rows rows={[['Words', fmt(words)], ['Characters (with spaces)', fmt(chars)], ['Characters (no spaces)', fmt(charsNoSpace)], ['Sentences', fmt(sentences)], ['Paragraphs', fmt(paras)], ['Reading time', words === 0 ? '0 min' : (words / 200 < 1 ? 'Under 1 min' : fmt(words / 200) + ' min')]]} />
+    </Box><details><summary>Character limits by platform</summary>
     {PLATFORM_LIMITS.map(([name, limit]) => {
       const left = limit - chars; const over = left < 0;
       return (<Box key={name} sx={{ mb: 1.5 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between' }}><Typography variant="body2">{name}, {fmt(limit)} characters</Typography><Typography variant="body2" fontWeight={500} color={over ? 'error.main' : 'text.primary'}>{over ? fmt(-left) + ' over' : fmt(left) + ' left'}</Typography></Box>
-        <LinearProgress variant="determinate" value={Math.min(100, (chars / limit) * 100)} color={over ? 'error' : 'primary'} sx={{ height: 8, borderRadius: 4 }} />
+        <LinearProgress aria-label={name} variant="determinate" value={Math.min(100, (chars / limit) * 100)} color={over ? 'error' : 'primary'} sx={{ height: 8, borderRadius: 4 }} />
       </Box>);
     })}
+    </details>
   </Wrap>);
 }
 
@@ -300,7 +309,7 @@ export function TypingTestTool() {
   };
   const restart = (nextIdx) => { setIdx(nextIdx !== undefined ? nextIdx : idx); setTyped(''); setStartedAt(null); setNow(0); setDone(false); };
   return (<Wrap note="The timer starts with your first keystroke. Type in your browser only - nothing is uploaded or stored.">
-    <ToggleButtonGroup value={dur} exclusive fullWidth onChange={(_, nv) => nv && setDur(nv)} disabled={!!startedAt} sx={{ mb: 2 }}><ToggleButton value={30}>30 seconds</ToggleButton><ToggleButton value={60}>60 seconds</ToggleButton></ToggleButtonGroup>
+    <ToggleButtonGroup aria-label="Test duration" value={dur} exclusive fullWidth onChange={(_, nv) => nv && setDur(nv)} disabled={!!startedAt} sx={{ mb: 2 }}><ToggleButton value={30}>30 seconds</ToggleButton><ToggleButton value={60}>60 seconds</ToggleButton></ToggleButtonGroup>
     <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 2, mb: 2 }}><Typography variant="body1">{sample}</Typography></Box>
     <TextField fullWidth multiline rows={4} label="Type the text above here" value={typed} onChange={(e) => onType(e.target.value)} disabled={done} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} sx={{ mb: 2 }} />
     <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mb: 2 }}>
@@ -333,30 +342,32 @@ function crackTimeLabel(bits) {
 export function PasswordTool() {
   const [len, setLen] = useState('16'); const [upper, setUpper] = useState(true); const [lower, setLower] = useState(true); const [nums, setNums] = useState(true); const [syms, setSyms] = useState(true); const [pwd, setPwd] = useState(''); const [copied, setCopied] = useState(false);
   const poolSize = (upper ? 26 : 0) + (lower ? 26 : 0) + (nums ? 10 : 0) + (syms ? 14 : 0);
-  const bits = poolSize > 0 ? (parseInt(len, 10) || 16) * Math.log2(poolSize) : 0;
+  const validLength = Number.isInteger(+len) && +len >= 4 && +len <= 128;
+  const bits = validLength && poolSize > 0 ? Number(len) * Math.log2(poolSize) : 0;
   const strength = bits < 40 ? 'Weak' : bits < 60 ? 'Fair' : bits < 80 ? 'Good' : bits < 100 ? 'Strong' : 'Very strong';
   const strengthColor = bits < 40 ? 'error' : bits < 60 ? 'warning' : bits < 80 ? 'info' : 'success';
   const gen = () => {
     let pool = ''; if (upper) pool += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'; if (lower) pool += 'abcdefghijklmnopqrstuvwxyz'; if (nums) pool += '0123456789'; if (syms) pool += '!@#$%^&*()-_=+';
-    if (!pool) { setPwd(''); return; }
+    if (!pool || !validLength) { setPwd(''); return; }
     const L = Math.min(Math.max(parseInt(len, 10) || 16, 1), 128); const lim = Math.floor(4294967296 / pool.length) * pool.length; const out = []; while (out.length < L) { const arr = new Uint32Array(L * 2); crypto.getRandomValues(arr); for (const n of arr) { if (out.length < L && n < lim) out.push(pool[n % pool.length]); } } setPwd(out.join('')); setCopied(false);
   };
   useEffect(() => { gen(); }, [len, upper, lower, nums, syms]); // password ready on page load, refreshes when options change
   return (<Wrap note="Generated with your browser's secure random generator. It is never stored, never sent to a server, and never shown to anyone else. Use a password manager to save it - do not reuse it across sites.">
     <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', mb: 2 }}>
-      <Slider sx={{ flex: 1 }} min={4} max={64} value={Math.min(Math.max(parseInt(len, 10) || 16, 4), 64)} onChange={(_, v) => setLen(String(v))} aria-label="Password length" />
+      <Slider sx={{ flex: 1 }} min={4} max={128} value={Math.min(Math.max(parseInt(len, 10) || 16, 4), 128)} onChange={(_, v) => setLen(String(v))} aria-label="Password length" />
       <TextField label="Length" type="number" value={len} onChange={(e) => setLen(e.target.value)} sx={{ width: 110 }} />
     </Box>
-    <ToggleButtonGroup value={''} sx={{ mb: 2, flexWrap: 'wrap' }}>
+    <ToggleButtonGroup aria-label="Character groups" value={''} sx={{ mb: 2, flexWrap: 'wrap' }}>
       <ToggleButton value="upper" selected={upper} onClick={() => setUpper(!upper)}>A-Z</ToggleButton>
       <ToggleButton value="lower" selected={lower} onClick={() => setLower(!lower)}>a-z</ToggleButton>
       <ToggleButton value="nums" selected={nums} onClick={() => setNums(!nums)}>0-9</ToggleButton>
       <ToggleButton value="syms" selected={syms} onClick={() => setSyms(!syms)}>Symbols</ToggleButton>
     </ToggleButtonGroup>
-    <Button variant="contained" fullWidth onClick={gen} sx={{ mb: 2 }}>Generate Password</Button>
-    {pwd && (<><TextField fullWidth value={pwd} InputProps={{ readOnly: true }} sx={{ mb: 1 }} /><Button variant="outlined" fullWidth onClick={() => { navigator.clipboard.writeText(pwd); setCopied(true); }} sx={{ mb: 2 }}>{copied ? 'Copied!' : 'Copy Password'}</Button>
+    {(!validLength || !poolSize) && <Typography role="status">{!validLength?'Choose a whole length from 4 to 128.':'Select at least one character group.'}</Typography>}
+    <Button disabled={!validLength || !poolSize} variant="contained" fullWidth onClick={gen} sx={{ mb: 2 }}>Generate Password</Button>
+    {pwd && (<><TextField fullWidth label="Generated password" value={pwd} InputProps={{ readOnly: true }} sx={{ mb: 1 }} /><Button variant="outlined" fullWidth onClick={async() => setCopied(await copyText(pwd) || 'manual')} sx={{ mb: 2 }}>{copied === 'manual' ? 'Select the password to copy it' : copied ? 'Copied!' : 'Copy password'}</Button>
       <Rows rows={[['Entropy', `${fmt(bits)} bits`], ['Strength', strength], ['Time to crack (at 10 billion guesses/sec)', crackTimeLabel(bits)]]} />
-      <LinearProgress variant="determinate" value={Math.min(100, bits)} color={strengthColor} sx={{ height: 10, borderRadius: 5, mt: 1.5 }} />
+      <LinearProgress aria-label="Password strength" variant="determinate" value={Math.min(100, bits)} color={strengthColor} sx={{ height: 10, borderRadius: 5, mt: 1.5 }} />
     </>)}
   </Wrap>);
 }
@@ -393,9 +404,9 @@ export function CgpaTool() {
   else { totalCredits = sems.reduce((s, r) => s + (parseFloat(r.credits) || 0), 0); points = sems.reduce((s, r) => s + (parseFloat(r.sgpa) || 0) * (parseFloat(r.credits) || 0), 0); }
   const cgpa = totalCredits > 0 ? points / totalCredits : 0;
   return (<Wrap note="CGPA = total grade points ÷ total credit hours. Percentage conversions are only rough - confirm with your university. The Pakistan HEC grade points (A− = 3.67, B+ = 3.33) differ slightly from the US ± system (A− = 3.7, B+ = 3.3).">
-    <ToggleButtonGroup value={scale} exclusive fullWidth onChange={(_, nv) => nv && changeScale(nv)} sx={{ mb: 2 }}><ToggleButton value="4.0">4.0 scale</ToggleButton><ToggleButton value="10">10-point scale</ToggleButton><ToggleButton value="5.0">5.0 scale</ToggleButton></ToggleButtonGroup>
-    {scale === '4.0' && (<ToggleButtonGroup value={system} exclusive fullWidth onChange={(_, nv) => nv && changeSystem(nv)} sx={{ mb: 2 }}><ToggleButton value="us">US (±) grade points</ToggleButton><ToggleButton value="hec">Pakistan HEC grade points</ToggleButton></ToggleButtonGroup>)}
-    <ToggleButtonGroup value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="subjects">Subjects</ToggleButton><ToggleButton value="semesters">Semesters</ToggleButton></ToggleButtonGroup>
+    <ToggleButtonGroup aria-label="Grade scale" value={scale} exclusive fullWidth onChange={(_, nv) => nv && changeScale(nv)} sx={{ mb: 2 }}><ToggleButton value="4.0">4.0 scale</ToggleButton><ToggleButton value="10">10-point scale</ToggleButton><ToggleButton value="5.0">5.0 scale</ToggleButton></ToggleButtonGroup>
+    {scale === '4.0' && (<ToggleButtonGroup aria-label="Grading system" value={system} exclusive fullWidth onChange={(_, nv) => nv && changeSystem(nv)} sx={{ mb: 2 }}><ToggleButton value="us">US (±) grade points</ToggleButton><ToggleButton value="hec">Pakistan HEC grade points</ToggleButton></ToggleButtonGroup>)}
+    <ToggleButtonGroup aria-label="Calculation method" value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="subjects">Subjects</ToggleButton><ToggleButton value="semesters">Semesters</ToggleButton></ToggleButtonGroup>
     {mode === 'subjects' ? (<>
       {rows.map((r, i) => (<Box key={i} sx={{ display: 'flex', gap: 1, mb: 1 }}>
         <TextField select fullWidth label="Grade point" value={r.grade} onChange={(e) => { const c = [...rows]; c[i].grade = e.target.value; setRows(c); }}>{gradeOpts.map(([v, l]) => (<MenuItem key={v} value={v}>{l}</MenuItem>))}</TextField>
@@ -436,10 +447,12 @@ export function PngToJpgTool() {
     setBusy(false);
   };
   const downloadAll = () => { files.forEach((f, i) => { setTimeout(() => { const a = document.createElement('a'); a.href = f.url; a.download = f.name; a.click(); }, i * 300); }); };
+  useDownloads(files);
   return (<Wrap note="Private by design - your files never leave your device. JPG has no transparency, so transparent areas become white.">
-    <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>Quality: {quality}%</Typography>
+    <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>Quality for next conversion · {quality}%</Typography>
     <Slider value={quality} min={0} max={100} onChange={(_, v) => setQuality(v)} aria-label="JPG quality" sx={{ mb: 2 }} />
-    <Button variant="contained" component="label" fullWidth disabled={busy} sx={{ mb: 2, minHeight: 58, boxShadow: 'none' }}>{busy ? 'Converting…' : 'Choose PNG files (one or more)'}<input type="file" hidden multiple accept="image/png" onChange={(e) => onFiles(e.target.files)} /></Button>
+    <Button variant="contained" component="label" fullWidth disabled={busy} sx={{ mb: 2, minHeight: 58, boxShadow: 'none' }}>{busy ? 'Converting…' : 'Choose PNG files (one or more)'}<input type="file" hidden multiple accept="image/png" onChange={e=>{const list=Array.from(e.target.files);e.target.value="";if(list.length) onFiles(list);}} /></Button>
+    <Sample kind={'PNG'} busy={busy} load={f=>onFiles([f])} />
     {err && <Alert severity="warning" sx={{ mb: 2 }}>{err}</Alert>}
     {files.length > 0 && (<Box>
       {files.length > 1 && (<Button variant="contained" fullWidth onClick={downloadAll} sx={{ mb: 2 }}>Download all ({files.length} JPGs)</Button>)}
@@ -464,6 +477,7 @@ export function PdfToJpgTool() {
         const page = await doc.getPage(i); const viewport = page.getViewport({ scale }); const canvas = document.createElement('canvas'); canvas.width = viewport.width; canvas.height = viewport.height;
         await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
         const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', q));
+        if (!blob) throw new Error('Page too large');
         out.push({ name: `page-${i}.jpg`, url: URL.createObjectURL(blob), blob });
       }
       setPages(out);
@@ -481,9 +495,11 @@ export function PdfToJpgTool() {
     } catch (e) { setErr('ZIP download failed in this browser - download pages one by one instead.'); }
     setZipBusy(false);
   };
+  useDownloads(pages);
   return (<Wrap note="Private by design - your PDF never leaves your device. Each page downloads as a JPG, or all pages together as one ZIP. Very large PDFs may be slow on a phone.">
-    <TextField select fullWidth label="Quality / resolution" value={preset} onChange={(e) => setPreset(e.target.value)} sx={{ mb: 2 }}>{Object.entries(PDF_QUALITY).map(([k, v]) => (<MenuItem key={k} value={k}>{v.label}</MenuItem>))}</TextField>
-    <Button variant="contained" component="label" fullWidth disabled={busy} sx={{ mb: 2, minHeight: 58, boxShadow: 'none' }}>{busy ? 'Rendering…' : 'Choose PDF file'}<input type="file" hidden accept="application/pdf" onChange={(e) => onFile(e.target.files[0])} /></Button>
+    <TextField select fullWidth label="Quality for next PDF" value={preset} onChange={(e) => setPreset(e.target.value)} sx={{ mb: 2 }}>{Object.entries(PDF_QUALITY).map(([k, v]) => (<MenuItem key={k} value={k}>{v.label}</MenuItem>))}</TextField>
+    <Button variant="contained" component="label" fullWidth disabled={busy} sx={{ mb: 2, minHeight: 58, boxShadow: 'none' }}>{busy ? 'Rendering…' : 'Choose PDF file'}<input type="file" hidden accept="application/pdf" onChange={e=>{const list=Array.from(e.target.files);e.target.value="";if(list.length) onFile(list[0]);}} /></Button>
+    <Sample kind={'PDF'} busy={busy} load={f=>onFile(f)} />
     {err && <Alert severity="warning" sx={{ mb: 2 }}>{err}</Alert>}
     {pages.length > 0 && (<Box>
       <Button variant="contained" fullWidth onClick={downloadZip} disabled={zipBusy} sx={{ mb: 2 }}>{zipBusy ? 'Making ZIP…' : `Download all ${pages.length} pages as ZIP`}</Button>
