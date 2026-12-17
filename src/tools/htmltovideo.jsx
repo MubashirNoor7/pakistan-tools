@@ -413,8 +413,10 @@ export function HtmlToVideoTool() {
     const canvas = canvasRef.current;
     // Keep the chosen output size independent of the responsive preview.
     const k = (resolution === '1080' ? 1920 : 1280) / Math.max(first.width, first.height);
-    const cw = Math.max(2, 2 * Math.round(first.width * k / 2));
-    const ch = Math.max(2, 2 * Math.round(first.height * k / 2));
+    // Width and height round independently in a narrow CSS preview.
+    const wide = !previewSize && !fullBody && Math.abs(w/h - 16/9) < 0.025;
+    const cw = wide ? (resolution === '1080' ? 1920 : 1280) : Math.max(2, 2 * Math.round(first.width * k / 2));
+    const ch = wide ? (resolution === '1080' ? 1080 : 720) : Math.max(2, 2 * Math.round(first.height * k / 2));
     canvas.width = cw; canvas.height = ch;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = 'white'; ctx.fillRect(0, 0, cw, ch);
@@ -443,43 +445,49 @@ export function HtmlToVideoTool() {
       output: (chunk, meta) => { try { muxer.addVideoChunk(chunk, meta); } catch (e) { encError = e; } },
       error: (e) => { encError = e; },
     });
-    let codec = 'avc1.640028';
-    try { encoder.configure({ codec, width: cw, height: ch, bitrate: VIDEO_BITRATE, framerate: fpsNum }); }
-    catch {
-      codec = 'avc1.42E01E';
-      encoder.configure({ codec, width: cw, height: ch, bitrate: VIDEO_BITRATE, framerate: fpsNum });
-    }
-    const anims = getAnims(doc);
-    const frameDurUs = 1000000 / fpsNum;
-    const t0 = Date.now();
     let framesDone = 0;
-    for (let i = 0; i < totalFrames; i++) {
-      if (stopRef.current || encError) break;
-      anims.forEach((a, j) => { try { a.currentTime = offsets[j] + (i / fpsNum) * 1000; } catch { /* ignore */ } });
-      await tick();
-      try {
-        const shot = await html2canvas(doc.body, shotOpts);
-        ctx.drawImage(shot, 0, 0, cw, ch);
-      } catch { snapFailedRef.current = true; }
-      const frame = new VideoFrame(canvas, { timestamp: Math.round(i * frameDurUs) });
-      encoder.encode(frame, { keyFrame: i % fpsNum === 0 });
-      frame.close();
-      framesDone = i + 1;
-      const avgMs = (Date.now() - t0) / framesDone;
-      const leftMs = avgMs * (totalFrames - framesDone);
-      setProgress('Frame ' + framesDone + ' of ' + totalFrames + (leftMs > 5000 ? ' - about ' + Math.max(1, Math.round(leftMs / 1000)) + 's left' : ''));
-    }
-    // One extra frame holding the last picture, so the file lasts exactly
-    // framesDone/fps seconds. Without it the last frame counts as 0 seconds
-    // and a "5 second" video plays as 4 seconds (the player shows whole
-    // seconds, so 4.98s looks like 4s).
-    if (framesDone > 0 && !encError) {
-      const lastFrame = new VideoFrame(canvas, { timestamp: Math.round(framesDone * frameDurUs) });
-      encoder.encode(lastFrame, { keyFrame: framesDone % fpsNum === 0 });
-      lastFrame.close();
-    }
-    await encoder.flush();
-    if (encError) throw encError;
+    try {
+      const level = fpsNum > 30 ? '2a' : '28';
+      let selected;
+      for (const profile of ['6400','4d00','4200']) {
+        const config={codec:'avc1.'+profile+level, width:cw,height:ch,bitrate:VIDEO_BITRATE,framerate:fpsNum};
+        try {
+          if ((await VideoEncoder.isConfigSupported(config)).supported) {selected=config; break;}
+        } catch { /* test next profile */ }
+      }
+      if (!selected) throw new Error('No compatible MP4 encoder');
+      encoder.configure(selected);
+      const anims = getAnims(doc);
+      const frameDurUs = 1000000 / fpsNum;
+      const t0 = Date.now();
+      for (let i = 0; i < totalFrames; i++) {
+        if (stopRef.current || encError) break;
+        anims.forEach((a, j) => { try { a.currentTime = offsets[j] + (i / fpsNum) * 1000; } catch { /* ignore */ } });
+        await tick();
+        try {
+          const shot = await html2canvas(doc.body, shotOpts);
+          ctx.drawImage(shot, 0, 0, cw, ch);
+        } catch { snapFailedRef.current = true; }
+        const frame = new VideoFrame(canvas, { timestamp: Math.round(i * frameDurUs) });
+        encoder.encode(frame, { keyFrame: i % fpsNum === 0 });
+        frame.close();
+        framesDone = i + 1;
+        const avgMs = (Date.now() - t0) / framesDone;
+        const leftMs = avgMs * (totalFrames - framesDone);
+        setProgress('Frame ' + framesDone + ' of ' + totalFrames + (leftMs > 5000 ? ' - about ' + Math.max(1, Math.round(leftMs / 1000)) + 's left' : ''));
+      }
+      // One extra frame holding the last picture, so the file lasts exactly
+      // framesDone/fps seconds. Without it the last frame counts as 0 seconds
+      // and a "5 second" video plays as 4 seconds (the player shows whole
+      // seconds, so 4.98s looks like 4s).
+      if (framesDone > 0 && !encError) {
+        const lastFrame = new VideoFrame(canvas, { timestamp: Math.round(framesDone * frameDurUs) });
+        encoder.encode(lastFrame, { keyFrame: framesDone % fpsNum === 0 });
+        lastFrame.close();
+      }
+      await encoder.flush();
+      if (encError) throw encError;
+    } finally { if (encoder.state !== "closed") encoder.close(); }
     muxer.finalize();
     const { buffer } = muxer.target;
     if (!buffer || buffer.byteLength === 0) throw new Error('empty video');
@@ -499,7 +507,7 @@ export function HtmlToVideoTool() {
   // together. Before, the story had already been playing for a second by the
   // time recording started, so the start was cut off and the end showed the
   // title screen again.
-  const recordClassic = async (doc, html2canvas, total, fpsNum, playButton) => {
+  const recordClassic = async (doc, html2canvas, total, fpsNum, playButton, resume) => {
     const prep = await prepareCanvas(doc, html2canvas, true);
     if (!prep) throw new Error('snapshot failed');
     const { canvas, ctx, cw, ch, shotOpts } = prep;
@@ -539,6 +547,7 @@ export function HtmlToVideoTool() {
     const done = new Promise((resolve) => { rec.onstop = resolve; });
     stopRef.current = false;
     setRecording(true); setSecondsLeft(total);
+    resume?.();
     rec.start(200);
     const start = Date.now();
     let busy = false;
@@ -653,7 +662,11 @@ export function HtmlToVideoTool() {
       else if (!usedClassic && window.MediaRecorder) {
         try {
           setProgress('Smooth recording did not work here (' + (e.message || 'browser error') + '), recording in real time instead.');
-          result = await recordClassic(doc, html2canvas, total, fpsNum, null);
+          // Offline capture paused the animations. Rewind before the first live snapshot.
+          anims.forEach((a,j)=>{try{a.currentTime=offsets[j];}catch{}});
+          result = await recordClassic(doc, html2canvas, total, fpsNum, null, () => {
+            anims.forEach(a=>{try{a.play();}catch{}});
+          });
           usedClassic = true;
         } catch (e2) { setError(e2.message || 'Recording failed.'); }
       } else {
@@ -677,7 +690,7 @@ export function HtmlToVideoTool() {
     setVideoUrl(URL.createObjectURL(result.blob));
     setResultInfo(result.info);
     if (snapFailedRef.current) setError('Some frames could not be captured. External images and fonts may not appear in the video.');
-    else if (usedClassic && d.kind === 'css' && VIDEO_ENCODER_SUPPORTED && format === 'mp4') setError('Smooth recording did not work here, so this video was recorded in real time at ' + fpsNum + ' fps. Try Chrome or Edge for smooth recording.');
+    else if (usedClassic && d.kind === 'css' && VIDEO_ENCODER_SUPPORTED && format === 'mp4') setResultInfo(result.info + ' · Real-time recording');
   };
 
   const mp4Disabled = det.kind === 'css' ? !CAN_MAKE_MP4 : !MP4_SUPPORTED;
@@ -722,8 +735,8 @@ export function HtmlToVideoTool() {
           sx={{ display: 'block', width: '100%', height: { xs: 167, md: 248 }, resize: 'vertical', borderRadius: '13px', border: '1px solid', borderColor: 'divider', bgcolor: 'background.default', color: 'text.primary', font: '14px/1.55 ui-monospace, monospace', p: 2, boxSizing: 'border-box', '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' } }} />
         <Typography variant="body2" color="text.secondary" sx={{ my: 1 }}>Only preview code you trust. Scripts can run.</Typography>
         <Button fullWidth variant={dirty || !code ? 'contained' : 'outlined'} disabled={locked || !draft.trim()} onClick={() => preview(draft)} sx={action}>{code ? (dirty ? 'Update preview' : 'Replay preview') : 'Preview HTML'}</Button>
-        <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75 }}>
-          <Typography variant="body2" color="text.secondary">Try a sample</Typography>
+        <Box sx={{ mt: 2, display: 'grid', gridTemplateColumns: {xs:'repeat(2,minmax(0,1fr))',sm:'repeat(4,minmax(0,1fr))'}, alignItems: 'center', gap: 0.75 }}>
+          <Typography variant="body2" color="text.secondary" sx={{gridColumn:'1/-1'}}>Try a sample</Typography>
           {[[TEMPLATES.birthday,'Birthday'],[TEMPLATES.sale,'Sale'],[TEMPLATES.title,'Title'],[SAMPLE,'Motion']].map(([source,label]) => <Button key={label} disabled={locked} variant="outlined" size="small" onClick={() => example(source)} sx={{ minWidth: 0, px: 1.25 }}>{label}</Button>)}
         </Box>
       </Box>

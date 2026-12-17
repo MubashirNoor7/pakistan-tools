@@ -402,25 +402,30 @@ export function CgpaTool() {
   let totalCredits = 0; let points = 0;
   if (mode === 'subjects') { totalCredits = rows.reduce((s, r) => s + (parseFloat(r.credits) || 0), 0); points = rows.reduce((s, r) => s + (parseFloat(r.grade) || 0) * (parseFloat(r.credits) || 0), 0); }
   else { totalCredits = sems.reduce((s, r) => s + (parseFloat(r.credits) || 0), 0); points = sems.reduce((s, r) => s + (parseFloat(r.sgpa) || 0) * (parseFloat(r.credits) || 0), 0); }
+  const validGrades = (mode === 'subjects' ? rows : sems).every(row =>
+    Number(row.credits) > 0 && (mode === 'subjects' || (row.sgpa !== '' && +row.sgpa >= 0 && +row.sgpa <= +scaleInfo.max)));
   const cgpa = totalCredits > 0 ? points / totalCredits : 0;
   return (<Wrap note="CGPA = total grade points ÷ total credit hours. Percentage conversions are only rough - confirm with your university. The Pakistan HEC grade points (A− = 3.67, B+ = 3.33) differ slightly from the US ± system (A− = 3.7, B+ = 3.3).">
     <ToggleButtonGroup aria-label="Grade scale" value={scale} exclusive fullWidth onChange={(_, nv) => nv && changeScale(nv)} sx={{ mb: 2 }}><ToggleButton value="4.0">4.0 scale</ToggleButton><ToggleButton value="10">10-point scale</ToggleButton><ToggleButton value="5.0">5.0 scale</ToggleButton></ToggleButtonGroup>
     {scale === '4.0' && (<ToggleButtonGroup aria-label="Grading system" value={system} exclusive fullWidth onChange={(_, nv) => nv && changeSystem(nv)} sx={{ mb: 2 }}><ToggleButton value="us">US (±) grade points</ToggleButton><ToggleButton value="hec">Pakistan HEC grade points</ToggleButton></ToggleButtonGroup>)}
     <ToggleButtonGroup aria-label="Calculation method" value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="subjects">Subjects</ToggleButton><ToggleButton value="semesters">Semesters</ToggleButton></ToggleButtonGroup>
     {mode === 'subjects' ? (<>
-      {rows.map((r, i) => (<Box key={i} sx={{ display: 'flex', gap: 1, mb: 1 }}>
-        <TextField select fullWidth label="Grade point" value={r.grade} onChange={(e) => { const c = [...rows]; c[i].grade = e.target.value; setRows(c); }}>{gradeOpts.map(([v, l]) => (<MenuItem key={v} value={v}>{l}</MenuItem>))}</TextField>
-        <TextField fullWidth label="Credit hours" type="number" value={r.credits} onChange={(e) => { const c = [...rows]; c[i].credits = e.target.value; setRows(c); }} />
+      {rows.map((r, i) => (<Box key={i} sx={{ display: 'flex', gap: 1, mb: 2, alignItems:'center' }}>
+        <TextField select fullWidth label={`Grade ${i+1}`} value={r.grade} onChange={(e) => { const c = [...rows]; c[i].grade = e.target.value; setRows(c); }}>{gradeOpts.map(([v, l]) => (<MenuItem key={v} value={v}>{l}</MenuItem>))}</TextField>
+        <TextField fullWidth label={`Credits ${i+1}`} type="number" value={r.credits} onChange={(e) => { const c = [...rows]; c[i].credits = e.target.value; setRows(c); }} />
+        <Button variant="outlined" aria-label={`Remove subject ${i+1}`} disabled={rows.length===1} onClick={()=>setRows(rows.filter((_,j)=>i!==j))} sx={{minWidth:44,fontSize:20,p:0}}>−</Button>
       </Box>))}
       <Button variant="outlined" fullWidth onClick={() => setRows([...rows, { grade: gradeOpts[0][0], credits: '3' }])} sx={{ mb: 2 }}>Add Subject</Button>
     </>) : (<>
-      {sems.map((r, i) => (<Box key={i} sx={{ display: 'flex', gap: 1, mb: 1 }}>
-        <TextField fullWidth label={`Semester ${i + 1} GPA (0–${scaleInfo.max})`} type="number" value={r.sgpa} onChange={(e) => { const c = [...sems]; c[i].sgpa = e.target.value; setSems(c); }} />
-        <TextField fullWidth label="Credit hours" type="number" value={r.credits} onChange={(e) => { const c = [...sems]; c[i].credits = e.target.value; setSems(c); }} />
+      {sems.map((r, i) => (<Box key={i} sx={{ display: 'flex', gap: 1, mb: 2, alignItems:'center' }}>
+        <TextField fullWidth label={`GPA ${i+1}`} type="number" value={r.sgpa} onChange={(e) => { const c = [...sems]; c[i].sgpa = e.target.value; setSems(c); }} />
+        <TextField fullWidth label={`Credits ${i+1}`} type="number" value={r.credits} onChange={(e) => { const c = [...sems]; c[i].credits = e.target.value; setSems(c); }} />
+        <Button variant="outlined" aria-label={`Remove semester ${i+1}`} disabled={sems.length===1} onClick={()=>setSems(sems.filter((_,j)=>i!==j))} sx={{minWidth:44,fontSize:20,p:0}}>−</Button>
       </Box>))}
       <Button variant="outlined" fullWidth onClick={() => setSems([...sems, { sgpa: '', credits: '' }])} sx={{ mb: 2 }}>Add Semester</Button>
     </>)}
-    {totalCredits > 0 && (<><Hero value={fmt(cgpa)} unit={`Your CGPA (${scaleInfo.max} scale)`} /><Rows rows={[['Total credit hours', fmt(totalCredits)], ['Total grade points', fmt(points)], [scaleInfo.pctLabel, fmt(scaleInfo.pct(cgpa)) + '%']]} /></>)}
+    {!validGrades && <Typography role="status">Use positive credit hours and grades between 0 and {scaleInfo.max}.</Typography>}
+    {validGrades && totalCredits > 0 && (<><Hero value={fmt(cgpa)} unit={`Your CGPA (${scaleInfo.max} scale)`} /><Rows rows={[['Total credit hours', fmt(totalCredits)], ['Total grade points', fmt(points)], [scaleInfo.pctLabel, fmt(scaleInfo.pct(cgpa)) + '%']]} /></>)}
   </Wrap>);
 }
 

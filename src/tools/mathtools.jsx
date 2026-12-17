@@ -52,7 +52,7 @@ export function FractionTool() {
     </Box>
     {!valid && <Typography variant="body1" sx={{ mt: 2 }}>Use whole numbers between −60 million and 60 million. Denominators cannot be 0.</Typography>}
     {valid && divZero && <Typography variant="body1" sx={{ mt: 2 }}>You cannot divide by zero. Change the second fraction.</Typography>}
-    {valid && !divZero && (<><Hero value={fracStr(rn, rd)} unit={'= ' + mixedStr(rn, rd) + ' = ' + fmt(dec)} eq={steps} /><Rows rows={[['Simplified fraction', fracStr(rn, rd)], ['As a mixed number', mixedStr(rn, rd)], ['As a decimal', fmt(dec)], ['As a percentage', fmt(dec * 100) + '%']]} /></>)}
+    {valid && !divZero && (<><Hero value={fracStr(rn, rd)} unit="Simplified result" /><Rows rows={[['As a mixed number', mixedStr(rn, rd)], ['As a decimal', fmt(dec)], ['As a percentage', fmt(dec * 100) + '%']]} /><details><summary>Show steps</summary><Typography>{steps} = {fracStr(rn,rd)}</Typography></details></>)}
     <details><summary>Worked example</summary><Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Check: 1/2 + 1/3 = 5/6 = 0.83. 3/4 − 1/8 = 5/8. 2/3 × 3/5 = 2/5. 3/4 ÷ 2/5 = 15/8 = 1 7/8.</Typography></details>
   </Wrap>);
 }
@@ -73,7 +73,7 @@ export function FactorTool() {
   const primeStr = n === 1 ? '1 has no prime factors' : primes.map(([p, c]) => c === 1 ? String(p) : p + sup(c)).join(' × ');
   return (<Wrap note="Factors are the whole numbers that divide your number exactly, with no remainder. Prime factorization breaks the number into prime numbers multiplied together.">
     <TextField fullWidth label="Whole number (1 to 1,000,000,000)" type="number" value={raw} onChange={(e) => setRaw(e.target.value)} sx={{ mb: 2 }} />
-    {!ok && <Typography role="status" variant="body1" sx={{ mt: 2 }}>Enter a whole number from 1 to 1,000,000,000. Decimals, 0 and negative numbers have no factor list.</Typography>}
+    {!ok && <Typography role="status" variant="body1" sx={{ mt: 2 }}>Enter a whole number from 1 to 1,000,000,000. Use positive integers only.</Typography>}
     {ok && (<><Hero value={primeStr} unit={n === 1 ? 'Prime factorization of 1' : 'Prime factorization of ' + fmt(n)} /><Rows rows={[['Number of factors', fmt(factors.length)], ['Smallest factor', '1'], ['Largest factor', fmt(n)], ['Is it prime?', primes.length === 1 && primes[0][1] === 1 && n > 1 ? 'Yes - only 1 and itself divide it' : 'No']]} />
       <Typography variant="subtitle1" fontWeight={500} sx={{ mt: 3, mb: 1 }}>All factors of {fmt(n)}</Typography>
       <Typography variant="body1">{factors.map((f) => fmt(f)).join(', ')}</Typography></>)}
