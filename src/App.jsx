@@ -881,7 +881,7 @@ export default function App({ mode = 'light', onToggleMode = () => {} }) {
     maxWidth: cur.id === 'htmltovideo' ? 1100 : 780, mx: 'auto', pt: { xs: 1.5, sm: 2.5 },
     '& .MuiCard-root': { borderRadius: '18px', boxShadow: '0 4px 20px #0c403509', borderColor: 'divider' },
     '& .MuiToggleButtonGroup-root': { flexWrap: 'wrap', gap: 0.5, p: 0.5, borderRadius: '13px', bgcolor: 'action.hover', boxSizing: 'border-box' },
-    '& .MuiToggleButtonGroup-root .MuiToggleButton-root': { flex: '1 1 auto', border: 0, borderRadius: '10px', margin: 0, minHeight: 42, py: 1, px: 1.5, textTransform: 'none', fontWeight: 600, lineHeight: 1.3, color: 'text.secondary' },
+    '& .MuiToggleButtonGroup-root .MuiToggleButton-root': { flex: '1 1 auto', width:'auto', maxWidth:'100%', border: 0, borderRadius: '10px', margin: 0, minHeight: 44, py: 1, px: {xs:1,sm:1.5}, textTransform: 'none', fontWeight: 600, lineHeight: 1.3, color: 'text.secondary' },
     '& .MuiToggleButtonGroup-root .MuiToggleButton-root.Mui-selected': { bgcolor: 'primary.main', color: 'primary.contrastText' },
     '& .MuiTextField-root': { minWidth: 0 },
     '& input, & textarea, & button, & summary': { scrollMarginTop: 156 },
