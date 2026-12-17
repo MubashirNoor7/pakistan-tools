@@ -102,7 +102,7 @@ export const CONTENT_MORE = {
     { h: 'Example with the default numbers', p: ['Rent Rs 40,000 a month rising 10% a year, a Rs 10,000,000 house with Rs 2,000,000 down, a 20% loan rate, 10 years and Rs 50,000 yearly maintenance:'], table: {
       head: ['Item', 'Amount'],
       rows: [['Total rent over 10 years', rs(rvb.rentTotal)], ['Loan amount', rs(rvb.loan)], ['Monthly loan payment', rs(rvb.mp)], ['Total buying cost (down + loan + maintenance)', rs(rvb.buyTotal)]] } },
-    { h: 'How to read the result', p: ['The cheaper option on paper is not always the better choice. The break-even year is the first year in which buying becomes cheaper overall - in the default example that is year 19. If interest rates are high, as in this example, loan interest is the biggest cost of buying.'] },
+    { h: 'How to read the result', p: ['The cheaper option on paper is not always the better choice. The renter invests the deposit and the monthly difference between ownership costs and rent. When rent costs more, the difference comes out of the portfolio. Compare the portfolio with the owner’s equity after sale. The first year equity catches up may differ from the final outcome. If interest rates are high, as in this example, loan interest is the biggest cost of buying.'] },
   ],
   areacalc: [
     { h: 'Area of a room, wall or floor', p: [
@@ -278,7 +278,7 @@ export const CONTENT_MORE = {
       'Standard owners can buy the Ultimate Edition Upgrade separately later for $20 in the USA, so there is no need to pay for Ultimate now if you are unsure.',
     ], table: { head: ['What you get', 'Standard ($79.99)', 'Ultimate ($99.99)'], rows: [
       ['Full game, story, map and missions', 'Yes', 'Yes'],
-      ['Vintage Vice City Pack (buy before 20 Nov)', 'Yes', 'Yes'],
+      ['Vintage Vice City Pack (offer ended in November)', 'Yes', 'Yes'],
       ['1 month of GTA+ (digital pre-order)', 'Yes', 'Yes'],
       ['6 exclusive vehicles', 'No', 'Yes'],
       ['4 exclusive weapons', 'No', 'Yes'],
@@ -287,9 +287,9 @@ export const CONTENT_MORE = {
       ['Cosmetic sets for Jason and Lucia', 'No', 'Yes'],
       ['Early access', 'No', 'No'],
     ] } },
-    { h: 'Pre-order bonuses', p: ['Buy before 20 November 2026 and you get the Vintage Vice City Pack on either edition - a 1955 Vapid Stanier sedan with a garage, 80s-style outfits and hairstyles, and an exclusive weapon pattern. A digital pre-order also includes 1 month of GTA+. On PlayStation it must be claimed by 31 March 2027; on Xbox, within 180 days of the pre-order. After the free month, GTA+ renews at its regular price unless you cancel it. There is no early access and no pre-order discount.'] },
+    { h: 'Pre-order bonuses', p: ['The offer ended on 20 November 2026. Eligible purchases included the Vintage Vice City Pack on either edition - a 1955 Vapid Stanier sedan with a garage, 80s-style outfits and hairstyles, and an exclusive weapon pattern. A digital pre-order also included 1 month of GTA+. On PlayStation it must be claimed by 31 March 2027; on Xbox, within 180 days of the pre-order. After the free month, GTA+ renews at its regular price unless you cancel it. There is no early access and no pre-order discount.'] },
     { h: 'Is GTA 6 on Game Pass or PS Plus?', p: ['No. GTA 6 is not on Xbox Game Pass or PlayStation Plus at launch, and no subscription release has been announced. You do not need Game Pass or PS Plus to play the story, because it is single-player at launch. Take-Two has said day-one subscription releases for big new games do not make economic sense, so do not wait for a subscription version.'] },
-    { h: 'When GTA 6 comes out', p: ['GTA 6 launches 19 November 2026 on PS5 and Xbox Series X|S. There is no disc in the box - the box holds a download code. A PC version has not been announced.'] },
+    { h: 'When GTA 6 comes out', p: ['GTA 6 launched 19 November 2026 on PS5 and Xbox Series X|S. There is no disc in the box - the box holds a download code. A PC version has not been announced.'] },
   ],
   gta6download: [
     { h: 'How long the GTA 6 download takes', p: [
@@ -300,7 +300,7 @@ export const CONTENT_MORE = {
   ],
   gta6countdown: [
     { h: 'When GTA 6 launches', p: [
-      'GTA 6 launches 19 November 2026 on PS5 and Xbox Series X|S. The countdown on this page counts down to midnight Eastern Time (New York / Toronto) on 19 November. The tool lists the unlock time for all 13 countries - New Zealand first at 11:00 UTC on 18 November, Pakistan at midnight local time (19:00 UTC, 18 November - expected, because Pakistan has no PlayStation Store and the time follows your account’s store region), and the USA and Canada last at 05:00 UTC on 19 November.',
+      'GTA 6 launched 19 November 2026 on PS5 and Xbox Series X|S. The countdown on this page counts down to midnight Eastern Time (New York / Toronto) on 19 November. The tool lists the unlock time for all 13 countries - New Zealand first at 11:00 UTC on 18 November, Pakistan at midnight local time (19:00 UTC, 18 November - expected, because Pakistan has no PlayStation Store and the time follows your account’s store region), and the USA and Canada last at 05:00 UTC on 19 November.',
       'The game unlocks at local midnight on 19 November in each store region - midnight Eastern in the USA and Canada. Pre-load starts 10 November: at midnight local time on PS5, and at 12:00 AM GMT (7:00 PM Eastern, 9 November) on Xbox.',
     ] },
     { h: 'What is in the box', p: ['There is no disc in the GTA 6 box. The box holds a download code you redeem on your PlayStation 5 or Xbox Series X|S account. Boxed copies reach shops from 12 November. A PC version has not been announced.'] },
@@ -320,11 +320,11 @@ export const CONTENT_MORE = {
     ] },
     { h: 'Console prices', p: ['USA list prices (before tax): PS5 Slim (Disc) $649.99, PS5 Pro $899.99, Xbox Series S $499.99, Xbox Series X $799.99. Canada list prices (before tax): PS5 Slim (Disc) C$819.99, PS5 Pro C$1,099.99, Xbox Series S C$649.99, Xbox Series X C$999.99. Prices change, so the tool lets you type the price your store charges.'] },
     { h: 'Extras you can add', p: ['Tick the extras to add an extra controller, a headset or an extra 1TB SSD. In the USA the controller ($74.99) and the PlayStation Pulse headset ($99.99) are list prices; the 1TB SSD price is an estimate. In Canada the controller (C$109.99) is a list price; the headset and SSD prices are estimates. Type the price you would actually pay.'] },
-    { h: 'When GTA 6 comes out', p: ['GTA 6 launches 19 November 2026 on PS5 and Xbox Series X|S. Pre-load starts 10 November. There is no disc in the box - the box holds a download code.'] },
+    { h: 'When GTA 6 comes out', p: ['GTA 6 launched 19 November 2026 on PS5 and Xbox Series X|S. Pre-load starts 10 November. There is no disc in the box - the box holds a download code.'] },
   ],
   gta6preorder: [
     { h: 'Pre-order dates', p: [
-      'Pre-load opens 10 November 2026: at midnight local time on PS5, and at 12:00 AM GMT (7:00 PM Eastern, 9 November) on Xbox. The game launches 19 November 2026 on PS5 and Xbox Series X|S, and unlocks at local midnight in each store region.',
+      'Pre-load date 10 November 2026: at midnight local time on PS5, and at 12:00 AM GMT (7:00 PM Eastern, 9 November) on Xbox. The game launches 19 November 2026 on PS5 and Xbox Series X|S, and unlocks at local midnight in each store region.',
       'Boxed copies reach shops from 12 November, but there is no disc in the box - it holds a download code. A PC version has not been announced. The $399.99 Vice City Collection is a merch box, not a game edition - it does not include GTA 6.',
     ] },
     { h: 'Standard vs Ultimate - what the $20 buys', p: [
@@ -340,7 +340,7 @@ export const CONTENT_MORE = {
       ['Cosmetic sets', 'No', 'Yes'],
       ['Early access', 'No', 'No'],
     ] } },
-    { h: 'Pre-order bonuses', p: ['Buy before 20 November 2026 and you get the Vintage Vice City Pack on either edition - a 1955 Vapid Stanier sedan with a garage, 80s-style outfits and hairstyles, and an exclusive weapon pattern. A digital pre-order also includes 1 month of GTA+. On PlayStation it must be claimed by 31 March 2027; on Xbox, within 180 days of the pre-order. After the free month, GTA+ renews at its regular price unless you cancel it. There is no early access and no pre-order discount.'] },
+    { h: 'Pre-order bonuses', p: ['The offer ended on 20 November 2026. Eligible purchases included the Vintage Vice City Pack on either edition - a 1955 Vapid Stanier sedan with a garage, 80s-style outfits and hairstyles, and an exclusive weapon pattern. A digital pre-order also included 1 month of GTA+. On PlayStation it must be claimed by 31 March 2027; on Xbox, within 180 days of the pre-order. After the free month, GTA+ renews at its regular price unless you cancel it. There is no early access and no pre-order discount.'] },
     { h: 'Should you buy Ultimate now?', p: ['Standard owners can buy the Ultimate Edition Upgrade separately later for $20 in the USA, so there is no need to pay for Ultimate now if you are unsure. Ultimate is digital only - only Standard has a boxed copy, and the box holds a download code, not a disc.'] },
   ],
   gta6storage: [

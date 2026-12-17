@@ -744,15 +744,15 @@ export function HtmlToVideoTool() {
       <AccordionSummary expandIcon={<ExpandMoreIcon />}><Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', width: '100%', pr: 1, gap: 0.5 }}><Typography fontWeight={600}>Video settings</Typography><Typography variant="body2" color="text.secondary">{format.toUpperCase()} · {resolution}p · {fps} fps · {duration === 'auto' && !ready ? 'Auto' : resolveDuration(previewDoc()) + 's'}</Typography></Box></AccordionSummary>
       <AccordionDetails>
         <Typography variant="body2" color="text.secondary" gutterBottom>Frame rate</Typography>
-        <ToggleButtonGroup value={fps} exclusive fullWidth onChange={(_, nv) => nv && setFps(nv)} sx={{ mb: 2 }}>
+        <ToggleButtonGroup aria-label="Frame rate" value={fps} exclusive fullWidth onChange={(_, nv) => nv && setFps(nv)} sx={{ mb: 2 }}>
           <ToggleButton value="10">10 fps</ToggleButton><ToggleButton value="30">30 fps</ToggleButton><ToggleButton value="60">60 fps</ToggleButton>
         </ToggleButtonGroup>
         <Typography variant="body2" color="text.secondary" gutterBottom>Video quality</Typography>
-        <ToggleButtonGroup value={resolution} exclusive fullWidth onChange={(_, nv) => nv && setResolution(nv)} sx={{ mb: 2 }}>
+        <ToggleButtonGroup aria-label="Resolution" value={resolution} exclusive fullWidth onChange={(_, nv) => nv && setResolution(nv)} sx={{ mb: 2 }}>
           <ToggleButton value="720">720p</ToggleButton><ToggleButton value="1080">1080p</ToggleButton>
         </ToggleButtonGroup>
         <Typography variant="body2" color="text.secondary" gutterBottom>Duration</Typography>
-        <ToggleButtonGroup value={duration} exclusive fullWidth onChange={(_, nv) => nv && setDuration(nv)} sx={{ mb: 1, flexWrap: 'wrap' }}>
+        <ToggleButtonGroup aria-label="Video duration" value={duration} exclusive fullWidth onChange={(_, nv) => nv && setDuration(nv)} sx={{ mb: 1, flexWrap: 'wrap' }}>
           <ToggleButton value="auto">Auto</ToggleButton><ToggleButton value="5">5 seconds</ToggleButton><ToggleButton value="10">10 seconds</ToggleButton><ToggleButton value="30">30 seconds</ToggleButton><ToggleButton value="60">60 seconds</ToggleButton>
           {det.kind === 'css' && <ToggleButton value="full">Full animation</ToggleButton>}<ToggleButton value="custom">Custom</ToggleButton>
         </ToggleButtonGroup>
@@ -760,11 +760,11 @@ export function HtmlToVideoTool() {
         {duration === 'full' && det.kind === 'css' && <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Full animation records one full run of your animation. For a looping animation, that is one loop.</Typography>}
         {duration === 'auto' && <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Auto picks the length: full animation for CSS, 60 seconds for a JavaScript story, 5 seconds for a still page.</Typography>}
         <Typography variant="body2" color="text.secondary" gutterBottom>Start recording</Typography>
-        <ToggleButtonGroup value={startFrom} exclusive fullWidth onChange={(_, nv) => nv && setStartFrom(nv)} sx={{ mb: 1 }}>
+        <ToggleButtonGroup aria-label="Starting point" value={startFrom} exclusive fullWidth onChange={(_, nv) => nv && setStartFrom(nv)} sx={{ mb: 1 }}>
           <ToggleButton value="start">Beginning</ToggleButton><ToggleButton value="current">Current frame</ToggleButton>
         </ToggleButtonGroup>
         <Typography variant="body2" color="text.secondary" gutterBottom>Video format</Typography>
-        <ToggleButtonGroup value={format} exclusive fullWidth onChange={(_, nv) => nv && setFormat(nv)} sx={{ mb: 2 }}>
+        <ToggleButtonGroup aria-label="File format" value={format} exclusive fullWidth onChange={(_, nv) => nv && setFormat(nv)} sx={{ mb: 2 }}>
           <ToggleButton value="mp4" disabled={mp4Disabled}>MP4</ToggleButton><ToggleButton value="webm">WebM</ToggleButton>
         </ToggleButtonGroup>
         {!CAN_MAKE_MP4 && <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Your browser cannot make MP4, so WebM is used.</Typography>}

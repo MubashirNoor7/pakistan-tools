@@ -47,8 +47,18 @@ export function ToolPanel({ children, note }) {
 }
 
 export function Hero({ value, unit, eq }) {
-  const text = value + (unit ? ' ' + unit : '') + (eq ? ' (' + eq + ')' : '');
-  return (<Box textAlign="center" sx={{ py: 3, px: 2, my: 2, borderRadius: '16px', overflowWrap: 'anywhere', border: '1px solid', borderColor: theme => alpha(theme.palette.primary.main, 0.2), bgcolor: theme => alpha(theme.palette.primary.main, 0.075) }}><Typography component="p" variant="h3" fontWeight={720} color="primary.main" sx={{ fontVariantNumeric: 'tabular-nums', fontSize: { xs: '1.7rem', sm: '2.3rem' }, letterSpacing: '-0.035em', mb: 0.75 }}>{value}</Typography><Typography color="text.secondary">{unit}</Typography>{eq && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{eq}</Typography>}<CopyResultButton text={text} /></Box>);
+  const text = (unit ? unit + ' — ' : '') + value + (eq ? ' (' + eq + ')' : '');
+  return <Box sx={{display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',columnGap:2,
+    p:{xs:2,sm:2.5},my:2,borderRadius:'16px',overflowWrap:'anywhere',border:'1px solid',
+    borderColor: theme=>alpha(theme.palette.primary.main,0.22),bgcolor:theme=>alpha(theme.palette.primary.main,0.07),
+    '& > button':{mt:0.75,bgcolor:'background.paper',px:1.75}}}>
+    <Box role="status" aria-atomic="true" sx={{flex:'1 1 260px',minWidth:0}}>
+      {unit && <Typography fontWeight={600} sx={{fontSize:'0.94rem',mb:0.5}}>{unit}</Typography>}
+      <Typography component="p" fontWeight={740} color="primary.main" sx={{fontVariantNumeric:'tabular-nums',fontSize:String(value).length>24?{xs:'1.3rem',sm:'1.55rem'}:{xs:'1.75rem',sm:'2.15rem'},lineHeight:1.2,letterSpacing:'-0.03em'}}>{value}</Typography>
+      {eq && <Typography variant="body2" color="text.secondary" sx={{mt:0.75}}>{eq}</Typography>}
+    </Box>
+    <CopyResultButton text={text}/>
+  </Box>;
 }
 export function Rows({ rows, expanded = false }) {
   if (!expanded && rows.length > 4) {
@@ -80,4 +90,33 @@ export function CommaInput({ label, value, onChange, sx }) {
     el.setSelectionRange(pos, pos);
   };
   return (<TextField inputRef={ref} fullWidth label={label} type="text" value={formatCommas(value)} onChange={handleChange} inputProps={{ inputMode: 'numeric', autoComplete: 'off' }} sx={sx} />);
+}
+
+export function termMonths(years) {
+  const months = Math.round(Number(years) * 12);
+  return months >= 1 && months <= 1200 ? months : 0;
+}
+
+export function Sample({kind, busy, load}) {
+  const [working,setWorking]=useState(false);
+  const [error,setError]=useState(false);
+  return <Box sx={{display:'flex',gap:1,justifyContent:'space-between',flexWrap:'wrap',alignItems:'center',mb:1.5}}>
+    <Typography variant="body2" color="text.secondary">Files stay on this device</Typography>
+    <Button variant="outlined" disabled={busy || working} onClick={async()=>{
+      setError(false);setWorking(true);
+      try { const {sampleFile}=await import('./sample.js'); await load(await sampleFile(kind)); }
+      catch {setError(true);}
+      finally {setWorking(false);}
+    }}>{working?'Preparing…':'Try a sample'}</Button>
+    {error && <Typography role="alert">Sample unavailable. Choose a file to continue.</Typography>}
+  </Box>;
+}
+export function useDownloads(items) {
+  const previous=useRef([]);
+  React.useEffect(()=>{
+    const urls=items.map(x=>x.url).filter(Boolean);
+    for(const url of previous.current) if(!urls.includes(url)) URL.revokeObjectURL(url);
+    previous.current=urls;
+  });
+  React.useEffect(()=>()=>previous.current.forEach(url=>URL.revokeObjectURL(url)),[]);
 }

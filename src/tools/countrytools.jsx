@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Typography, TextField, Box, MenuItem, Alert, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, ToggleButton, ToggleButtonGroup, FormControlLabel, Checkbox } from '@mui/material';
-import { ToolPanel as Wrap, fmt, Hero, Rows } from './shared.jsx';
+import { ToolPanel as Wrap, termMonths, fmt, Hero, Rows } from './shared.jsx';
 import { salaryTax, slabFor } from './tax.jsx';
 
 
@@ -25,7 +25,7 @@ function SchedTable({ years }) {
   return (<TableContainer sx={{ mt: 2 }}><Table size="small"><TableHead><TableRow><TableCell>Year</TableCell><TableCell align="right">Paid</TableCell><TableCell align="right">Interest</TableCell><TableCell align="right">Principal</TableCell><TableCell align="right">Balance left</TableCell></TableRow></TableHead><TableBody>{years.map((r) => (<TableRow key={r.year}><TableCell>{r.year}</TableCell><TableCell align="right">{fmt(r.paid)}</TableCell><TableCell align="right">{fmt(r.interest)}</TableCell><TableCell align="right">{fmt(r.principal)}</TableCell><TableCell align="right">{fmt(r.balance)}</TableCell></TableRow>))}</TableBody></Table></TableContainer>);
 }
 const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-const parseLocal = (s) => { const [y, m, d] = (s || '').split('-').map(Number); return new Date(y || 1970, (m || 1) - 1, d || 1); };
+const parseLocal = s => s ? new Date(s + 'T00:00:00') : new Date(NaN);
 
 // Salary Calculator - Pakistan preset uses the real FBR 2026-27 slabs (salaryTax from tax.jsx);
 // generic mode keeps the old enter-your-own-rates maths. India/UK/US modes NOT added:
@@ -37,7 +37,7 @@ export function SalaryCalcTool() {
   const annual = g * 12; const pkTax = salaryTax(annual); const pkMonthlyTax = pkTax / 12; const pkNet = g - pkMonthlyTax;
   const genNet = g * (1 - (parseFloat(tax) || 0) / 100 - (parseFloat(other) || 0) / 100);
   return (<Wrap note={mode === 'pakistan' ? 'Pakistan preset: FBR salaried slabs 2026-27 (Finance Act 2026) via the same calculation as the Pakistan Salary Tax tool. Allowances and payslip figures can change the final amount. Do not use for filing tax.' : 'Generic estimate only - NOT an official tax calculation. Every country has its own tax bands, allowances and social charges, so enter YOUR actual tax and deduction rates. Do not use this for filing tax.'}>
-    <ToggleButtonGroup value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="pakistan">Pakistan (FBR slabs)</ToggleButton><ToggleButton value="generic">Generic (%)</ToggleButton></ToggleButtonGroup>
+    <ToggleButtonGroup aria-label="Calculation method" value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="pakistan">Pakistan (FBR slabs)</ToggleButton><ToggleButton value="generic">Generic (%)</ToggleButton></ToggleButtonGroup>
     <TextField fullWidth label="Gross monthly salary" type="number" value={gross} onChange={(e) => setGross(e.target.value)} sx={{ mb: 2 }} />
     {mode === 'generic' && (<><TextField fullWidth label="Income tax rate (%) - enter your own" type="number" value={tax} onChange={(e) => setTax(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Other deductions (%)" type="number" value={other} onChange={(e) => setOther(e.target.value)} /></>)}
@@ -52,17 +52,17 @@ export function SipTool() {
   const [mode, setMode] = useState('sip');
   const [monthly, setMonthly] = useState('5000'); const [rate, setRate] = useState('12'); const [years, setYears] = useState('10'); const [step, setStep] = useState('0');
   const [lump, setLump] = useState('100000'); const [target, setTarget] = useState('1000000');
-  const P = parseFloat(monthly) || 0; const r = (parseFloat(rate) || 0) / 100 / 12; const y = parseFloat(years) || 0; const s = (parseFloat(step) || 0) / 100;
+  const P = parseFloat(monthly) || 0; const r = (parseFloat(rate) || 0) / 100 / 12; const y = termMonths(years) / 12; const s = (parseFloat(step) || 0) / 100;
   let invested = 0; let value = 0; let cur = P; const yRows = [];
   for (let yr = 0; yr < y; yr++) {
-    for (let mo = 0; mo < 12; mo++) { invested += cur; value = (value + cur) * (1 + r); }
-    cur = cur * (1 + s); yRows.push({ year: yr + 1, invested, value, returns: value - invested });
+    for (let mo = 0; mo < Math.min(12, Math.round(y * 12) - yr * 12); mo++) { invested += cur; value = (value + cur) * (1 + r); }
+    cur = cur * (1 + s); yRows.push({ year: Math.min(yr + 1,y), invested, value, returns: value - invested });
   }
   const lumpAmt = parseFloat(lump) || 0; const lumpValue = r > 0 ? lumpAmt * Math.pow(1 + r, 12 * y) : lumpAmt;
   const tgt = parseFloat(target) || 0; const n = 12 * y;
   const goalSip = tgt > 0 && y > 0 ? (r > 0 ? tgt * r / (((Math.pow(1 + r, n) - 1)) * (1 + r)) : tgt / n) : 0;
   return (<Wrap note="SIP future value uses monthly compounding at the return rate you enter. Returns are NOT guaranteed - actual mutual-fund returns go up and down. This is an estimate, not investment advice.">
-    <ToggleButtonGroup value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="sip">Monthly SIP</ToggleButton><ToggleButton value="lumpsum">Lumpsum</ToggleButton><ToggleButton value="goal">Goal (reverse)</ToggleButton></ToggleButtonGroup>
+    <ToggleButtonGroup aria-label="Calculation method" value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="sip">Monthly SIP</ToggleButton><ToggleButton value="lumpsum">Lumpsum</ToggleButton><ToggleButton value="goal">Goal (reverse)</ToggleButton></ToggleButtonGroup>
     {mode === 'sip' && (<><TextField fullWidth label="Monthly SIP amount" type="number" value={monthly} onChange={(e) => setMonthly(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Expected return (% per year)" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Duration (years)" type="number" value={years} onChange={(e) => setYears(e.target.value)} sx={{ mb: 2 }} />
@@ -73,9 +73,9 @@ export function SipTool() {
     {mode === 'goal' && (<><TextField fullWidth label="Target amount" type="number" value={target} onChange={(e) => setTarget(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Expected return (% per year)" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Duration (years)" type="number" value={years} onChange={(e) => setYears(e.target.value)} /></>)}
+    {!y && <Typography role="status">Use a duration from 1 month to 100 years, rounded to the nearest month.</Typography>}
     {mode === 'sip' && P > 0 && y > 0 && (<><Hero value={fmt(value)} unit="Estimated maturity value" /><Rows rows={[['Total invested', fmt(invested)], ['Estimated returns', fmt(value - invested)], ['Final monthly SIP (after step-up)', fmt(cur / (1 + s))]]} />
-      <Typography variant="subtitle2" sx={{ mt: 2 }}>Year-by-year growth</Typography>
-      <TableContainer><Table size="small"><TableHead><TableRow><TableCell>Year</TableCell><TableCell align="right">Invested</TableCell><TableCell align="right">Value</TableCell><TableCell align="right">Returns</TableCell></TableRow></TableHead><TableBody>{yRows.map((row) => (<TableRow key={row.year}><TableCell>{row.year}</TableCell><TableCell align="right">{fmt(row.invested)}</TableCell><TableCell align="right">{fmt(row.value)}</TableCell><TableCell align="right">{fmt(row.returns)}</TableCell></TableRow>))}</TableBody></Table></TableContainer></>)}
+      <details><summary>Year-by-year growth</summary><TableContainer><Table size="small"><TableHead><TableRow><TableCell>Year</TableCell><TableCell align="right">Invested</TableCell><TableCell align="right">Value</TableCell><TableCell align="right">Returns</TableCell></TableRow></TableHead><TableBody>{yRows.map((row) => (<TableRow key={row.year}><TableCell>{row.year}</TableCell><TableCell align="right">{fmt(row.invested)}</TableCell><TableCell align="right">{fmt(row.value)}</TableCell><TableCell align="right">{fmt(row.returns)}</TableCell></TableRow>))}</TableBody></Table></TableContainer></details></>)}
     {mode === 'lumpsum' && lumpAmt > 0 && y > 0 && (<><Hero value={fmt(lumpValue)} unit="Estimated maturity value (lumpsum)" /><Rows rows={[['Invested', fmt(lumpAmt)], ['Estimated returns', fmt(lumpValue - lumpAmt)]]} /></>)}
     {mode === 'goal' && tgt > 0 && y > 0 && (<><Hero value={fmt(goalSip) + ' / month'} unit="Monthly SIP needed for your target" /><Rows rows={[['Target amount', fmt(tgt)], ['Duration', fmt(y) + ' years'], ['Total you will invest', fmt(goalSip * n)]]} /></>)}
   </Wrap>);
@@ -92,31 +92,44 @@ export function DateCalcTool() {
   const days = rawDays + (includeEnd && ok ? 1 : 0);
   // Weekdays vs weekend days, counted from the earlier date over rawDays (excluding end date unless included).
   let weekdays = 0, weekends = 0;
-  if (ok) { const lo = a < b ? a : b; const count = includeEnd ? rawDays + 1 : rawDays; for (let i = 0; i < count; i++) { const dw = new Date(lo.getFullYear(), lo.getMonth(), lo.getDate() + i).getDay(); if (dw === 0 || dw === 6) weekends++; else weekdays++; } }
+  if (ok) {
+    const first = (a < b ? a : b).getDay();
+    weekends = Math.floor(days / 7) * 2;
+    for (let i=0; i<days%7; i++) if ([0,6].includes((first+i)%7)) weekends++;
+    weekdays = days - weekends;
+  }
   const weeks = Math.floor(days / 7); const weekRem = days % 7;
   // Whole calendar months + remaining days from the earlier date to the later date.
   let months = 0, monthRem = 0;
   if (ok) {
-    const lo = a < b ? a : b; const hi = a < b ? b : a;
+    const lo = a < b ? a : b; const hi = new Date(a < b ? b : a);
+    if (includeEnd) hi.setDate(hi.getDate()+1);
     months = (hi.getFullYear() - lo.getFullYear()) * 12 + (hi.getMonth() - lo.getMonth());
-    if (hi.getDate() < lo.getDate()) months--;
-    const anchor = new Date(lo.getFullYear(), lo.getMonth() + months, lo.getDate());
+    const plusMonths = offset => {
+      const end = new Date(lo);
+      end.setMonth(lo.getMonth()+offset+1,0);
+      end.setDate(Math.min(lo.getDate(),end.getDate()));
+      return end;
+    };
+    if (plusMonths(months) > hi) months--;
+    const anchor = plusMonths(months);
     monthRem = Math.round((hi - anchor) / 86400000);
   }
   const wd = ok ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][a.getDay()] : '';
-  const sDate = parseLocal(start); const n = parseInt(ndays, 10) || 0;
-  const resDate = new Date(sDate.getFullYear(), sDate.getMonth(), sDate.getDate() + (dir === 'add' ? n : -n));
+  const sDate = parseLocal(start); const n = ndays.trim() ? Number(ndays) : NaN;
+  const resDate = new Date(sDate); resDate.setDate(resDate.getDate() + (dir === 'add' ? n : -n));
   const resWd = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][resDate.getDay()];
   return (<Wrap note="Counts calendar days between two dates. 'Include end date' adds 1 day - the reason two date calculators often disagree by one. 'What day was I born' = the weekday of your birth date, shown below.">
-    <ToggleButtonGroup value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="between">Days between dates</ToggleButton><ToggleButton value="addsub">Add / subtract days</ToggleButton></ToggleButtonGroup>
+    <ToggleButtonGroup aria-label="Calculation method" value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="between">Days between dates</ToggleButton><ToggleButton value="addsub">Add / subtract days</ToggleButton></ToggleButtonGroup>
     {mode === 'between' && (<><TextField fullWidth label="First date" type="date" value={d1} onChange={(e) => setD1(e.target.value)} InputLabelProps={{ shrink: true }} sx={{ mb: 2 }} />
       <TextField fullWidth label="Second date" type="date" value={d2} onChange={(e) => setD2(e.target.value)} InputLabelProps={{ shrink: true }} />
       <FormControlLabel control={<Checkbox checked={includeEnd} onChange={(e) => setIncludeEnd(e.target.checked)} />} label="Include end date (+1 day)" />
-      {ok && (<><Hero value={fmt(days) + ' days'} unit="Between the two dates" /><Rows rows={[['Weeks', weeks + ' weeks and ' + weekRem + (weekRem === 1 ? ' day' : ' days')], ['Calendar months', months + ' months and ' + monthRem + (monthRem === 1 ? ' day' : ' days')], ['Weekdays', fmt(weekdays)], ['Weekend days', fmt(weekends)], ['Weekday of first date', wd]]} /></>)}</>)}
+      {!ok && <Typography role="status">Choose both dates to see the difference.</Typography>}
+      {ok && (<><Hero value={fmt(days) + (days===1?' day':' days')} unit="Between the two dates" /><Rows rows={[['Weeks', weeks + (weeks===1?' week and ':' weeks and ') + weekRem + (weekRem === 1 ? ' day' : ' days')], ['Calendar months', months + (months===1?' month and ':' months and ') + monthRem + (monthRem === 1 ? ' day' : ' days')], ['Weekdays', fmt(weekdays)], ['Weekend days', fmt(weekends)], ['Weekday of first date', wd]]} /></>)}</>)}
     {mode === 'addsub' && (<><TextField fullWidth label="Start date" type="date" value={start} onChange={(e) => setStart(e.target.value)} InputLabelProps={{ shrink: true }} sx={{ mb: 2 }} />
-      <ToggleButtonGroup value={dir} exclusive fullWidth onChange={(_, nv) => nv && setDir(nv)} sx={{ mb: 2 }}><ToggleButton value="add">Add days</ToggleButton><ToggleButton value="sub">Subtract days</ToggleButton></ToggleButtonGroup>
+      <ToggleButtonGroup aria-label="Direction" value={dir} exclusive fullWidth onChange={(_, nv) => nv && setDir(nv)} sx={{ mb: 2 }}><ToggleButton value="add">Add days</ToggleButton><ToggleButton value="sub">Subtract days</ToggleButton></ToggleButtonGroup>
       <TextField fullWidth label="Number of days" type="number" value={ndays} onChange={(e) => setNdays(e.target.value)} />
-      {!isNaN(sDate) && (<><Hero value={resDate.toDateString()} unit={resWd} /><Rows rows={[['Start date', sDate.toDateString()], ['Days ' + (dir === 'add' ? 'added' : 'subtracted'), fmt(n)]]} /></>)}</>)}
+      {isNaN(resDate) || !Number.isInteger(n) || n < 0 ? <Typography role="status">Choose a start date and a whole number of days.</Typography> : (<><Hero value={resDate.toDateString()} unit={resWd} /><Rows rows={[['Start date', sDate.toDateString()], ['Days ' + (dir === 'add' ? 'added' : 'subtracted'), fmt(n)]]} /></>)}</>)}
   </Wrap>);
 }
 
@@ -165,26 +178,27 @@ export function HomeLoanTool() {
   const [mode, setMode] = useState('emi');
   const [price, setPrice] = useState('5000000'); const [down, setDown] = useState('1000000'); const [rate, setRate] = useState('9'); const [years, setYears] = useState('20');
   const [income, setIncome] = useState('200000'); const [existing, setExisting] = useState('0');
-  const loan = Math.max(0, (parseFloat(price) || 0) - (parseFloat(down) || 0)); const months = (parseFloat(years) || 0) * 12;
+  const loan = Math.max(0, (parseFloat(price) || 0) - (parseFloat(down) || 0)); const months = termMonths(years);
   const { emi, years: sched } = amortYears(loan, parseFloat(rate) || 0, months); const total = emi * months;
   const r = (parseFloat(rate) || 0) / 100 / 12;
   const maxEmi = Math.max(0, (parseFloat(income) || 0) * 0.5 - (parseFloat(existing) || 0));
   const maxLoan = maxEmi > 0 && months > 0 ? (r === 0 ? maxEmi * months : maxEmi * (1 - Math.pow(1 + r, -months)) / r) : 0;
   return (<Wrap note="Estimate only - NOT a bank offer. Banks also check income, credit score and property valuation, and the actual rate may differ. The 9% default is an EXAMPLE rate - enter your bank's rate.">
-    <ToggleButtonGroup value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="emi">EMI calculator</ToggleButton><ToggleButton value="elig">How much can I borrow?</ToggleButton></ToggleButtonGroup>
+    <ToggleButtonGroup aria-label="Calculation method" value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="emi">EMI calculator</ToggleButton><ToggleButton value="elig">How much can I borrow?</ToggleButton></ToggleButtonGroup>
     {mode === 'emi' && (<><TextField fullWidth label="Property price" type="number" value={price} onChange={(e) => setPrice(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Down payment" type="number" value={down} onChange={(e) => setDown(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Annual bank rate (%)" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Loan tenure (years)" type="number" value={years} onChange={(e) => setYears(e.target.value)} />
-      {loan > 0 && (<><Hero value={fmt(emi) + ' / month'} unit="Home loan EMI" /><Rows rows={[['Loan amount', fmt(loan)], ['Total paid', fmt(total)], ['Total interest', fmt(total - loan)]]} />
-        <Typography variant="subtitle2" sx={{ mt: 2 }}>Amortisation schedule (yearly)</Typography><SchedTable years={sched} /></>)}</>)}
+      {!months || loan <= 0 ? <Typography role="status">Enter a positive loan amount and a term from 1 month to 100 years.</Typography> : (<><Hero value={fmt(emi) + ' / month'} unit="Home loan EMI" /><Rows rows={[['Loan amount', fmt(loan)], ['Total paid', fmt(total)], ['Total interest', fmt(total - loan)]]} />
+        <details><summary>Yearly payment schedule</summary><SchedTable years={sched} /></details></>)}</>)}
     {mode === 'elig' && (<><TextField fullWidth label="Monthly income" type="number" value={income} onChange={(e) => setIncome(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Existing EMIs (per month)" type="number" value={existing} onChange={(e) => setExisting(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Annual bank rate (%)" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Loan tenure (years)" type="number" value={years} onChange={(e) => setYears(e.target.value)} />
       <Typography variant="body2" color="text.secondary" sx={{ mt: 1, mb: 1 }}>Assumes banks allow up to 50% of monthly income for all EMIs combined (FOIR 50%) - check your bank's own limit.</Typography>
       {maxLoan > 0 && (<><Hero value={fmt(maxLoan)} unit="Maximum loan you could borrow" /><Rows rows={[['Monthly income', fmt(parseFloat(income) || 0)], ['Max EMI you can afford', fmt(maxEmi)], ['Existing EMIs', fmt(parseFloat(existing) || 0)]]} /></>)}
-      {maxLoan <= 0 && <Alert severity="warning" sx={{ mt: 2 }}>Existing EMIs already use 50% or more of your income, so no extra loan fits this rule.</Alert>}</>)}
+      {!months && <Typography role="status">Enter a valid loan term of up to 100 years.</Typography>}
+      {months > 0 && maxLoan <= 0 && <Alert severity="warning" sx={{ mt: 2 }}>Existing EMIs already use 50% or more of your income, so no extra loan fits this rule.</Alert>}</>)}
   </Wrap>);
 }
 
@@ -206,16 +220,37 @@ export function UnitConverterTool() {
   const baseVal = (parseFloat(val) || 0) * fv;
   const toC = (v, u) => u === 'C' ? v : u === 'F' ? (v - 32) * 5 / 9 : v - 273.15; const fromC = (v, u) => u === 'C' ? v : u === 'F' ? v * 9 / 5 + 32 : v + 273.15;
   const tempC = toC(parseFloat(temp) || 0, tempFrom);
-  return (<Wrap note="Fixed conversion factors - no internet or API needed. Temperature uses the standard C/F/K formulas.">
-    <TextField select fullWidth label="Category" value={cat} onChange={(e) => { setCat(e.target.value); const first = (UNITS[e.target.value] && UNITS[e.target.value].units[0][0]) || 'm'; setFrom(first); }} sx={{ mb: 2 }}>{Object.entries(UNITS).map(([k, v]) => (<MenuItem key={k} value={k}>{v.label}</MenuItem>))}<MenuItem value="temperature">Temperature</MenuItem></TextField>
-    {cat !== 'temperature' ? (<><TextField fullWidth label="Value" type="number" value={val} onChange={(e) => setVal(e.target.value)} sx={{ mb: 2 }} />
-      <TextField select fullWidth label="From unit" value={from} onChange={(e) => setFrom(e.target.value)} sx={{ mb: 2 }}>{list.map(([v, l]) => (<MenuItem key={v} value={v}>{l}</MenuItem>))}</TextField>
-      <Typography variant="subtitle2" sx={{ mt: 1 }}>In every unit ({UNITS[cat].base})</Typography>
-      <Rows rows={list.map(([v, l, f]) => [l, fmt(baseVal / f) + ' ' + v])} /></>)
-      : (<><TextField fullWidth label="Temperature" type="number" value={temp} onChange={(e) => setTemp(e.target.value)} sx={{ mb: 2 }} />
-        <TextField select fullWidth label="From" value={tempFrom} onChange={(e) => setTempFrom(e.target.value)} sx={{ mb: 2 }}>{[['C', 'Celsius'], ['F', 'Fahrenheit'], ['K', 'Kelvin']].map(([v, l]) => (<MenuItem key={v} value={v}>{l}</MenuItem>))}</TextField>
-        <Rows rows={[['Celsius', fmt(fromC(tempC, 'C')) + ' °C'], ['Fahrenheit', fmt(fromC(tempC, 'F')) + ' °F'], ['Kelvin', fmt(fromC(tempC, 'K')) + ' K']]} /></>)}
-  </Wrap>);
+  const [dest, setDest] = useState('ft');
+  const thermal = cat === 'temperature';
+  const options = thermal ? [['C','Celsius'],['F','Fahrenheit'],['K','Kelvin']] : list;
+  const source = thermal ? tempFrom : from;
+  const raw = thermal ? temp : val;
+  const answer = thermal ? fromC(tempC,dest) : baseVal / options.find(row=>row[0]===dest)[2];
+  const valid = raw.trim() && Number.isFinite(answer) && (!thermal || tempC >= -273.15000001);
+  const pretty = n=>n.toLocaleString('en-US',{maximumSignificantDigits:9});
+  const pick = (label,value,setter) => <TextField select fullWidth label={label} value={value} onChange={e=>setter(e.target.value)}>
+    {options.map(([code,label])=><MenuItem key={code} value={code}>{label} ({code})</MenuItem>)}
+  </TextField>;
+  return <Wrap note="Conversions use fixed factors. Data units distinguish decimal and binary sizes.">
+    <TextField select fullWidth label="Category" value={cat} onChange={e=>{
+      const next=e.target.value;
+      setCat(next);
+      if(next==='temperature'){setTempFrom('C');setDest('F');}
+      else {const u=UNITS[next].units;setFrom(u[0][0]);setDest(u[1][0]);}
+    }} sx={{mb:2}}>{Object.entries(UNITS).map(([k,v])=><MenuItem key={k} value={k}>{v.label}</MenuItem>)}<MenuItem value="temperature">Temperature</MenuItem></TextField>
+    <TextField fullWidth label={thermal?'Temperature':'Value'} type="number" value={raw} onChange={e=>(thermal?setTemp:setVal)(e.target.value)} sx={{mb:2}}/>
+    <Box sx={{display:'grid',gridTemplateColumns:{xs:'1fr',sm:'1fr auto 1fr'},gap:1.5,alignItems:'center'}}>
+      {pick('From unit',source,thermal?setTempFrom:setFrom)}
+      <Button variant="outlined" onClick={()=>{
+        (thermal?setTempFrom:setFrom)(dest);setDest(source);
+        if(valid) (thermal?setTemp:setVal)(String(+answer.toPrecision(14)));
+      }}>Swap units</Button>
+      {pick('To unit',dest,setDest)}
+    </Box>
+    {valid ? <><Hero value={pretty(answer)+' '+dest} unit={raw+' '+source+' equals'}/>
+      <details><summary>All conversions</summary><Rows expanded rows={options.map(([code,label,f])=>[label,pretty(thermal?fromC(tempC,code):baseVal/f)+' '+code])}/></details></>
+      : <Typography role="status" sx={{mt:2}}>{thermal?'Enter a temperature at or above absolute zero.':'Enter a value to convert.'}</Typography>}
+  </Wrap>;
 }
 
 // Font / Stylish Text Converter - Unicode mappings, browser-only.
@@ -262,7 +297,7 @@ export function AttendanceTool() {
   const canMiss = Math.max(0, Math.floor((100 * a - t * h) / t + 1e-10));
   const unit = mode === 'overall' ? 'Classes' : 'Days';
   return (<Wrap note="Attendance % = attended ÷ held × 100. 'Needed' assumes you attend every next class/day until you reach your target. Rules differ by college - check your own minimum (commonly 75%).">
-    <ToggleButtonGroup value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="overall">Whole term</ToggleButton><ToggleButton value="monthly">This month</ToggleButton></ToggleButtonGroup>
+    <ToggleButtonGroup aria-label="Calculation method" value={mode} exclusive fullWidth onChange={(_, nv) => nv && setMode(nv)} sx={{ mb: 2 }}><ToggleButton value="overall">Whole term</ToggleButton><ToggleButton value="monthly">This month</ToggleButton></ToggleButtonGroup>
     {mode === 'overall' ? (<><TextField fullWidth label="Total classes held" type="number" value={held} onChange={(e) => setHeld(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Classes attended" type="number" value={att} onChange={(e) => setAtt(e.target.value)} sx={{ mb: 2 }} /></>)
       : (<><TextField fullWidth label="Working days this month" type="number" value={mDays} onChange={(e) => setMDays(e.target.value)} sx={{ mb: 2 }} />
@@ -281,7 +316,7 @@ export function CarLoanTool() {
   const [price, setPrice] = useState('2500000'); const [down, setDown] = useState('500000'); const [trade, setTrade] = useState('0'); const [taxPct, setTaxPct] = useState('0'); const [fees, setFees] = useState('0'); const [rate, setRate] = useState('10'); const [years, setYears] = useState('5');
   const p = parseFloat(price) || 0; const taxAmt = p * (parseFloat(taxPct) || 0) / 100;
   const loan = Math.max(0, p - (parseFloat(down) || 0) - (parseFloat(trade) || 0) + taxAmt + (parseFloat(fees) || 0));
-  const months = (parseFloat(years) || 0) * 12; const m = emiAmt(loan, parseFloat(rate) || 0, months); const total = m * months;
+  const months = termMonths(years); const m = emiAmt(loan, parseFloat(rate) || 0, months); const total = m * months;
   const payoff = new Date(); payoff.setMonth(payoff.getMonth() + months);
   const terms = [36, 48, 60, 72, 84];
   return (<Wrap note="Estimate only - NOT a bank offer. On-road price includes taxes and registration where applicable; enter the dealer's actual figure. The 10% default is an EXAMPLE rate - enter your bank's rate.">
@@ -294,8 +329,7 @@ export function CarLoanTool() {
       <TextField fullWidth label="Annual bank rate (%)" type="number" value={rate} onChange={(e) => setRate(e.target.value)} sx={{ mb: 2 }} />
       <TextField fullWidth label="Loan tenure (years)" type="number" value={years} onChange={(e) => setYears(e.target.value)} />
     </Box>
-    {loan > 0 && (<><Hero value={fmt(m) + ' / month'} unit="Car loan EMI" /><Rows rows={[['Loan amount', fmt(loan)], ['Total paid', fmt(total)], ['Total interest', fmt(total - loan)], ['Payoff date', payoff.toDateString()]]} />
-      <Typography variant="subtitle2" sx={{ mt: 2 }}>Same car, different terms</Typography>
-      <TableContainer><Table size="small"><TableHead><TableRow><TableCell>Term</TableCell><TableCell align="right">EMI / month</TableCell><TableCell align="right">Total interest</TableCell></TableRow></TableHead><TableBody>{terms.map((tm) => { const e = emiAmt(loan, parseFloat(rate) || 0, tm); return (<TableRow key={tm}><TableCell>{tm} months</TableCell><TableCell align="right">{fmt(e)}</TableCell><TableCell align="right">{fmt(e * tm - loan)}</TableCell></TableRow>); })}</TableBody></Table></TableContainer></>)}
+    {!months || loan <= 0 ? <Typography role="status">Enter a positive loan amount and a term from 1 month to 100 years.</Typography> : (<><Hero value={fmt(m) + ' / month'} unit="Car loan EMI" /><Rows rows={[['Loan amount', fmt(loan)], ['Total paid', fmt(total)], ['Total interest', fmt(total - loan)], ['Payoff date', payoff.toDateString()]]} />
+      <details><summary>Same car, different terms</summary><TableContainer><Table size="small"><TableHead><TableRow><TableCell>Term</TableCell><TableCell align="right">EMI / month</TableCell><TableCell align="right">Total interest</TableCell></TableRow></TableHead><TableBody>{terms.map((tm) => { const e = emiAmt(loan, parseFloat(rate) || 0, tm); return (<TableRow key={tm}><TableCell>{tm} months</TableCell><TableCell align="right">{fmt(e)}</TableCell><TableCell align="right">{fmt(e * tm - loan)}</TableCell></TableRow>); })}</TableBody></Table></TableContainer></details></>)}
   </Wrap>);
 }

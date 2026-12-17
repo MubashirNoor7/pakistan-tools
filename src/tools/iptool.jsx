@@ -1,4 +1,4 @@
-import { ToolPanel as Wrap } from './shared.jsx';
+import { ToolPanel as Wrap, copyText } from './shared.jsx';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Typography, Box, Alert, Button, Stack } from '@mui/material';
 
@@ -105,12 +105,12 @@ export function WhatsMyIpTool() {
 
   const copy = async () => {
     if (!ip) return;
-    try { await navigator.clipboard.writeText(ip); setCopied(true); }
+    try { setCopied(await copyText(ip) || "manual"); }
     catch { setCopied(false); }
   };
 
   return (<Wrap note="Your IP is fetched from a public IP service and shown only to you. Kalkio does not store it. Location is approximate - it comes from your internet provider, not GPS.">
-    {loading && <Typography variant="body1" color="text.secondary" align="center" sx={{ py: 3 }}>Finding your IP...</Typography>}
+    {loading && <Typography role="status" variant="body1" color="text.secondary" align="center" sx={{ py: 3 }}>Finding your IP...</Typography>}
     {error && <Alert severity="warning" sx={{ mb: 2 }}>{error}</Alert>}
     {!loading && !error && ip && (<>
       <Box textAlign="center" sx={{ py: 2 }}>
@@ -129,7 +129,7 @@ export function WhatsMyIpTool() {
         </Box>
       )}
       <Stack direction="row" spacing={1} sx={{ mt: 3 }}>
-        <Button fullWidth variant="contained" onClick={copy}>{copied ? 'Copied!' : 'Copy IP'}</Button>
+        <Button fullWidth variant="contained" onClick={copy}>{copied === 'manual' ? 'Select IP to copy' : copied ? 'Copied!' : 'Copy IP'}</Button>
         <Button fullWidth variant="outlined" onClick={load}>Refresh</Button>
       </Stack>
     </>)}
