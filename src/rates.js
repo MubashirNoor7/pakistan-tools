@@ -8,9 +8,9 @@ export const RATES = {
   fuelSource: 'OGRA notified rates, 25 Dec 2026',
   petrol: 305.0,
   diesel: 314.0,
-  goldUpdated: '2026-12-26',
-  goldSource: 'All-Pakistan Gems and Jewellers Sarafa Association rate, 26 Dec 2026',
-  goldTola: 386136,
+  goldUpdated: '2026-12-28',
+  goldSource: 'All-Pakistan Gems and Jewellers Sarafa Association rate, 28 Dec 2026',
+  goldTola: 382536,
 };
 export function fuelAgeDays(updatedISO) {
   try {
